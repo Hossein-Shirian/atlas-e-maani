@@ -50,7 +50,7 @@
         justify-content: space-between;
         border-bottom: 1px solid var(--border);
         padding-bottom: 18px;
-        margin-bottom: 24px;
+        margin-bottom: 20px;
       }
 
       h1 {
@@ -109,6 +109,81 @@
 
       button:hover {
         filter: brightness(0.97);
+      }
+
+      .stats-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .stats-top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .stat-total-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .stat-pill {
+        background: var(--accent-soft);
+        color: var(--accent);
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.86rem;
+        font-weight: 500;
+      }
+
+      .stat-pill.muted {
+        background: var(--surface-2);
+        color: var(--text);
+      }
+
+      .stats-sources {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        border-top: 1px dashed var(--border);
+        padding-top: 12px;
+      }
+
+      .source-count-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        background: var(--surface-2);
+        border: 1px solid transparent;
+        color: var(--text);
+      }
+
+      .source-count-btn.active {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+        font-weight: 500;
+      }
+
+      .source-count-num {
+        background: var(--surface);
+        padding: 0 7px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
       }
 
       .controls {
@@ -343,6 +418,14 @@
         </div>
       </header>
 
+      <section class="stats-panel" id="statsPanel">
+        <div class="stats-top">
+          <div class="stat-total-group" id="statsTotals"></div>
+          <div id="statsFilteredCount" class="subtitle" style="margin: 0"></div>
+        </div>
+        <div class="stats-sources" id="statsSources"></div>
+      </section>
+
       <section class="controls">
         <input
           id="searchInput"
@@ -482,6 +565,10 @@
       const searchInput = document.getElementById("searchInput");
       const modal = document.getElementById("addModal");
       const importFileInput = document.getElementById("importFileInput");
+
+      const statsTotals = document.getElementById("statsTotals");
+      const statsSources = document.getElementById("statsSources");
+      const statsFilteredCount = document.getElementById("statsFilteredCount");
 
       const editingIdInput = document.getElementById("editingId");
       const kindInput = document.getElementById("kindInput");
@@ -647,6 +734,60 @@
           .replace(/"/g, "&quot;");
       }
 
+      function renderStats(filteredCount) {
+        const total = state.entries.length;
+        const kindCounts = new Map();
+        const sourceCounts = new Map();
+
+        for (const e of state.entries) {
+          const k = e.kind || "نامشخص";
+          kindCounts.set(k, (kindCounts.get(k) || 0) + 1);
+          const s = e.source || "نامشخص";
+          sourceCounts.set(s, (sourceCounts.get(s) || 0) + 1);
+        }
+
+        const kindPills = [...kindCounts.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .map(
+            ([k, c]) =>
+              `<span class="stat-pill muted">${escapeHtml(k)}: ${c.toLocaleString("fa-IR")}</span>`
+          )
+          .join("");
+
+        statsTotals.innerHTML =
+          `<span class="stat-pill">کل ثبت‌شده‌ها: ${total.toLocaleString("fa-IR")}</span>` +
+          kindPills;
+
+        statsFilteredCount.textContent =
+          filteredCount === total
+            ? ""
+            : `نمایش ${filteredCount.toLocaleString("fa-IR")} از ${total.toLocaleString("fa-IR")}`;
+
+        const currentSrc = sourceFilter.value;
+        const sortedSources = [...sourceCounts.entries()].sort((a, b) => {
+          if (b[1] !== a[1]) return b[1] - a[1];
+          return a[0].localeCompare(b[0], "fa");
+        });
+
+        statsSources.innerHTML = sortedSources
+          .map(
+            ([s, c]) =>
+              `<button type="button" class="source-count-btn ${currentSrc === s ? "active" : ""}" data-src-count="${escapeHtml(s)}">
+                <span>${escapeHtml(s)}</span>
+                <span class="source-count-num">${c.toLocaleString("fa-IR")}</span>
+              </button>`
+          )
+          .join("");
+
+        statsSources.querySelectorAll("[data-src-count]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const clicked = btn.dataset.srcCount || "";
+            sourceFilter.value = sourceFilter.value === clicked ? "" : clicked;
+            renderEntries();
+          });
+        });
+      }
+
       function renderDatalist(id, items) {
         const el = document.getElementById(id);
         if (!el) return;
@@ -778,6 +919,8 @@
             .toLowerCase();
           return haystack.includes(q);
         });
+
+        renderStats(filtered.length);
 
         if (!filtered.length) {
           grid.innerHTML =
@@ -1004,7 +1147,6 @@
           }
           state.entries = Array.from(mapById.values());
 
-          // همگام‌سازی لیست‌های انتخاب از خود فایل JSON و رکوردها
           state.catalog = {
             kinds: uniqueSorted([
               ...DEFAULT_KINDS,
@@ -1037,7 +1179,7 @@
           saveState();
           renderAll();
           showToast(
-            `${imported.length} مورد و لیست‌های انتخاب همگام‌سازی شدند.`
+            `${imported.length} مورد وارد شد و شمارش‌ها به‌روزرسانی شدند.`
           );
         } catch {
           showToast("خطا در خواندن فایل JSON.");
