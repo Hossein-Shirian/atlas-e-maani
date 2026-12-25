@@ -21,6 +21,8 @@
         --accent: #2c4a3e;
         --accent-soft: #e6efe9;
         --danger: #8b2e2e;
+        --warn-bg: #fdf4e7;
+        --warn-border: #e3be86;
         --radius: 14px;
       }
 
@@ -324,7 +326,7 @@
 
       .modal {
         width: 100%;
-        max-width: 580px;
+        max-width: 620px;
         background: var(--surface);
         border-radius: var(--radius);
         padding: 22px;
@@ -367,11 +369,35 @@
         font-weight: 500;
       }
 
+      .dup-box {
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-border);
+        color: #5b3b10;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 0.84rem;
+        margin-top: 8px;
+        display: none;
+      }
+
+      .dup-box.show {
+        display: block;
+      }
+
+      .ai-bar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+
       .modal-actions {
         display: flex;
         justify-content: flex-end;
         gap: 8px;
         margin-top: 16px;
+        flex-wrap: wrap;
       }
 
       .toast {
@@ -407,6 +433,7 @@
         </div>
         <div class="actions">
           <button class="primary" id="openAddBtn">+ ثبت شعر / محتوا</button>
+          <button id="openAiSettingsBtn">تنظیمات AI</button>
           <button id="importJsonBtn">ورودی JSON</button>
           <button id="exportJsonBtn">خروجی JSON</button>
           <input
@@ -445,6 +472,7 @@
       <main class="grid" id="entriesGrid"></main>
     </div>
 
+    <!-- مودال ثبت / ویرایش -->
     <div class="modal-backdrop" id="addModal" aria-hidden="true">
       <div class="modal">
         <h2 id="modalTitle" style="margin: 0 0 14px; font-size: 1.2rem">
@@ -504,17 +532,6 @@
           </div>
 
           <div class="form-row">
-            <label>صفات انسانی و موضوعات (با ویرگول جدا کنید یا از لیست بزنید)</label>
-            <input
-              name="traits"
-              id="traitsInput"
-              placeholder="مثلاً: حیرت، تواضع، رهایی"
-              required
-            />
-            <div class="quick-list" id="traitsQuickList"></div>
-          </div>
-
-          <div class="form-row">
             <label>متن شعر یا محتوا</label>
             <textarea
               name="text"
@@ -523,6 +540,25 @@
               placeholder="متن دقیق را وارد کنید..."
               required
             ></textarea>
+            <div class="dup-box" id="dupBox"></div>
+          </div>
+
+          <div class="form-row">
+            <label>صفات انسانی و موضوعات (با ویرگول جدا کنید یا از لیست بزنید)</label>
+            <input
+              name="traits"
+              id="traitsInput"
+              placeholder="مثلاً: حیرت، تواضع، رهایی"
+              required
+            />
+            <div class="ai-bar">
+              <button type="button" class="small" id="suggestTraitsBtn">
+                پیشنهاد صفت با هوش مصنوعی
+              </button>
+              <span id="aiStatus" class="subtitle" style="margin: 0"></span>
+            </div>
+            <div class="quick-list" id="aiSuggestionsList"></div>
+            <div class="quick-list" id="traitsQuickList"></div>
           </div>
 
           <div class="modal-actions">
@@ -535,12 +571,48 @@
       </div>
     </div>
 
+    <!-- مودال تنظیمات AI (ذخیره فقط در مرورگر خودت) -->
+    <div class="modal-backdrop" id="aiModal" aria-hidden="true">
+      <div class="modal">
+        <h2 style="margin: 0 0 10px; font-size: 1.2rem">تنظیمات هوش مصنوعی</h2>
+        <p class="subtitle" style="margin: 0 0 14px">
+          کلید API فقط در حافظهٔ همین مرورگر ذخیره می‌شود و در کد GitHub قرار نمی‌گیرد.
+        </p>
+        <div class="form-row">
+          <label>ارائه‌دهنده</label>
+          <select id="aiProvider">
+            <option value="gemini">Gemini (Google AI Studio)</option>
+            <option value="openai">OpenAI (GPT)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>مدل</label>
+          <input id="aiModel" placeholder="gemini-2.5-flash یا gpt-4o-mini" />
+        </div>
+        <div class="form-row">
+          <label>API Key</label>
+          <input
+            id="aiKey"
+            type="password"
+            placeholder="کلید خود را اینجا بچسبانید..."
+          />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="clearAiBtn" class="danger">پاک کردن کلید</button>
+          <button type="button" id="closeAiModalBtn">بستن</button>
+          <button type="button" class="primary" id="saveAiBtn">ذخیره تنظیمات</button>
+        </div>
+      </div>
+    </div>
+
     <div class="toast" id="toast"></div>
 
     <script>
       const STORAGE_KEY = "atlas_e_maani_entries_v2";
+      const AI_STORAGE_KEY = "atlas_e_maani_ai_v1";
       const LEGACY_KEYS = ["atlas_e_maani_entries_v1", "jahan_mafehim_entries_v1"];
       const DEFAULT_KINDS = ["شعر", "حکایت", "اندیشه", "آیه", "روایت"];
+      const DUP_THRESHOLD = 0.65;
 
       const DEFAULT_ENTRIES = [
         {
@@ -556,7 +628,9 @@
       ];
 
       let state = loadState();
+      let aiConfig = loadAiConfig();
       let activeTrait = "";
+      let latestAiSuggestions = [];
 
       const grid = document.getElementById("entriesGrid");
       const chipsEl = document.getElementById("traitChips");
@@ -564,7 +638,11 @@
       const kindFilter = document.getElementById("kindFilter");
       const searchInput = document.getElementById("searchInput");
       const modal = document.getElementById("addModal");
+      const aiModal = document.getElementById("aiModal");
       const importFileInput = document.getElementById("importFileInput");
+      const dupBox = document.getElementById("dupBox");
+      const aiSuggestionsList = document.getElementById("aiSuggestionsList");
+      const aiStatus = document.getElementById("aiStatus");
 
       const statsTotals = document.getElementById("statsTotals");
       const statsSources = document.getElementById("statsSources");
@@ -577,6 +655,99 @@
       const stanceInput = document.getElementById("stanceInput");
       const traitsInput = document.getElementById("traitsInput");
       const textInput = document.getElementById("textInput");
+
+      function loadAiConfig() {
+        try {
+          const raw = localStorage.getItem(AI_STORAGE_KEY);
+          if (!raw) return { provider: "gemini", model: "gemini-2.5-flash", apiKey: "" };
+          const parsed = JSON.parse(raw);
+          return {
+            provider: parsed.provider === "openai" ? "openai" : "gemini",
+            model: String(parsed.model || (parsed.provider === "openai" ? "gpt-4o-mini" : "gemini-2.5-flash")),
+            apiKey: String(parsed.apiKey || "")
+          };
+        } catch {
+          return { provider: "gemini", model: "gemini-2.5-flash", apiKey: "" };
+        }
+      }
+
+      function saveAiConfig() {
+        localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(aiConfig));
+      }
+
+      function normalizePersianText(text) {
+        return String(text || "")
+          .replace(/[\u064B-\u065F\u0670]/g, "")
+          .replace(/\u200c/g, " ")
+          .replace(/[يی]/g, "ی")
+          .replace(/[كک]/g, "ک")
+          .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .toLowerCase();
+      }
+
+      function wordSet(text) {
+        const norm = normalizePersianText(text);
+        return new Set(norm.split(" ").filter((w) => w.length > 1));
+      }
+
+      function jaccardSimilarity(a, b) {
+        const setA = wordSet(a);
+        const setB = wordSet(b);
+        if (!setA.size || !setB.size) return 0;
+        let inter = 0;
+        for (const w of setA) {
+          if (setB.has(w)) inter += 1;
+        }
+        const union = setA.size + setB.size - inter;
+        return union ? inter / union : 0;
+      }
+
+      function findDuplicates(text, excludeId = "") {
+        const normInput = normalizePersianText(text);
+        if (normInput.length < 8) return [];
+
+        const matches = [];
+        for (const e of state.entries) {
+          if (excludeId && e.id === excludeId) continue;
+          const normExisting = normalizePersianText(e.text);
+          if (!normExisting) continue;
+
+          const exact = normExisting === normInput;
+          const substring =
+            normExisting.length >= 16 &&
+            normInput.length >= 16 &&
+            (normExisting.includes(normInput) || normInput.includes(normExisting));
+          const sim = jaccardSimilarity(text, e.text);
+
+          if (exact || substring || sim >= DUP_THRESHOLD) {
+            matches.push({
+              entry: e,
+              score: exact ? 1 : substring ? Math.max(sim, 0.85) : sim,
+              exact
+            });
+          }
+        }
+        return matches.sort((a, b) => b.score - a.score);
+      }
+
+      function updateDuplicateWarning() {
+        const matches = findDuplicates(textInput.value, editingIdInput.value.trim());
+        if (!matches.length) {
+          dupBox.classList.remove("show");
+          dupBox.innerHTML = "";
+          return matches;
+        }
+        const top = matches[0];
+        const pct = Math.round(top.score * 100);
+        dupBox.innerHTML = `
+          <strong>تشخیص تکرار / هم‌پوشانی (${pct}%):</strong>
+          این متن با ثبت قبلی از <strong>${escapeHtml(top.entry.source)}</strong> هم‌پوشانی دارد و ذخیرهٔ آن متوقف شده است.
+        `;
+        dupBox.classList.add("show");
+        return matches;
+      }
 
       function splitCommaList(value) {
         if (Array.isArray(value)) {
@@ -602,9 +773,7 @@
         if (!text && !source) return null;
 
         return {
-          id: String(
-            raw.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
-          ),
+          id: String(raw.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
           kind: String(raw.kind || "شعر").trim() || "شعر",
           source: source || "نامشخص",
           edition: String(raw.edition || "").trim(),
@@ -723,7 +892,7 @@
         const toast = document.getElementById("toast");
         toast.textContent = msg;
         toast.classList.add("show");
-        setTimeout(() => toast.classList.remove("show"), 2500);
+        setTimeout(() => toast.classList.remove("show"), 2600);
       }
 
       function escapeHtml(str) {
@@ -791,9 +960,7 @@
       function renderDatalist(id, items) {
         const el = document.getElementById(id);
         if (!el) return;
-        el.innerHTML = items
-          .map((item) => `<option value="${escapeHtml(item)}"></option>`)
-          .join("");
+        el.innerHTML = items.map((item) => `<option value="${escapeHtml(item)}"></option>`).join("");
       }
 
       function renderQuickSingleList(containerId, items, inputEl) {
@@ -815,6 +982,32 @@
         });
       }
 
+      function renderAiSuggestions() {
+        const selected = new Set(splitCommaList(traitsInput.value));
+        if (!latestAiSuggestions.length) {
+          aiSuggestionsList.innerHTML = "";
+          return;
+        }
+        aiSuggestionsList.innerHTML = latestAiSuggestions
+          .map(
+            (t) =>
+              `<button type="button" class="quick-item ${selected.has(t) ? "selected" : ""}" data-ai-trait="${escapeHtml(t)}">+ ${escapeHtml(t)}</button>`
+          )
+          .join("");
+
+        aiSuggestionsList.querySelectorAll("[data-ai-trait]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const trait = btn.dataset.aiTrait || "";
+            const current = new Set(splitCommaList(traitsInput.value));
+            if (current.has(trait)) current.delete(trait);
+            else current.add(trait);
+            traitsInput.value = Array.from(current).join("، ");
+            renderTraitsQuickList();
+            renderAiSuggestions();
+          });
+        });
+      }
+
       function renderTraitsQuickList() {
         const container = document.getElementById("traitsQuickList");
         if (!container) return;
@@ -832,13 +1025,11 @@
           btn.addEventListener("click", () => {
             const trait = btn.dataset.trait || "";
             const current = new Set(splitCommaList(traitsInput.value));
-            if (current.has(trait)) {
-              current.delete(trait);
-            } else {
-              current.add(trait);
-            }
+            if (current.has(trait)) current.delete(trait);
+            else current.add(trait);
             traitsInput.value = Array.from(current).join("، ");
             renderTraitsQuickList();
+            renderAiSuggestions();
           });
         });
       }
@@ -854,6 +1045,7 @@
         renderQuickSingleList("editionQuickList", state.catalog.editions, editionInput);
         renderQuickSingleList("stanceQuickList", state.catalog.stances, stanceInput);
         renderTraitsQuickList();
+        renderAiSuggestions();
       }
 
       function renderFilters() {
@@ -863,9 +1055,7 @@
           state.catalog.sources
             .map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
             .join("");
-        sourceFilter.value = state.catalog.sources.includes(currentSource)
-          ? currentSource
-          : "";
+        sourceFilter.value = state.catalog.sources.includes(currentSource) ? currentSource : "";
 
         const currentKind = kindFilter.value;
         kindFilter.innerHTML =
@@ -873,9 +1063,7 @@
           state.catalog.kinds
             .map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`)
             .join("");
-        kindFilter.value = state.catalog.kinds.includes(currentKind)
-          ? currentKind
-          : "";
+        kindFilter.value = state.catalog.kinds.includes(currentKind) ? currentKind : "";
 
         const traits = state.catalog.traits;
         if (activeTrait && !traits.includes(activeTrait)) activeTrait = "";
@@ -907,14 +1095,7 @@
           if (kind && e.kind !== kind) return false;
           if (activeTrait && !(e.traits || []).includes(activeTrait)) return false;
           if (!q) return true;
-          const haystack = [
-            e.text,
-            e.source,
-            e.edition,
-            e.stance,
-            e.kind,
-            ...(e.traits || [])
-          ]
+          const haystack = [e.text, e.source, e.edition, e.stance, e.kind, ...(e.traits || [])]
             .join(" ")
             .toLowerCase();
           return haystack.includes(q);
@@ -938,9 +1119,7 @@
             </div>
             <p class="verse">${escapeHtml(e.text)}</p>
             <div class="tags">
-              ${(e.traits || [])
-                .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
-                .join("")}
+              ${(e.traits || []).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}
             </div>
             <div class="source-box">
               <div class="source-row">
@@ -985,8 +1164,7 @@
         grid.querySelectorAll("[data-delete]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const id = btn.dataset.delete;
-            const ok = confirm("این مورد حذف شود؟");
-            if (!ok) return;
+            if (!confirm("این مورد حذف شود؟")) return;
             state.entries = state.entries.filter((x) => x.id !== id);
             saveState();
             renderAll();
@@ -1002,11 +1180,11 @@
       }
 
       function openModal(entry = null) {
+        latestAiSuggestions = [];
+        aiStatus.textContent = "";
         if (entry) {
-          document.getElementById("modalTitle").textContent =
-            "ویرایش محتوا و صفات";
-          document.getElementById("saveEntryBtn").textContent =
-            "ذخیرهٔ تغییرات";
+          document.getElementById("modalTitle").textContent = "ویرایش محتوا و صفات";
+          document.getElementById("saveEntryBtn").textContent = "ذخیرهٔ تغییرات";
           editingIdInput.value = entry.id;
           kindInput.value = entry.kind || "شعر";
           sourceInput.value = entry.source || "";
@@ -1015,16 +1193,15 @@
           traitsInput.value = (entry.traits || []).join("، ");
           textInput.value = entry.text || "";
         } else {
-          document.getElementById("modalTitle").textContent =
-            "ثبت محتوای جدید";
-          document.getElementById("saveEntryBtn").textContent =
-            "ذخیره در مرورگر";
+          document.getElementById("modalTitle").textContent = "ثبت محتوای جدید";
+          document.getElementById("saveEntryBtn").textContent = "ذخیره در مرورگر";
           editingIdInput.value = "";
           document.getElementById("entryForm").reset();
           kindInput.value = "شعر";
         }
 
         renderModalPickers();
+        updateDuplicateWarning();
         modal.classList.add("open");
       }
 
@@ -1032,30 +1209,146 @@
         modal.classList.remove("open");
       }
 
-      document.getElementById("openAddBtn").addEventListener("click", () => {
-        openModal(null);
+      async function fetchAiTraitSuggestions(text, source, stance) {
+        const prompt = [
+          "برای متن فارسی زیر، ۵ تا ۸ صفت انسانی یا موضوع مفهومی کوتاه و دقیق پیشنهاد بده (مثل: عشق، مستی، حیرت، تواضع، رهایی، اندوه).",
+          "فقط یک آرایه JSON از رشته‌ها برگردان و هیچ توضیح اضافه‌ای ننویس.",
+          `منبع: ${source || "نامشخص"}`,
+          `بافت: ${stance || "عمومی"}`,
+          `متن:\n${text}`
+        ].join("\n");
+
+        let rawText = "";
+        if (aiConfig.provider === "openai") {
+          const res = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${aiConfig.apiKey}`
+            },
+            body: JSON.stringify({
+              model: aiConfig.model || "gpt-4o-mini",
+              temperature: 0.4,
+              messages: [{ role: "user", content: prompt }]
+            })
+          });
+          if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}`);
+          const data = await res.json();
+          rawText = data?.choices?.[0]?.message?.content || "";
+        } else {
+          const model = encodeURIComponent(aiConfig.model || "gemini-2.5-flash");
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(aiConfig.apiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }]
+            })
+          });
+          if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+          const data = await res.json();
+          rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        }
+
+        const jsonMatch = rawText.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          const arr = JSON.parse(jsonMatch[0]);
+          if (Array.isArray(arr)) return uniqueSorted(arr);
+        }
+        return uniqueSorted(splitCommaList(rawText));
+      }
+
+      document.getElementById("suggestTraitsBtn").addEventListener("click", async () => {
+        const text = textInput.value.trim();
+        if (!text) {
+          showToast("ابتدا متن شعر یا محتوا را وارد کنید.");
+          return;
+        }
+        if (!aiConfig.apiKey) {
+          showToast("ابتدا کلید API را در تنظیمات AI وارد کنید.");
+          return;
+        }
+        aiStatus.textContent = "در حال دریافت پیشنهاد...";
+        try {
+          latestAiSuggestions = await fetchAiTraitSuggestions(
+            text,
+            sourceInput.value.trim(),
+            stanceInput.value.trim()
+          );
+          renderAiSuggestions();
+          aiStatus.textContent = latestAiSuggestions.length
+            ? "پیشنهادها آماده است؛ روی هرکدام بزنید تا اضافه شود."
+            : "پیشنهادی برنگشت.";
+        } catch (err) {
+          aiStatus.textContent = "خطا در ارتباط با API";
+          showToast(`خطای هوش مصنوعی: ${err.message}`);
+        }
       });
 
-      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+      document.getElementById("openAiSettingsBtn").addEventListener("click", () => {
+        document.getElementById("aiProvider").value = aiConfig.provider;
+        document.getElementById("aiModel").value = aiConfig.model;
+        document.getElementById("aiKey").value = aiConfig.apiKey;
+        aiModal.classList.add("open");
+      });
 
+      document.getElementById("closeAiModalBtn").addEventListener("click", () => {
+        aiModal.classList.remove("open");
+      });
+
+      document.getElementById("saveAiBtn").addEventListener("click", () => {
+        const provider = document.getElementById("aiProvider").value === "openai" ? "openai" : "gemini";
+        const model =
+          document.getElementById("aiModel").value.trim() ||
+          (provider === "openai" ? "gpt-4o-mini" : "gemini-2.5-flash");
+        const apiKey = document.getElementById("aiKey").value.trim();
+        aiConfig = { provider, model, apiKey };
+        saveAiConfig();
+        aiModal.classList.remove("open");
+        showToast("تنظیمات AI در مرورگر ذخیره شد.");
+      });
+
+      document.getElementById("clearAiBtn").addEventListener("click", () => {
+        aiConfig = { provider: "gemini", model: "gemini-2.5-flash", apiKey: "" };
+        saveAiConfig();
+        document.getElementById("aiKey").value = "";
+        showToast("کلید API پاک شد.");
+      });
+
+      document.getElementById("openAddBtn").addEventListener("click", () => openModal(null));
+      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
       modal.addEventListener("click", (ev) => {
         if (ev.target === modal) closeModal();
       });
+      aiModal.addEventListener("click", (ev) => {
+        if (ev.target === aiModal) aiModal.classList.remove("open");
+      });
 
+      textInput.addEventListener("input", updateDuplicateWarning);
       [kindInput, sourceInput, editionInput, stanceInput].forEach((el) => {
         el.addEventListener("input", renderModalPickers);
       });
-      traitsInput.addEventListener("input", renderTraitsQuickList);
+      traitsInput.addEventListener("input", () => {
+        renderTraitsQuickList();
+        renderAiSuggestions();
+      });
 
       document.getElementById("entryForm").addEventListener("submit", (ev) => {
         ev.preventDefault();
+        const editId = editingIdInput.value.trim();
+        const text = textInput.value.trim();
+        const dups = updateDuplicateWarning();
+
+        if (dups.length > 0) {
+          showToast("این شعر تکراری یا دارای هم‌پوشانی است و ذخیره نشد.");
+          return;
+        }
+
         const traits = uniqueSorted(splitCommaList(traitsInput.value));
         const kind = kindInput.value.trim() || "شعر";
         const source = sourceInput.value.trim();
         const edition = editionInput.value.trim();
         const stance = stanceInput.value.trim();
-        const text = textInput.value.trim();
-        const editId = editingIdInput.value.trim();
 
         if (editId) {
           const idx = state.entries.findIndex((x) => x.id === editId);
@@ -1178,9 +1471,7 @@
 
           saveState();
           renderAll();
-          showToast(
-            `${imported.length} مورد وارد شد و شمارش‌ها به‌روزرسانی شدند.`
-          );
+          showToast(`${imported.length} مورد وارد شد و شمارش‌ها به‌روزرسانی شدند.`);
         } catch {
           showToast("خطا در خواندن فایل JSON.");
         }
