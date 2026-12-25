@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>جهان مفاهیم — کتابخانهٔ موضوعات و صفات انسانی</title>
+    <title>Atlas-e-maani — شبکهٔ موضوعات و صفات انسانی</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -276,15 +276,21 @@
     <div class="container">
       <header>
         <div>
-          <h1>جهان مفاهیم</h1>
+          <h1>Atlas-e-maani</h1>
           <p class="subtitle">
             شبکهٔ موضوعات، صفات انسانی و منابع — یک‌بار ثبت، چند مسیر کشف
           </p>
         </div>
         <div class="actions">
           <button class="primary" id="openAddBtn">+ ثبت شعر / محتوا</button>
+          <button id="importJsonBtn">ورودی JSON</button>
           <button id="exportJsonBtn">خروجی JSON</button>
-          <button id="resetDemoBtn">بازنشانی نمونه</button>
+          <input
+            id="importFileInput"
+            type="file"
+            accept="application/json,.json"
+            style="display: none"
+          />
         </div>
       </header>
 
@@ -365,7 +371,8 @@
     <div class="toast" id="toast"></div>
 
     <script>
-      const STORAGE_KEY = "jahan_mafehim_entries_v1";
+      const STORAGE_KEY = "atlas_e_maani_entries_v1";
+      const LEGACY_STORAGE_KEY = "jahan_mafehim_entries_v1";
 
       const DEFAULT_ENTRIES = [
         {
@@ -375,25 +382,8 @@
           edition: "مثنوی معنوی — دفتر اول",
           stance: "عرفان و تحول",
           traits: ["عشق", "رهایی", "حیرت"],
-          text: "از محبت خارها گل می‌شود\nوز محبت سرکه‌ ها مل می‌شود"
-        },
-        {
-          id: "2",
-          kind: "شعر",
-          source: "سعدی",
-          edition: "غزلیات سعدی",
-          stance: "اخلاق و زیست اجتماعی",
-          traits: ["تواضع", "بخشندگی"],
-          text: "بنی‌آدم اعضای یکدیگرند\nکه در آفرینش ز یک گوهرند"
-        },
-        {
-          id: "3",
-          kind: "اندیشه",
-          source: "یادداشت مفهومی",
-          edition: "دفتر شخصی",
-          stance: "روان‌شناسی و تأمل",
-          traits: ["حیرت", "تنهایی", "خودشناسی"],
-          text: "وقتی برچسب «خوب» و «بد» را کنار می‌گذاری، صفت انسانی به جای قضاوت به آینه تبدیل می‌شود."
+          text: "از محبت خارها گل می‌شود\nوز محبت سرکه‌ ها مل می‌شود",
+          createdAt: "2026-12-25T00:00:00.000Z"
         }
       ];
 
@@ -406,13 +396,47 @@
       const kindFilter = document.getElementById("kindFilter");
       const searchInput = document.getElementById("searchInput");
       const modal = document.getElementById("addModal");
+      const importFileInput = document.getElementById("importFileInput");
+
+      function normalizeEntry(raw) {
+        if (!raw || typeof raw !== "object") return null;
+        const traits = Array.isArray(raw.traits)
+          ? raw.traits.map((t) => String(t).trim()).filter(Boolean)
+          : String(raw.traits || "")
+              .split(/[،,]/)
+              .map((t) => t.trim())
+              .filter(Boolean);
+
+        const text = String(raw.text || "").trim();
+        const source = String(raw.source || "").trim();
+        if (!text && !source) return null;
+
+        return {
+          id: String(raw.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
+          kind: String(raw.kind || "شعر").trim(),
+          source: source || "نامشخص",
+          edition: String(raw.edition || "").trim(),
+          stance: String(raw.stance || "").trim(),
+          traits,
+          text,
+          createdAt: String(raw.createdAt || new Date().toISOString())
+        };
+      }
 
       function loadEntries() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw =
+            localStorage.getItem(STORAGE_KEY) ||
+            localStorage.getItem(LEGACY_STORAGE_KEY);
           if (!raw) return [...DEFAULT_ENTRIES];
           const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_ENTRIES];
+          const list = Array.isArray(parsed)
+            ? parsed
+            : Array.isArray(parsed?.entries)
+              ? parsed.entries
+              : [];
+          const normalized = list.map(normalizeEntry).filter(Boolean);
+          return normalized.length ? normalized : [...DEFAULT_ENTRIES];
         } catch {
           return [...DEFAULT_ENTRIES];
         }
@@ -426,7 +450,7 @@
         const toast = document.getElementById("toast");
         toast.textContent = msg;
         toast.classList.add("show");
-        setTimeout(() => toast.classList.remove("show"), 2000);
+        setTimeout(() => toast.classList.remove("show"), 2400);
       }
 
       function renderFilters() {
@@ -570,7 +594,8 @@
           edition: String(fd.get("edition") || "").trim(),
           stance: String(fd.get("stance") || "").trim(),
           traits,
-          text: String(fd.get("text")).trim()
+          text: String(fd.get("text")).trim(),
+          createdAt: new Date().toISOString()
         });
 
         saveEntries();
@@ -581,24 +606,78 @@
       });
 
       document.getElementById("exportJsonBtn").addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify(entries, null, 2)], {
+        const allTraits = [
+          ...new Set(entries.flatMap((e) => e.traits || []).filter(Boolean))
+        ].sort();
+        const allSources = [
+          ...new Set(entries.map((e) => e.source).filter(Boolean))
+        ].sort();
+
+        const payload = {
+          project: "Atlas-e-maani",
+          exportedAt: new Date().toISOString(),
+          totalEntries: entries.length,
+          traits: allTraits,
+          sources: allSources,
+          entries
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], {
           type: "application/json;charset=utf-8"
         });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "jahan-mafehim-entries.json";
+        a.download = "atlas-e-maani-entries.json";
         a.click();
         URL.revokeObjectURL(url);
-        showToast("فایل JSON دانلود شد.");
+        showToast("فایل JSON کامل دانلود شد.");
       });
 
-      document.getElementById("resetDemoBtn").addEventListener("click", () => {
-        entries = [...DEFAULT_ENTRIES];
-        saveEntries();
-        activeTrait = "";
-        renderAll();
-        showToast("داده‌های نمونه بازنشانی شدند.");
+      document.getElementById("importJsonBtn").addEventListener("click", () => {
+        importFileInput.value = "";
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener("change", async (ev) => {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const rawList = Array.isArray(parsed)
+            ? parsed
+            : Array.isArray(parsed?.entries)
+              ? parsed.entries
+              : null;
+
+          if (!rawList) {
+            showToast("ساختار فایل JSON معتبر نیست.");
+            return;
+          }
+
+          const imported = rawList.map(normalizeEntry).filter(Boolean);
+          if (!imported.length) {
+            showToast("مورد قابل قبولی در فایل پیدا نشد.");
+            return;
+          }
+
+          const mapById = new Map(entries.map((item) => [item.id, item]));
+          let addedOrUpdated = 0;
+
+          for (const item of imported) {
+            mapById.set(item.id, item);
+            addedOrUpdated += 1;
+          }
+
+          entries = Array.from(mapById.values());
+          saveEntries();
+          renderAll();
+          showToast(`${addedOrUpdated} مورد با موفقیت وارد و ادغام شد.`);
+        } catch {
+          showToast("خطا در خواندن فایل JSON.");
+        }
       });
 
       searchInput.addEventListener("input", renderEntries);
