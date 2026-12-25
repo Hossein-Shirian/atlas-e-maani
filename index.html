@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>جهان مفاهیم — کتابخانهٔ موضوعات و صفات انسانی</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f6f3ec;
+        --surface: #fffdf9;
+        --surface-2: #efeae0;
+        --text: #1f1d1a;
+        --muted: #665f55;
+        --border: #dfd7c8;
+        --accent: #2c4a3e;
+        --accent-soft: #e6efe9;
+        --radius: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Vazirmatn", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.9;
+      }
+
+      .container {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 24px 18px 64px;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 18px;
+        margin-bottom: 24px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.55rem;
+        font-weight: 700;
+      }
+
+      .subtitle {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font-family: inherit;
+        font-size: 0.94rem;
+      }
+
+      button {
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        padding: 9px 14px;
+        border-radius: 10px;
+        transition: 0.15s ease;
+      }
+
+      button.primary {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+
+      button:hover {
+        filter: brightness(0.97);
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      @media (max-width: 760px) {
+        .controls {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+      }
+
+      .chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+      }
+
+      .chip {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        background: var(--surface-2);
+        border: 1px solid transparent;
+      }
+
+      .chip.active {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+        font-weight: 500;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .meta-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      .kind-badge {
+        background: var(--surface-2);
+        padding: 2px 9px;
+        border-radius: 999px;
+        color: var(--text);
+      }
+
+      .verse {
+        margin: 0;
+        font-size: 1.04rem;
+        white-space: pre-line;
+        font-weight: 500;
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .tag {
+        font-size: 0.78rem;
+        padding: 3px 9px;
+        border-radius: 8px;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .source-box {
+        border-top: 1px dashed var(--border);
+        padding-top: 10px;
+        font-size: 0.82rem;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 18, 15, 0.45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 50;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal {
+        width: 100%;
+        max-width: 560px;
+        background: var(--surface);
+        border-radius: var(--radius);
+        padding: 22px;
+        border: 1px solid var(--border);
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .form-row {
+        margin-bottom: 12px;
+      }
+
+      label {
+        display: block;
+        font-size: 0.86rem;
+        margin-bottom: 4px;
+        color: var(--muted);
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        background: var(--text);
+        color: #fff;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: 0.2s ease;
+        pointer-events: none;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div>
+          <h1>جهان مفاهیم</h1>
+          <p class="subtitle">
+            شبکهٔ موضوعات، صفات انسانی و منابع — یک‌بار ثبت، چند مسیر کشف
+          </p>
+        </div>
+        <div class="actions">
+          <button class="primary" id="openAddBtn">+ ثبت شعر / محتوا</button>
+          <button id="exportJsonBtn">خروجی JSON</button>
+          <button id="resetDemoBtn">بازنشانی نمونه</button>
+        </div>
+      </header>
+
+      <section class="controls">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="جست‌وجو در متن، شاعر، نسخه یا صفت..."
+        />
+        <select id="sourceFilter">
+          <option value="">همهٔ منابع / پدیدآورندگان</option>
+        </select>
+        <select id="kindFilter">
+          <option value="">همهٔ انواع محتوا</option>
+          <option value="شعر">شعر</option>
+          <option value="حکایت">حکایت</option>
+          <option value="اندیشه">اندیشه</option>
+        </select>
+      </section>
+
+      <section class="chips" id="traitChips"></section>
+
+      <main class="grid" id="entriesGrid"></main>
+    </div>
+
+    <div class="modal-backdrop" id="addModal" aria-hidden="true">
+      <div class="modal">
+        <h2 style="margin: 0 0 12px; font-size: 1.2rem">ثبت محتوای جدید</h2>
+        <form id="entryForm">
+          <div class="form-row">
+            <label>نوع محتوا</label>
+            <select name="kind" required>
+              <option value="شعر">شعر</option>
+              <option value="حکایت">حکایت</option>
+              <option value="اندیشه">اندیشه</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>منبع / پدیدآورنده</label>
+            <input name="source" placeholder="مثلاً: فخرالدین عراقی" required />
+          </div>
+          <div class="form-row">
+            <label>اثر و نسخه / ارجاع</label>
+            <input name="edition" placeholder="مثلاً: دیوان عراقی — غزل / صفحه" />
+          </div>
+          <div class="form-row">
+            <label>زاویهٔ دید / بافت معنایی</label>
+            <input
+              name="stance"
+              placeholder="مثلاً: عرفان، روان‌شناسی، زیست روزمره"
+            />
+          </div>
+          <div class="form-row">
+            <label>صفات انسانی و موضوعات (با ویرگول جدا کنید)</label>
+            <input
+              name="traits"
+              placeholder="مثلاً: حیرت، تواضع، رهایی"
+              required
+            />
+          </div>
+          <div class="form-row">
+            <label>متن شعر یا محتوا</label>
+            <textarea
+              name="text"
+              rows="5"
+              placeholder="متن دقیق را وارد کنید..."
+              required
+            ></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="closeModalBtn">انصراف</button>
+            <button type="submit" class="primary">ذخیره در مرورگر</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const STORAGE_KEY = "jahan_mafehim_entries_v1";
+
+      const DEFAULT_ENTRIES = [
+        {
+          id: "1",
+          kind: "شعر",
+          source: "مولانا",
+          edition: "مثنوی معنوی — دفتر اول",
+          stance: "عرفان و تحول",
+          traits: ["عشق", "رهایی", "حیرت"],
+          text: "از محبت خارها گل می‌شود\nوز محبت سرکه‌ ها مل می‌شود"
+        },
+        {
+          id: "2",
+          kind: "شعر",
+          source: "سعدی",
+          edition: "غزلیات سعدی",
+          stance: "اخلاق و زیست اجتماعی",
+          traits: ["تواضع", "بخشندگی"],
+          text: "بنی‌آدم اعضای یکدیگرند\nکه در آفرینش ز یک گوهرند"
+        },
+        {
+          id: "3",
+          kind: "اندیشه",
+          source: "یادداشت مفهومی",
+          edition: "دفتر شخصی",
+          stance: "روان‌شناسی و تأمل",
+          traits: ["حیرت", "تنهایی", "خودشناسی"],
+          text: "وقتی برچسب «خوب» و «بد» را کنار می‌گذاری، صفت انسانی به جای قضاوت به آینه تبدیل می‌شود."
+        }
+      ];
+
+      let entries = loadEntries();
+      let activeTrait = "";
+
+      const grid = document.getElementById("entriesGrid");
+      const chipsEl = document.getElementById("traitChips");
+      const sourceFilter = document.getElementById("sourceFilter");
+      const kindFilter = document.getElementById("kindFilter");
+      const searchInput = document.getElementById("searchInput");
+      const modal = document.getElementById("addModal");
+
+      function loadEntries() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [...DEFAULT_ENTRIES];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_ENTRIES];
+        } catch {
+          return [...DEFAULT_ENTRIES];
+        }
+      }
+
+      function saveEntries() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2000);
+      }
+
+      function renderFilters() {
+        const sources = [...new Set(entries.map((e) => e.source).filter(Boolean))].sort();
+        const currentSource = sourceFilter.value;
+        sourceFilter.innerHTML =
+          '<option value="">همهٔ منابع / پدیدآورندگان</option>' +
+          sources
+            .map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
+            .join("");
+        sourceFilter.value = sources.includes(currentSource) ? currentSource : "";
+
+        const traits = [
+          ...new Set(entries.flatMap((e) => e.traits || []).filter(Boolean))
+        ].sort();
+        if (activeTrait && !traits.includes(activeTrait)) activeTrait = "";
+
+        chipsEl.innerHTML =
+          `<button class="chip ${activeTrait === "" ? "active" : ""}" data-trait="">همهٔ صفات</button>` +
+          traits
+            .map(
+              (t) =>
+                `<button class="chip ${activeTrait === t ? "active" : ""}" data-trait="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+            )
+            .join("");
+
+        chipsEl.querySelectorAll(".chip").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeTrait = btn.dataset.trait || "";
+            renderAll();
+          });
+        });
+      }
+
+      function renderEntries() {
+        const q = searchInput.value.trim().toLowerCase();
+        const src = sourceFilter.value;
+        const kind = kindFilter.value;
+
+        const filtered = entries.filter((e) => {
+          if (src && e.source !== src) return false;
+          if (kind && e.kind !== kind) return false;
+          if (activeTrait && !(e.traits || []).includes(activeTrait)) return false;
+          if (!q) return true;
+          const haystack = [
+            e.text,
+            e.source,
+            e.edition,
+            e.stance,
+            ...(e.traits || [])
+          ]
+            .join(" ")
+            .toLowerCase();
+          return haystack.includes(q);
+        });
+
+        if (!filtered.length) {
+          grid.innerHTML =
+            '<div class="card"><p class="subtitle" style="margin:0">موردی با این ترکیب پیدا نشد.</p></div>';
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map(
+            (e) => `
+          <article class="card">
+            <div class="meta-top">
+              <span class="kind-badge">${escapeHtml(e.kind)}</span>
+              <span>${escapeHtml(e.stance || "")}</span>
+            </div>
+            <p class="verse">${escapeHtml(e.text)}</p>
+            <div class="tags">
+              ${(e.traits || [])
+                .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
+                .join("")}
+            </div>
+            <div class="source-box">
+              <div>
+                <strong>${escapeHtml(e.source)}</strong>
+                ${e.edition ? ` · <span>${escapeHtml(e.edition)}</span>` : ""}
+              </div>
+              <button type="button" data-copy="${escapeHtml(e.id)}">کپی</button>
+            </div>
+          </article>
+        `
+          )
+          .join("");
+
+        grid.querySelectorAll("[data-copy]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const item = entries.find((x) => x.id === btn.dataset.copy);
+            if (!item) return;
+            const payload = `${item.text}\n— ${item.source}${item.edition ? ` (${item.edition})` : ""}`;
+            try {
+              await navigator.clipboard.writeText(payload);
+              showToast("متن و ارجاع کپی شد.");
+            } catch {
+              showToast("امکان کپی خودکار نبود.");
+            }
+          });
+        });
+      }
+
+      function renderAll() {
+        renderFilters();
+        renderEntries();
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      document.getElementById("openAddBtn").addEventListener("click", () => {
+        modal.classList.add("open");
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", () => {
+        modal.classList.remove("open");
+      });
+
+      modal.addEventListener("click", (ev) => {
+        if (ev.target === modal) modal.classList.remove("open");
+      });
+
+      document.getElementById("entryForm").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(ev.target);
+        const traits = String(fd.get("traits") || "")
+          .split(/[،,]/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        entries.unshift({
+          id: String(Date.now()),
+          kind: String(fd.get("kind")),
+          source: String(fd.get("source")).trim(),
+          edition: String(fd.get("edition") || "").trim(),
+          stance: String(fd.get("stance") || "").trim(),
+          traits,
+          text: String(fd.get("text")).trim()
+        });
+
+        saveEntries();
+        ev.target.reset();
+        modal.classList.remove("open");
+        renderAll();
+        showToast("مورد جدید ذخیره شد.");
+      });
+
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(entries, null, 2)], {
+          type: "application/json;charset=utf-8"
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "jahan-mafehim-entries.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("فایل JSON دانلود شد.");
+      });
+
+      document.getElementById("resetDemoBtn").addEventListener("click", () => {
+        entries = [...DEFAULT_ENTRIES];
+        saveEntries();
+        activeTrait = "";
+        renderAll();
+        showToast("داده‌های نمونه بازنشانی شدند.");
+      });
+
+      searchInput.addEventListener("input", renderEntries);
+      sourceFilter.addEventListener("change", renderEntries);
+      kindFilter.addEventListener("change", renderEntries);
+
+      renderAll();
+    </script>
+  </body>
+</html>
