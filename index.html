@@ -20,6 +20,7 @@
         --border: #dfd7c8;
         --accent: #2c4a3e;
         --accent-soft: #e6efe9;
+        --danger: #8b2e2e;
         --radius: 14px;
       }
 
@@ -92,6 +93,18 @@
         background: var(--accent);
         color: #fff;
         border-color: var(--accent);
+      }
+
+      button.small {
+        padding: 5px 10px;
+        font-size: 0.8rem;
+        border-radius: 8px;
+      }
+
+      button.danger {
+        color: var(--danger);
+        border-color: #e2c2c2;
+        background: #fdf6f6;
       }
 
       button:hover {
@@ -202,9 +215,21 @@
         font-size: 0.82rem;
         color: var(--muted);
         display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .source-row {
+        display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 8px;
+      }
+
+      .card-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
       }
 
       .modal-backdrop {
@@ -224,7 +249,7 @@
 
       .modal {
         width: 100%;
-        max-width: 560px;
+        max-width: 580px;
         background: var(--surface);
         border-radius: var(--radius);
         padding: 22px;
@@ -234,7 +259,7 @@
       }
 
       .form-row {
-        margin-bottom: 12px;
+        margin-bottom: 14px;
       }
 
       label {
@@ -244,11 +269,34 @@
         color: var(--muted);
       }
 
+      .quick-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 7px;
+      }
+
+      .quick-item {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--text);
+      }
+
+      .quick-item.selected {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+        font-weight: 500;
+      }
+
       .modal-actions {
         display: flex;
         justify-content: flex-end;
         gap: 8px;
-        margin-top: 14px;
+        margin-top: 16px;
       }
 
       .toast {
@@ -264,6 +312,7 @@
         transform: translateY(8px);
         transition: 0.2s ease;
         pointer-events: none;
+        z-index: 100;
       }
 
       .toast.show {
@@ -305,9 +354,6 @@
         </select>
         <select id="kindFilter">
           <option value="">همهٔ انواع محتوا</option>
-          <option value="شعر">شعر</option>
-          <option value="حکایت">حکایت</option>
-          <option value="اندیشه">اندیشه</option>
         </select>
       </section>
 
@@ -318,51 +364,89 @@
 
     <div class="modal-backdrop" id="addModal" aria-hidden="true">
       <div class="modal">
-        <h2 style="margin: 0 0 12px; font-size: 1.2rem">ثبت محتوای جدید</h2>
+        <h2 id="modalTitle" style="margin: 0 0 14px; font-size: 1.2rem">
+          ثبت محتوای جدید
+        </h2>
         <form id="entryForm">
+          <input type="hidden" name="editingId" id="editingId" />
+
           <div class="form-row">
             <label>نوع محتوا</label>
-            <select name="kind" required>
-              <option value="شعر">شعر</option>
-              <option value="حکایت">حکایت</option>
-              <option value="اندیشه">اندیشه</option>
-            </select>
+            <input
+              name="kind"
+              id="kindInput"
+              list="kindOptions"
+              placeholder="مثلاً: شعر، حکایت، اندیشه"
+              required
+            />
+            <datalist id="kindOptions"></datalist>
+            <div class="quick-list" id="kindQuickList"></div>
           </div>
+
           <div class="form-row">
             <label>منبع / پدیدآورنده</label>
-            <input name="source" placeholder="مثلاً: فخرالدین عراقی" required />
+            <input
+              name="source"
+              id="sourceInput"
+              list="sourceOptions"
+              placeholder="مثلاً: فخرالدین عراقی"
+              required
+            />
+            <datalist id="sourceOptions"></datalist>
+            <div class="quick-list" id="sourceQuickList"></div>
           </div>
+
           <div class="form-row">
             <label>اثر و نسخه / ارجاع</label>
-            <input name="edition" placeholder="مثلاً: دیوان عراقی — غزل / صفحه" />
+            <input
+              name="edition"
+              id="editionInput"
+              list="editionOptions"
+              placeholder="مثلاً: دیوان عراقی — غزل / صفحه"
+            />
+            <datalist id="editionOptions"></datalist>
+            <div class="quick-list" id="editionQuickList"></div>
           </div>
+
           <div class="form-row">
             <label>زاویهٔ دید / بافت معنایی</label>
             <input
               name="stance"
+              id="stanceInput"
+              list="stanceOptions"
               placeholder="مثلاً: عرفان، روان‌شناسی، زیست روزمره"
             />
+            <datalist id="stanceOptions"></datalist>
+            <div class="quick-list" id="stanceQuickList"></div>
           </div>
+
           <div class="form-row">
-            <label>صفات انسانی و موضوعات (با ویرگول جدا کنید)</label>
+            <label>صفات انسانی و موضوعات (با ویرگول جدا کنید یا از لیست بزنید)</label>
             <input
               name="traits"
+              id="traitsInput"
               placeholder="مثلاً: حیرت، تواضع، رهایی"
               required
             />
+            <div class="quick-list" id="traitsQuickList"></div>
           </div>
+
           <div class="form-row">
             <label>متن شعر یا محتوا</label>
             <textarea
               name="text"
+              id="textInput"
               rows="5"
               placeholder="متن دقیق را وارد کنید..."
               required
             ></textarea>
           </div>
+
           <div class="modal-actions">
             <button type="button" id="closeModalBtn">انصراف</button>
-            <button type="submit" class="primary">ذخیره در مرورگر</button>
+            <button type="submit" class="primary" id="saveEntryBtn">
+              ذخیره در مرورگر
+            </button>
           </div>
         </form>
       </div>
@@ -371,8 +455,9 @@
     <div class="toast" id="toast"></div>
 
     <script>
-      const STORAGE_KEY = "atlas_e_maani_entries_v1";
-      const LEGACY_STORAGE_KEY = "jahan_mafehim_entries_v1";
+      const STORAGE_KEY = "atlas_e_maani_entries_v2";
+      const LEGACY_KEYS = ["atlas_e_maani_entries_v1", "jahan_mafehim_entries_v1"];
+      const DEFAULT_KINDS = ["شعر", "حکایت", "اندیشه", "آیه", "روایت"];
 
       const DEFAULT_ENTRIES = [
         {
@@ -387,7 +472,7 @@
         }
       ];
 
-      let entries = loadEntries();
+      let state = loadState();
       let activeTrait = "";
 
       const grid = document.getElementById("entriesGrid");
@@ -398,22 +483,42 @@
       const modal = document.getElementById("addModal");
       const importFileInput = document.getElementById("importFileInput");
 
+      const editingIdInput = document.getElementById("editingId");
+      const kindInput = document.getElementById("kindInput");
+      const sourceInput = document.getElementById("sourceInput");
+      const editionInput = document.getElementById("editionInput");
+      const stanceInput = document.getElementById("stanceInput");
+      const traitsInput = document.getElementById("traitsInput");
+      const textInput = document.getElementById("textInput");
+
+      function splitCommaList(value) {
+        if (Array.isArray(value)) {
+          return value.map((v) => String(v).trim()).filter(Boolean);
+        }
+        return String(value || "")
+          .split(/[،,]/)
+          .map((v) => v.trim())
+          .filter(Boolean);
+      }
+
+      function uniqueSorted(items) {
+        return [...new Set(items.map((x) => String(x || "").trim()).filter(Boolean))].sort(
+          (a, b) => a.localeCompare(b, "fa")
+        );
+      }
+
       function normalizeEntry(raw) {
         if (!raw || typeof raw !== "object") return null;
-        const traits = Array.isArray(raw.traits)
-          ? raw.traits.map((t) => String(t).trim()).filter(Boolean)
-          : String(raw.traits || "")
-              .split(/[،,]/)
-              .map((t) => t.trim())
-              .filter(Boolean);
-
+        const traits = uniqueSorted(splitCommaList(raw.traits));
         const text = String(raw.text || "").trim();
         const source = String(raw.source || "").trim();
         if (!text && !source) return null;
 
         return {
-          id: String(raw.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
-          kind: String(raw.kind || "شعر").trim(),
+          id: String(
+            raw.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+          ),
+          kind: String(raw.kind || "شعر").trim() || "شعر",
           source: source || "نامشخص",
           edition: String(raw.edition || "").trim(),
           stance: String(raw.stance || "").trim(),
@@ -423,49 +528,215 @@
         };
       }
 
-      function loadEntries() {
+      function loadState() {
         try {
-          const raw =
-            localStorage.getItem(STORAGE_KEY) ||
-            localStorage.getItem(LEGACY_STORAGE_KEY);
-          if (!raw) return [...DEFAULT_ENTRIES];
+          let raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            for (const k of LEGACY_KEYS) {
+              const legacy = localStorage.getItem(k);
+              if (legacy) {
+                raw = legacy;
+                break;
+              }
+            }
+          }
+          if (!raw) {
+            return {
+              entries: [...DEFAULT_ENTRIES],
+              catalog: {
+                kinds: [...DEFAULT_KINDS],
+                sources: ["مولانا"],
+                editions: ["مثنوی معنوی — دفتر اول"],
+                stances: ["عرفان و تحول"],
+                traits: ["عشق", "رهایی", "حیرت"]
+              }
+            };
+          }
+
           const parsed = JSON.parse(raw);
-          const list = Array.isArray(parsed)
+          const rawEntries = Array.isArray(parsed)
             ? parsed
             : Array.isArray(parsed?.entries)
               ? parsed.entries
               : [];
-          const normalized = list.map(normalizeEntry).filter(Boolean);
-          return normalized.length ? normalized : [...DEFAULT_ENTRIES];
+          const entries = rawEntries.map(normalizeEntry).filter(Boolean);
+          const finalEntries = entries.length ? entries : [...DEFAULT_ENTRIES];
+
+          const catalog = {
+            kinds: uniqueSorted([
+              ...DEFAULT_KINDS,
+              ...(parsed?.kinds || parsed?.catalog?.kinds || []),
+              ...finalEntries.map((e) => e.kind)
+            ]),
+            sources: uniqueSorted([
+              ...(parsed?.sources || parsed?.catalog?.sources || []),
+              ...finalEntries.map((e) => e.source)
+            ]),
+            editions: uniqueSorted([
+              ...(parsed?.editions || parsed?.catalog?.editions || []),
+              ...finalEntries.map((e) => e.edition)
+            ]),
+            stances: uniqueSorted([
+              ...(parsed?.stances || parsed?.catalog?.stances || []),
+              ...finalEntries.map((e) => e.stance)
+            ]),
+            traits: uniqueSorted([
+              ...(parsed?.traits || parsed?.catalog?.traits || []),
+              ...finalEntries.flatMap((e) => e.traits || [])
+            ])
+          };
+
+          return { entries: finalEntries, catalog };
         } catch {
-          return [...DEFAULT_ENTRIES];
+          return {
+            entries: [...DEFAULT_ENTRIES],
+            catalog: {
+              kinds: [...DEFAULT_KINDS],
+              sources: ["مولانا"],
+              editions: ["مثنوی معنوی — دفتر اول"],
+              stances: ["عرفان و تحول"],
+              traits: ["عشق", "رهایی", "حیرت"]
+            }
+          };
         }
       }
 
-      function saveEntries() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      function syncCatalogFromEntries() {
+        state.catalog = {
+          kinds: uniqueSorted([
+            ...DEFAULT_KINDS,
+            ...(state.catalog?.kinds || []),
+            ...state.entries.map((e) => e.kind)
+          ]),
+          sources: uniqueSorted([
+            ...(state.catalog?.sources || []),
+            ...state.entries.map((e) => e.source)
+          ]),
+          editions: uniqueSorted([
+            ...(state.catalog?.editions || []),
+            ...state.entries.map((e) => e.edition)
+          ]),
+          stances: uniqueSorted([
+            ...(state.catalog?.stances || []),
+            ...state.entries.map((e) => e.stance)
+          ]),
+          traits: uniqueSorted([
+            ...(state.catalog?.traits || []),
+            ...state.entries.flatMap((e) => e.traits || [])
+          ])
+        };
+      }
+
+      function saveState() {
+        syncCatalogFromEntries();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       }
 
       function showToast(msg) {
         const toast = document.getElementById("toast");
         toast.textContent = msg;
         toast.classList.add("show");
-        setTimeout(() => toast.classList.remove("show"), 2400);
+        setTimeout(() => toast.classList.remove("show"), 2500);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderDatalist(id, items) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = items
+          .map((item) => `<option value="${escapeHtml(item)}"></option>`)
+          .join("");
+      }
+
+      function renderQuickSingleList(containerId, items, inputEl) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const current = inputEl.value.trim();
+        container.innerHTML = items
+          .map(
+            (item) =>
+              `<button type="button" class="quick-item ${current === item ? "selected" : ""}" data-val="${escapeHtml(item)}">${escapeHtml(item)}</button>`
+          )
+          .join("");
+
+        container.querySelectorAll(".quick-item").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            inputEl.value = btn.dataset.val || "";
+            renderModalPickers();
+          });
+        });
+      }
+
+      function renderTraitsQuickList() {
+        const container = document.getElementById("traitsQuickList");
+        if (!container) return;
+        const selected = new Set(splitCommaList(traitsInput.value));
+        const allTraits = state.catalog.traits || [];
+
+        container.innerHTML = allTraits
+          .map(
+            (t) =>
+              `<button type="button" class="quick-item ${selected.has(t) ? "selected" : ""}" data-trait="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+          )
+          .join("");
+
+        container.querySelectorAll(".quick-item").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const trait = btn.dataset.trait || "";
+            const current = new Set(splitCommaList(traitsInput.value));
+            if (current.has(trait)) {
+              current.delete(trait);
+            } else {
+              current.add(trait);
+            }
+            traitsInput.value = Array.from(current).join("، ");
+            renderTraitsQuickList();
+          });
+        });
+      }
+
+      function renderModalPickers() {
+        renderDatalist("kindOptions", state.catalog.kinds);
+        renderDatalist("sourceOptions", state.catalog.sources);
+        renderDatalist("editionOptions", state.catalog.editions);
+        renderDatalist("stanceOptions", state.catalog.stances);
+
+        renderQuickSingleList("kindQuickList", state.catalog.kinds, kindInput);
+        renderQuickSingleList("sourceQuickList", state.catalog.sources, sourceInput);
+        renderQuickSingleList("editionQuickList", state.catalog.editions, editionInput);
+        renderQuickSingleList("stanceQuickList", state.catalog.stances, stanceInput);
+        renderTraitsQuickList();
       }
 
       function renderFilters() {
-        const sources = [...new Set(entries.map((e) => e.source).filter(Boolean))].sort();
         const currentSource = sourceFilter.value;
         sourceFilter.innerHTML =
           '<option value="">همهٔ منابع / پدیدآورندگان</option>' +
-          sources
+          state.catalog.sources
             .map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
             .join("");
-        sourceFilter.value = sources.includes(currentSource) ? currentSource : "";
+        sourceFilter.value = state.catalog.sources.includes(currentSource)
+          ? currentSource
+          : "";
 
-        const traits = [
-          ...new Set(entries.flatMap((e) => e.traits || []).filter(Boolean))
-        ].sort();
+        const currentKind = kindFilter.value;
+        kindFilter.innerHTML =
+          '<option value="">همهٔ انواع محتوا</option>' +
+          state.catalog.kinds
+            .map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`)
+            .join("");
+        kindFilter.value = state.catalog.kinds.includes(currentKind)
+          ? currentKind
+          : "";
+
+        const traits = state.catalog.traits;
         if (activeTrait && !traits.includes(activeTrait)) activeTrait = "";
 
         chipsEl.innerHTML =
@@ -490,7 +761,7 @@
         const src = sourceFilter.value;
         const kind = kindFilter.value;
 
-        const filtered = entries.filter((e) => {
+        const filtered = state.entries.filter((e) => {
           if (src && e.source !== src) return false;
           if (kind && e.kind !== kind) return false;
           if (activeTrait && !(e.traits || []).includes(activeTrait)) return false;
@@ -500,6 +771,7 @@
             e.source,
             e.edition,
             e.stance,
+            e.kind,
             ...(e.traits || [])
           ]
             .join(" ")
@@ -528,11 +800,17 @@
                 .join("")}
             </div>
             <div class="source-box">
-              <div>
-                <strong>${escapeHtml(e.source)}</strong>
-                ${e.edition ? ` · <span>${escapeHtml(e.edition)}</span>` : ""}
+              <div class="source-row">
+                <div>
+                  <strong>${escapeHtml(e.source)}</strong>
+                  ${e.edition ? ` · <span>${escapeHtml(e.edition)}</span>` : ""}
+                </div>
+                <button type="button" class="small" data-copy="${escapeHtml(e.id)}">کپی</button>
               </div>
-              <button type="button" data-copy="${escapeHtml(e.id)}">کپی</button>
+              <div class="card-actions">
+                <button type="button" class="small" data-edit="${escapeHtml(e.id)}">ویرایش / افزودن صفت</button>
+                <button type="button" class="small danger" data-delete="${escapeHtml(e.id)}">حذف</button>
+              </div>
             </div>
           </article>
         `
@@ -541,7 +819,7 @@
 
         grid.querySelectorAll("[data-copy]").forEach((btn) => {
           btn.addEventListener("click", async () => {
-            const item = entries.find((x) => x.id === btn.dataset.copy);
+            const item = state.entries.find((x) => x.id === btn.dataset.copy);
             if (!item) return;
             const payload = `${item.text}\n— ${item.source}${item.edition ? ` (${item.edition})` : ""}`;
             try {
@@ -552,74 +830,136 @@
             }
           });
         });
+
+        grid.querySelectorAll("[data-edit]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const item = state.entries.find((x) => x.id === btn.dataset.edit);
+            if (!item) return;
+            openModal(item);
+          });
+        });
+
+        grid.querySelectorAll("[data-delete]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.delete;
+            const ok = confirm("این مورد حذف شود؟");
+            if (!ok) return;
+            state.entries = state.entries.filter((x) => x.id !== id);
+            saveState();
+            renderAll();
+            showToast("مورد حذف شد.");
+          });
+        });
       }
 
       function renderAll() {
+        syncCatalogFromEntries();
         renderFilters();
         renderEntries();
       }
 
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+      function openModal(entry = null) {
+        if (entry) {
+          document.getElementById("modalTitle").textContent =
+            "ویرایش محتوا و صفات";
+          document.getElementById("saveEntryBtn").textContent =
+            "ذخیرهٔ تغییرات";
+          editingIdInput.value = entry.id;
+          kindInput.value = entry.kind || "شعر";
+          sourceInput.value = entry.source || "";
+          editionInput.value = entry.edition || "";
+          stanceInput.value = entry.stance || "";
+          traitsInput.value = (entry.traits || []).join("، ");
+          textInput.value = entry.text || "";
+        } else {
+          document.getElementById("modalTitle").textContent =
+            "ثبت محتوای جدید";
+          document.getElementById("saveEntryBtn").textContent =
+            "ذخیره در مرورگر";
+          editingIdInput.value = "";
+          document.getElementById("entryForm").reset();
+          kindInput.value = "شعر";
+        }
+
+        renderModalPickers();
+        modal.classList.add("open");
+      }
+
+      function closeModal() {
+        modal.classList.remove("open");
       }
 
       document.getElementById("openAddBtn").addEventListener("click", () => {
-        modal.classList.add("open");
+        openModal(null);
       });
 
-      document.getElementById("closeModalBtn").addEventListener("click", () => {
-        modal.classList.remove("open");
-      });
+      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
 
       modal.addEventListener("click", (ev) => {
-        if (ev.target === modal) modal.classList.remove("open");
+        if (ev.target === modal) closeModal();
       });
+
+      [kindInput, sourceInput, editionInput, stanceInput].forEach((el) => {
+        el.addEventListener("input", renderModalPickers);
+      });
+      traitsInput.addEventListener("input", renderTraitsQuickList);
 
       document.getElementById("entryForm").addEventListener("submit", (ev) => {
         ev.preventDefault();
-        const fd = new FormData(ev.target);
-        const traits = String(fd.get("traits") || "")
-          .split(/[،,]/)
-          .map((s) => s.trim())
-          .filter(Boolean);
+        const traits = uniqueSorted(splitCommaList(traitsInput.value));
+        const kind = kindInput.value.trim() || "شعر";
+        const source = sourceInput.value.trim();
+        const edition = editionInput.value.trim();
+        const stance = stanceInput.value.trim();
+        const text = textInput.value.trim();
+        const editId = editingIdInput.value.trim();
 
-        entries.unshift({
-          id: String(Date.now()),
-          kind: String(fd.get("kind")),
-          source: String(fd.get("source")).trim(),
-          edition: String(fd.get("edition") || "").trim(),
-          stance: String(fd.get("stance") || "").trim(),
-          traits,
-          text: String(fd.get("text")).trim(),
-          createdAt: new Date().toISOString()
-        });
+        if (editId) {
+          const idx = state.entries.findIndex((x) => x.id === editId);
+          if (idx !== -1) {
+            state.entries[idx] = {
+              ...state.entries[idx],
+              kind,
+              source,
+              edition,
+              stance,
+              traits,
+              text,
+              updatedAt: new Date().toISOString()
+            };
+          }
+          showToast("تغییرات ذخیره شد.");
+        } else {
+          state.entries.unshift({
+            id: String(Date.now()),
+            kind,
+            source,
+            edition,
+            stance,
+            traits,
+            text,
+            createdAt: new Date().toISOString()
+          });
+          showToast("مورد جدید ذخیره شد.");
+        }
 
-        saveEntries();
-        ev.target.reset();
-        modal.classList.remove("open");
+        saveState();
+        closeModal();
         renderAll();
-        showToast("مورد جدید ذخیره شد.");
       });
 
       document.getElementById("exportJsonBtn").addEventListener("click", () => {
-        const allTraits = [
-          ...new Set(entries.flatMap((e) => e.traits || []).filter(Boolean))
-        ].sort();
-        const allSources = [
-          ...new Set(entries.map((e) => e.source).filter(Boolean))
-        ].sort();
-
+        syncCatalogFromEntries();
         const payload = {
           project: "Atlas-e-maani",
           exportedAt: new Date().toISOString(),
-          totalEntries: entries.length,
-          traits: allTraits,
-          sources: allSources,
-          entries
+          totalEntries: state.entries.length,
+          kinds: state.catalog.kinds,
+          sources: state.catalog.sources,
+          editions: state.catalog.editions,
+          stances: state.catalog.stances,
+          traits: state.catalog.traits,
+          entries: state.entries
         };
 
         const blob = new Blob([JSON.stringify(payload, null, 2)], {
@@ -658,23 +998,47 @@
           }
 
           const imported = rawList.map(normalizeEntry).filter(Boolean);
-          if (!imported.length) {
-            showToast("مورد قابل قبولی در فایل پیدا نشد.");
-            return;
-          }
-
-          const mapById = new Map(entries.map((item) => [item.id, item]));
-          let addedOrUpdated = 0;
-
+          const mapById = new Map(state.entries.map((item) => [item.id, item]));
           for (const item of imported) {
             mapById.set(item.id, item);
-            addedOrUpdated += 1;
           }
+          state.entries = Array.from(mapById.values());
 
-          entries = Array.from(mapById.values());
-          saveEntries();
+          // همگام‌سازی لیست‌های انتخاب از خود فایل JSON و رکوردها
+          state.catalog = {
+            kinds: uniqueSorted([
+              ...DEFAULT_KINDS,
+              ...(state.catalog?.kinds || []),
+              ...(parsed?.kinds || parsed?.catalog?.kinds || []),
+              ...state.entries.map((e) => e.kind)
+            ]),
+            sources: uniqueSorted([
+              ...(state.catalog?.sources || []),
+              ...(parsed?.sources || parsed?.catalog?.sources || []),
+              ...state.entries.map((e) => e.source)
+            ]),
+            editions: uniqueSorted([
+              ...(state.catalog?.editions || []),
+              ...(parsed?.editions || parsed?.catalog?.editions || []),
+              ...state.entries.map((e) => e.edition)
+            ]),
+            stances: uniqueSorted([
+              ...(state.catalog?.stances || []),
+              ...(parsed?.stances || parsed?.catalog?.stances || []),
+              ...state.entries.map((e) => e.stance)
+            ]),
+            traits: uniqueSorted([
+              ...(state.catalog?.traits || []),
+              ...(parsed?.traits || parsed?.catalog?.traits || []),
+              ...state.entries.flatMap((e) => e.traits || [])
+            ])
+          };
+
+          saveState();
           renderAll();
-          showToast(`${addedOrUpdated} مورد با موفقیت وارد و ادغام شد.`);
+          showToast(
+            `${imported.length} مورد و لیست‌های انتخاب همگام‌سازی شدند.`
+          );
         } catch {
           showToast("خطا در خواندن فایل JSON.");
         }
