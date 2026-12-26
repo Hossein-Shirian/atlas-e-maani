@@ -164,12 +164,19 @@
 
       .ganjoor-controls {
         display: grid;
-        grid-template-columns: 1.6fr 1fr auto auto auto;
+        grid-template-columns: 1.3fr 1.1fr 1fr 1.1fr auto;
         gap: 8px;
         align-items: center;
       }
 
-      @media (max-width: 820px) {
+      .ganjoor-subcontrols {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+
+      @media (max-width: 900px) {
         .ganjoor-controls {
           grid-template-columns: 1fr;
         }
@@ -549,12 +556,34 @@
         color: var(--text);
       }
 
+      .verse-wrap {
+        position: relative;
+      }
+
       .verse {
         margin: 0;
         font-family: "Noto Naskh Arabic", "Vazirmatn", serif;
         font-size: 1.12rem;
         white-space: pre-line;
         font-weight: 500;
+      }
+
+      .verse.collapsed {
+        max-height: 5.5em;
+        overflow: hidden;
+      }
+
+      .verse-fade {
+        display: none;
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 2.4em;
+        background: linear-gradient(to bottom, rgba(255, 253, 249, 0), var(--surface));
+        pointer-events: none;
+      }
+
+      .verse.collapsed + .verse-fade {
+        display: block;
       }
 
       .tags {
@@ -780,18 +809,30 @@
           <input
             id="ganjoorQueryInput"
             type="search"
-            placeholder="جست‌وجو در گنجور (مثلاً: عشق، حیرت، دریا، عراقی)..."
+            placeholder="واژه یا مصرع در گنجور..."
+          />
+          <select id="ganjoorTraitSelect">
+            <option value="">مضمون (از نقشهٔ مضامین)</option>
+          </select>
+          <input
+            id="ganjoorPoetSearchInput"
+            type="search"
+            placeholder="جست‌وجوی نام شاعر..."
           />
           <select id="ganjoorPoetSelect">
             <option value="">همهٔ شاعران گنجور</option>
           </select>
-          <button type="button" class="primary" id="ganjoorSearchBtn">جست‌وجو در گنجور</button>
-          <button type="button" id="ganjoorRandomBtn">شعر تصادفی</button>
-          <button type="button" id="ganjoorImportJsonBtn">ورود JSON گنجور</button>
+          <button type="button" class="primary" id="ganjoorSearchBtn">
+            جست‌وجو (حداکثر ۱۰)
+          </button>
+        </div>
+        <div class="ganjoor-subcontrols">
+          <button type="button" class="small" id="ganjoorRandomBtn">شعر تصادفی</button>
+          <button type="button" class="small" id="ganjoorImportJsonBtn">ورود JSON گنجور</button>
+          <button type="button" class="small danger" id="ganjoorClearCacheBtn">پاک کردن نمایش گنجور</button>
         </div>
         <div class="ganjoor-status">
-          <span id="ganjoorStatusText">آمادهٔ واکشی از API عمومی گنجور (کاملاً جدا از مخزن شخصی).</span>
-          <button type="button" class="small danger" id="ganjoorClearCacheBtn">پاک کردن کش گنجور</button>
+          <span id="ganjoorStatusText">هر جست‌وجو نتیجهٔ قبلی را جایگزین می‌کند (سقف ۱۰ نتیجه، خلاصه‌سازی در سایه).</span>
         </div>
       </section>
 
@@ -1021,6 +1062,7 @@
       const DEFAULT_KINDS = ["شعر", "حکایت", "اندیشه", "آیه", "روایت"];
       const DUP_THRESHOLD = 0.65;
       const GANJOOR_API_BASE = "https://api.ganjoor.net/api/ganjoor";
+      const GANJOOR_LIMIT = 10;
 
       const DEFAULT_ENTRIES = [
         {
@@ -1079,6 +1121,7 @@
       let state = loadState();
       let ganjoorState = loadGanjoorState();
       let ganjoorPoets = [];
+      let expandedGanjoorIds = new Set();
       let aiConfig = loadAiConfig();
       let selectedTraits = new Set();
       let traitMatchMode = "OR";
@@ -1088,6 +1131,8 @@
       const stageGanjoorBtn = document.getElementById("stageGanjoorBtn");
       const ganjoorBar = document.getElementById("ganjoorBar");
       const ganjoorQueryInput = document.getElementById("ganjoorQueryInput");
+      const ganjoorTraitSelect = document.getElementById("ganjoorTraitSelect");
+      const ganjoorPoetSearchInput = document.getElementById("ganjoorPoetSearchInput");
       const ganjoorPoetSelect = document.getElementById("ganjoorPoetSelect");
       const ganjoorSearchBtn = document.getElementById("ganjoorSearchBtn");
       const ganjoorRandomBtn = document.getElementById("ganjoorRandomBtn");
@@ -1137,7 +1182,7 @@
       const textInput = document.getElementById("textInput");
 
       function activeEntries() {
-        return activeView === "ganjoor" ? ganjoorState.entries : state.entries;
+        return activeView === "ganjoor" ? ganjoorState.entries.slice(0, GANJOOR_LIMIT) : state.entries;
       }
 
       function normalizePersianText(text) {
@@ -1303,6 +1348,8 @@
           stance: String(raw.stance || "").trim(),
           traits,
           text,
+          excerptText: String(raw.excerptText || "").trim(),
+          fullText: String(raw.fullText || text).trim(),
           url: String(raw.url || "").trim(),
           createdAt: String(raw.createdAt || new Date().toISOString())
         };
@@ -1387,7 +1434,7 @@
           const parsed = JSON.parse(raw);
           const list = Array.isArray(parsed?.entries) ? parsed.entries : [];
           return {
-            entries: list.map((x) => normalizeEntry(x, "گنجور")).filter(Boolean)
+            entries: list.map((x) => normalizeEntry(x, "شعر")).filter(Boolean).slice(0, GANJOOR_LIMIT)
           };
         } catch {
           return { entries: [] };
@@ -1395,7 +1442,10 @@
       }
 
       function saveGanjoorState() {
-        localStorage.setItem(GANJOOR_STORAGE_KEY, JSON.stringify(ganjoorState));
+        localStorage.setItem(
+          GANJOOR_STORAGE_KEY,
+          JSON.stringify({ entries: ganjoorState.entries.slice(0, GANJOOR_LIMIT) })
+        );
       }
 
       function syncCatalogFromEntries() {
@@ -1446,10 +1496,41 @@
 
       function buildSharedTraitCatalog() {
         const set = new Set(state.catalog.traits || []);
+        for (const rule of TRAIT_CATEGORY_RULES) {
+          for (const kw of rule.keywords) set.add(kw);
+        }
         for (const e of ganjoorState.entries) {
           for (const t of e.traits || []) set.add(t);
         }
         return dedupeTraitsByNorm([...set]);
+      }
+
+      function populateGanjoorTraitSelect() {
+        const statsMap = buildTraitStats();
+        const prev = ganjoorTraitSelect.value;
+        const grouped = new Map();
+        const order = [...TRAIT_CATEGORY_RULES.map((r) => r.name), "سایر مضامین"];
+        for (const name of order) grouped.set(name, []);
+
+        for (const [key, info] of statsMap.entries()) {
+          const cat = categorizeTrait(info.label);
+          if (!grouped.has(cat)) grouped.set(cat, []);
+          grouped.get(cat).push({ key, label: info.label });
+        }
+
+        let html = '<option value="">مضمون (از نقشهٔ مضامین)</option>';
+        for (const cat of order) {
+          const items = (grouped.get(cat) || []).sort((a, b) => a.label.localeCompare(b.label, "fa"));
+          if (!items.length) continue;
+          html +=
+            `<optgroup label="${escapeHtml(cat)}">` +
+            items
+              .map((it) => `<option value="${escapeHtml(it.label)}">${escapeHtml(it.label)}</option>`)
+              .join("") +
+            `</optgroup>`;
+        }
+        ganjoorTraitSelect.innerHTML = html;
+        if (prev) ganjoorTraitSelect.value = prev;
       }
 
       function buildTraitStats() {
@@ -1647,7 +1728,7 @@
         const matches = entries
           .filter((e) => {
             const hay = normalizePersianText(
-              [e.text, e.source, e.edition, e.stance, e.kind, ...(e.traits || [])].join(" ")
+              [e.text, e.fullText, e.source, e.edition, e.stance, e.kind, ...(e.traits || [])].join(" ")
             );
             return hay.includes(q);
           })
@@ -1662,7 +1743,7 @@
 
         searchSuggest.innerHTML = matches
           .map((e) => {
-            const firstLine = e.text.split(/\r?\n/)[0] || e.text;
+            const firstLine = (e.excerptText || e.text).split(/\r?\n/)[0] || e.text;
             const traitsPreview = (e.traits || []).slice(0, 3).join("، ");
             return `
               <div class="suggest-item" data-pick-id="${escapeHtml(e.id)}">
@@ -1829,7 +1910,7 @@
 
           if (!q) return true;
           const haystack = normalizePersianText(
-            [e.text, e.source, e.edition, e.stance, e.kind, ...(e.traits || [])].join(" ")
+            [e.text, e.fullText, e.source, e.edition, e.stance, e.kind, ...(e.traits || [])].join(" ")
           );
           return haystack.includes(q);
         });
@@ -1840,7 +1921,7 @@
         if (!filtered.length) {
           const emptyMsg =
             activeView === "ganjoor" && entries.length === 0
-              ? "پردهٔ گنجور هنوز خالی است. یک واژه جست‌وجو کنید، «شعر تصادفی» بزنید یا JSON گنجور وارد کنید."
+              ? "پردهٔ گنجور خالی است. یک واژه یا مضمون جست‌وجو کنید، «شعر تصادفی» بزنید یا JSON گنجور وارد کنید."
               : "موردی با این ترکیب پیدا نشد.";
           grid.innerHTML = `<div class="card"><p class="muted-note" style="margin:0">${emptyMsg}</p></div>`;
           return;
@@ -1860,17 +1941,23 @@
               })
               .join("");
 
-            const actionButtons =
-              activeView === "ganjoor"
-                ? `
-                  <button type="button" class="small primary" data-promote="${escapeHtml(e.id)}">انتقال دستی به مخزن شخصی</button>
-                  ${e.url ? `<a class="small" href="${escapeHtml(e.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border:1px solid var(--border);padding:5px 10px;border-radius:8px;background:var(--surface);color:var(--text)">لینک گنجور</a>` : ""}
-                  <button type="button" class="small danger" data-delete-ganjoor="${escapeHtml(e.id)}">حذف از کش</button>
-                `
-                : `
-                  <button type="button" class="small" data-edit="${escapeHtml(e.id)}">ویرایش / افزودن مضمون</button>
-                  <button type="button" class="small danger" data-delete="${escapeHtml(e.id)}">حذف</button>
-                `;
+            const isGanjoor = activeView === "ganjoor";
+            const isExpanded = expandedGanjoorIds.has(e.id);
+            const fullText = e.fullText || e.text;
+            const excerptText = e.excerptText || extractMatchingVerses(fullText, ganjoorQueryInput.value || ganjoorTraitSelect.value);
+            const hasMore = isGanjoor && fullText.length > excerptText.length + 4;
+            const displayText = isGanjoor ? (isExpanded ? fullText : excerptText) : e.text;
+
+            const actionButtons = isGanjoor
+              ? `
+                ${hasMore ? `<button type="button" class="small" data-toggle-expand="${escapeHtml(e.id)}">${isExpanded ? "خلاصه در سایه" : "نمایش کامل"}</button>` : ""}
+                <button type="button" class="small primary" data-promote="${escapeHtml(e.id)}">انتقال به مخزن شخصی</button>
+                ${e.url ? `<a class="small" href="${escapeHtml(e.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border:1px solid var(--border);padding:5px 10px;border-radius:8px;background:var(--surface);color:var(--text)">گنجور</a>` : ""}
+              `
+              : `
+                <button type="button" class="small" data-edit="${escapeHtml(e.id)}">ویرایش / افزودن مضمون</button>
+                <button type="button" class="small danger" data-delete="${escapeHtml(e.id)}">حذف</button>
+              `;
 
             return `
               <article class="card">
@@ -1878,7 +1965,10 @@
                   <span class="kind-badge">${escapeHtml(e.kind)}</span>
                   <span>${escapeHtml(e.stance || "")}</span>
                 </div>
-                <p class="verse">${escapeHtml(e.text)}</p>
+                <div class="verse-wrap">
+                  <p class="verse ${isGanjoor && !isExpanded && hasMore ? "collapsed" : ""}">${escapeHtml(displayText)}</p>
+                  <div class="verse-fade"></div>
+                </div>
                 <div class="tags">${tagsHtml}</div>
                 <div class="source-box">
                   <div class="source-row">
@@ -1897,11 +1987,20 @@
 
         bindTraitToggleListeners();
 
+        grid.querySelectorAll("[data-toggle-expand]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.toggleExpand;
+            if (expandedGanjoorIds.has(id)) expandedGanjoorIds.delete(id);
+            else expandedGanjoorIds.add(id);
+            renderEntries();
+          });
+        });
+
         grid.querySelectorAll("[data-copy]").forEach((btn) => {
           btn.addEventListener("click", async () => {
             const item = entries.find((x) => x.id === btn.dataset.copy);
             if (!item) return;
-            const payload = `${item.text}\n— ${item.source}${item.edition ? ` (${item.edition})` : ""}`;
+            const payload = `${item.fullText || item.text}\n— ${item.source}${item.edition ? ` (${item.edition})` : ""}`;
             try {
               await navigator.clipboard.writeText(payload);
               showToast("متن و ارجاع کپی شد.");
@@ -1930,16 +2029,6 @@
           });
         });
 
-        grid.querySelectorAll("[data-delete-ganjoor]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const id = btn.dataset.deleteGanjoor;
-            ganjoorState.entries = ganjoorState.entries.filter((x) => x.id !== id);
-            saveGanjoorState();
-            renderAll();
-            showToast("از کش گنجور حذف شد.");
-          });
-        });
-
         grid.querySelectorAll("[data-promote]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const item = ganjoorState.entries.find((x) => x.id === btn.dataset.promote);
@@ -1948,6 +2037,7 @@
               ...item,
               id: "",
               kind: "شعر",
+              text: item.fullText || item.text,
               stance: item.stance || "گنجور"
             });
           });
@@ -1964,10 +2054,26 @@
         kindFilter.value = "";
         searchInput.value = "";
         searchSuggest.classList.remove("open");
-        if (isGanjoor && ganjoorPoets.length === 0) {
-          loadGanjoorPoets();
+        if (isGanjoor) {
+          populateGanjoorTraitSelect();
+          if (ganjoorPoets.length === 0) loadGanjoorPoets();
         }
         renderAll();
+      }
+
+      function filterPoetOptions(query) {
+        const q = normalizePersianText(query);
+        const filtered = q
+          ? ganjoorPoets.filter((p) => normalizePersianText(p.name).includes(q))
+          : ganjoorPoets;
+        ganjoorPoetSelect.innerHTML =
+          '<option value="">همهٔ شاعران گنجور</option>' +
+          filtered
+            .map(
+              (p) =>
+                `<option value="${escapeHtml(String(p.id))}">${escapeHtml(String(p.name))}</option>`
+            )
+            .join("");
       }
 
       async function loadGanjoorPoets() {
@@ -1979,39 +2085,51 @@
           ganjoorPoets = data
             .filter((p) => p && p.name)
             .sort((a, b) => String(a.name).localeCompare(String(b.name), "fa"));
-          ganjoorPoetSelect.innerHTML =
-            '<option value="">همهٔ شاعران گنجور</option>' +
-            ganjoorPoets
-              .map(
-                (p) =>
-                  `<option value="${escapeHtml(String(p.id))}">${escapeHtml(String(p.name))}</option>`
-              )
-              .join("");
+          filterPoetOptions(ganjoorPoetSearchInput.value);
         } catch {
           ganjoorStatusText.textContent =
-            "واکشی فهرست شاعران گنجور انجام نشد (احتمال محدودیت CORS یا اینترنت)؛ می‌توانید جست‌وجو یا ورود JSON را تست کنید.";
+            "واکشی فهرست شاعران انجام نشد؛ می‌توانید از «ورود JSON گنجور» استفاده کنید.";
         }
       }
 
-      function mapGanjoorSearchItem(item, index) {
-        const text = String(item.plainText || item.excerpt || item.title || "").trim();
+      function extractMatchingVerses(fullText, queryTerm) {
+        const lines = String(fullText || "")
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        if (!lines.length) return "";
+        const q = normalizePersianText(queryTerm);
+        if (!q) return lines.slice(0, 2).join("\n");
+        const hits = lines.filter((line) => normalizePersianText(line).includes(q));
+        return (hits.length ? hits.slice(0, 2) : lines.slice(0, 2)).join("\n");
+      }
+
+      function mapGanjoorSearchItem(item, index, queryTerm, traitLabel) {
+        const fullText = String(item.plainText || item.excerpt || item.title || "").trim();
         const poetName = String(item.poetName || item.poet || "گنجور").trim();
         const poemTitle = String(item.poemTitle || item.title || "").trim();
         const url = item.fullUrl ? `https://ganjoor.net${item.fullUrl}` : "";
+        const excerptText = extractMatchingVerses(fullText, queryTerm || traitLabel);
+        const traits = dedupeTraitsByNorm([
+          ...(traitLabel ? [traitLabel] : []),
+          ...inferTraitsFromText(`${poemTitle} ${fullText}`)
+        ]);
         return {
           id: `gj-s-${item.poemId || index}-${Date.now()}`,
-          kind: "گنجور",
+          kind: "شعر",
           source: poetName,
           edition: poemTitle,
-          stance: "نتیجهٔ جست‌وجو",
-          traits: inferTraitsFromText(`${poemTitle} ${text}`),
-          text: text || poemTitle,
+          stance: traitLabel || "گنجور",
+          traits,
+          text: excerptText || fullText,
+          excerptText: excerptText || fullText,
+          fullText,
           url,
           createdAt: new Date().toISOString()
         };
       }
 
-      function mapGanjoorPoemDetail(poem) {
+      function mapGanjoorPoemDetail(poem, queryTerm, traitLabel) {
         const verses = Array.isArray(poem.verses) ? poem.verses : [];
         const lines = [];
         for (let i = 0; i < verses.length; i += 2) {
@@ -2020,65 +2138,72 @@
           if (v1 && v2) lines.push(`${v1}   /   ${v2}`);
           else if (v1) lines.push(v1);
         }
-        const text = lines.join("\n") || String(poem.plainText || poem.title || "").trim();
+        const fullText = lines.join("\n") || String(poem.plainText || poem.title || "").trim();
         const poetName = String(poem.poet?.name || poem.poetName || "گنجور").trim();
         const title = String(poem.title || "").trim();
         const url = poem.fullUrl ? `https://ganjoor.net${poem.fullUrl}` : "";
+        const excerptText = extractMatchingVerses(fullText, queryTerm || traitLabel);
+        const traits = dedupeTraitsByNorm([
+          ...(traitLabel ? [traitLabel] : []),
+          ...inferTraitsFromText(`${title} ${fullText}`)
+        ]);
         return {
           id: `gj-p-${poem.id || Date.now()}`,
-          kind: "گنجور",
+          kind: "شعر",
           source: poetName,
           edition: title,
-          stance: "شعر تصادفی",
-          traits: inferTraitsFromText(`${title} ${text}`),
-          text,
+          stance: traitLabel || "شعر تصادفی",
+          traits,
+          text: excerptText || fullText,
+          excerptText: excerptText || fullText,
+          fullText,
           url,
           createdAt: new Date().toISOString()
         };
       }
 
       async function searchGanjoor() {
-        const term = ganjoorQueryInput.value.trim();
+        const traitLabel = ganjoorTraitSelect.value.trim();
+        const rawTerm = ganjoorQueryInput.value.trim();
+        const term = rawTerm || traitLabel;
         const poetId = ganjoorPoetSelect.value.trim();
         if (!term && !poetId) {
-          showToast("یک واژه یا شاعر برای جست‌وجو در گنجور انتخاب کنید.");
+          showToast("یک واژه، مضمون یا شاعر انتخاب کنید.");
           return;
         }
-        ganjoorStatusText.textContent = "در حال جست‌وجو در API عمومی گنجور...";
+        ganjoorStatusText.textContent = "در حال جست‌وجو (جایگزینی نتایج قبلی، حداکثر ۱۰ نتیجه)...";
         try {
           const params = new URLSearchParams();
           if (term) params.set("term", term);
           if (poetId) params.set("poetId", poetId);
           params.set("pageNumber", "1");
-          params.set("pageSize", "20");
+          params.set("pageSize", String(GANJOOR_LIMIT));
 
           const res = await fetch(`${GANJOOR_API_BASE}/poems/search?${params.toString()}`);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
-          const rawItems = Array.isArray(data?.items)
-            ? data.items
-            : Array.isArray(data)
-              ? data
-              : [];
-
-          const mapped = rawItems.map(mapGanjoorSearchItem).filter((x) => x.text);
-          const existingKeys = new Set(
-            ganjoorState.entries.map((e) => normalizePersianText(e.text))
+          const rawItems = (Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : []).slice(
+            0,
+            GANJOOR_LIMIT
           );
-          const fresh = mapped.filter((m) => !existingKeys.has(normalizePersianText(m.text)));
-          ganjoorState.entries = [...fresh, ...ganjoorState.entries].slice(0, 120);
+
+          expandedGanjoorIds.clear();
+          ganjoorState.entries = rawItems
+            .map((item, idx) => mapGanjoorSearchItem(item, idx, rawTerm, traitLabel))
+            .filter((x) => x.fullText);
           saveGanjoorState();
           renderAll();
-          ganjoorStatusText.textContent = `${fresh.length} شعر جدید از گنجور به کش این پرده اضافه شد.`;
+          ganjoorStatusText.textContent = `${ganjoorState.entries.length} نتیجهٔ جدید نمایش داده شد (نتایج قبلی جایگزین شدند).`;
         } catch (err) {
-          ganjoorStatusText.textContent = `خطا در اتصال مستقیم به گنجور (${err.message}). می‌توانید از «ورود JSON گنجور» استفاده کنید.`;
+          ganjoorStatusText.textContent = `خطا در اتصال مستقیم به گنجور (${err.message}). از «ورود JSON گنجور» استفاده کنید.`;
           showToast("واکشی مستقیم از گنجور ناموفق بود.");
         }
       }
 
       async function fetchRandomGanjoorPoem() {
         const poetId = ganjoorPoetSelect.value.trim();
-        ganjoorStatusText.textContent = "در حال دریافت شعر تصادفی از گنجور...";
+        const traitLabel = ganjoorTraitSelect.value.trim();
+        ganjoorStatusText.textContent = "در حال دریافت شعر تصادفی...";
         try {
           const url = poetId
             ? `${GANJOOR_API_BASE}/poem/random?poetId=${encodeURIComponent(poetId)}`
@@ -2086,12 +2211,13 @@
           const res = await fetch(url);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const poem = await res.json();
-          const mapped = mapGanjoorPoemDetail(poem);
-          if (!mapped.text) throw new Error("متن خالی");
-          ganjoorState.entries = [mapped, ...ganjoorState.entries].slice(0, 120);
+          const mapped = mapGanjoorPoemDetail(poem, ganjoorQueryInput.value.trim(), traitLabel);
+          if (!mapped.fullText) throw new Error("متن خالی");
+          expandedGanjoorIds.clear();
+          ganjoorState.entries = [mapped];
           saveGanjoorState();
           renderAll();
-          ganjoorStatusText.textContent = `شعر تصادفی از ${mapped.source} در پردهٔ گنجور بارگذاری شد.`;
+          ganjoorStatusText.textContent = `شعر تصادفی از ${mapped.source} جایگزین نمایش قبلی شد.`;
         } catch (err) {
           ganjoorStatusText.textContent = `دریافت شعر تصادفی ناموفق بود (${err.message}).`;
           showToast("خطا در دریافت شعر تصادفی.");
@@ -2100,6 +2226,7 @@
 
       function renderAll() {
         syncCatalogFromEntries();
+        if (activeView === "ganjoor") populateGanjoorTraitSelect();
         renderFilters();
         renderEntries();
       }
@@ -2195,6 +2322,10 @@
       stagePersonalBtn.addEventListener("click", () => setActiveView("personal"));
       stageGanjoorBtn.addEventListener("click", () => setActiveView("ganjoor"));
 
+      ganjoorPoetSearchInput.addEventListener("input", (ev) => {
+        filterPoetOptions(ev.target.value);
+      });
+
       ganjoorSearchBtn.addEventListener("click", searchGanjoor);
       ganjoorRandomBtn.addEventListener("click", fetchRandomGanjoorPoem);
       ganjoorQueryInput.addEventListener("keydown", (ev) => {
@@ -2224,29 +2355,31 @@
                 : null;
           if (!rawList) return showToast("ساختار JSON گنجور معتبر نیست.");
           const imported = rawList
+            .slice(0, GANJOOR_LIMIT)
             .map((item, idx) =>
               item.plainText || item.excerpt || item.verses
                 ? item.verses
-                  ? mapGanjoorPoemDetail(item)
-                  : mapGanjoorSearchItem(item, idx)
-                : normalizeEntry(item, "گنجور")
+                  ? mapGanjoorPoemDetail(item, ganjoorQueryInput.value.trim(), ganjoorTraitSelect.value.trim())
+                  : mapGanjoorSearchItem(item, idx, ganjoorQueryInput.value.trim(), ganjoorTraitSelect.value.trim())
+                : normalizeEntry(item, "شعر")
             )
             .filter(Boolean);
-          ganjoorState.entries = [...imported, ...ganjoorState.entries];
+          expandedGanjoorIds.clear();
+          ganjoorState.entries = imported;
           saveGanjoorState();
           setActiveView("ganjoor");
-          showToast(`${imported.length} مورد به کش گنجور اضافه شد.`);
+          showToast(`${imported.length} مورد جایگزین نمایش گنجور شد.`);
         } catch {
           showToast("خطا در خواندن فایل JSON گنجور.");
         }
       });
 
       ganjoorClearCacheBtn.addEventListener("click", () => {
-        if (!confirm("کش محلی پردهٔ گنجور پاک شود؟ (مخزن شخصی دست‌نخورده می‌ماند)")) return;
         ganjoorState.entries = [];
+        expandedGanjoorIds.clear();
         saveGanjoorState();
         renderAll();
-        ganjoorStatusText.textContent = "کش پردهٔ گنجور پاک شد.";
+        ganjoorStatusText.textContent = "نمایش گنجور پاک شد (مخزن شخصی دست‌نخورده است).";
       });
 
       toggleTraitsDrawerBtn.addEventListener("click", () => {
