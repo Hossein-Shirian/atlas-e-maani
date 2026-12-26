@@ -39,9 +39,9 @@
       }
 
       .container {
-        max-width: 1080px;
+        max-width: 1120px;
         margin: 0 auto;
-        padding: 18px 14px 88px;
+        padding: 18px 14px 96px;
       }
 
       header {
@@ -59,7 +59,6 @@
         margin: 0;
         font-size: 1.65rem;
         font-weight: 700;
-        letter-spacing: -0.01em;
       }
 
       .subtitle {
@@ -67,7 +66,6 @@
         color: var(--muted);
         font-family: "Noto Naskh Arabic", "Vazirmatn", serif;
         font-size: 1rem;
-        font-weight: 500;
       }
 
       .muted-note {
@@ -97,9 +95,6 @@
         background: transparent;
         padding: 7px 12px;
         font-weight: 600;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
       }
 
       .stage-switch button.active {
@@ -143,8 +138,9 @@
         background: #fdf6f6;
       }
 
-      button:hover {
-        filter: brightness(0.97);
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
       }
 
       .ganjoor-bar {
@@ -164,14 +160,7 @@
 
       .ganjoor-controls {
         display: grid;
-        grid-template-columns: 1.3fr 1.1fr 1fr 1.1fr auto;
-        gap: 8px;
-        align-items: center;
-      }
-
-      .ganjoor-subcontrols {
-        display: flex;
-        flex-wrap: wrap;
+        grid-template-columns: 1.3fr 1.1fr 1.4fr auto;
         gap: 8px;
         align-items: center;
       }
@@ -180,6 +169,57 @@
         .ganjoor-controls {
           grid-template-columns: 1fr;
         }
+      }
+
+      .poet-picker {
+        position: relative;
+      }
+
+      .poet-dropdown {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 0;
+        left: 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+        max-height: 260px;
+        overflow-y: auto;
+        z-index: 55;
+        display: none;
+      }
+
+      .poet-dropdown.open {
+        display: block;
+      }
+
+      .poet-option {
+        padding: 8px 12px;
+        font-size: 0.86rem;
+        cursor: pointer;
+        border-bottom: 1px solid var(--surface-2);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .poet-option:last-child {
+        border-bottom: none;
+      }
+
+      .poet-option:hover,
+      .poet-option.selected {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .ganjoor-subcontrols {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
       }
 
       .ganjoor-status {
@@ -256,7 +296,7 @@
         background: var(--accent-soft);
         border-color: var(--accent);
         color: var(--accent);
-        font-weight: 500;
+        font-weight: 600;
       }
 
       .source-count-num {
@@ -323,10 +363,6 @@
         gap: 2px;
       }
 
-      .suggest-item:last-child {
-        border-bottom: none;
-      }
-
       .suggest-item:hover {
         background: var(--accent-soft);
       }
@@ -334,7 +370,6 @@
       .suggest-verse {
         font-size: 0.88rem;
         font-weight: 500;
-        color: var(--text);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -346,7 +381,6 @@
         display: flex;
         gap: 7px;
         flex-wrap: wrap;
-        align-items: center;
       }
 
       .suggest-poet {
@@ -360,24 +394,6 @@
         border-radius: var(--radius);
         padding: 12px 14px;
         margin-bottom: 16px;
-      }
-
-      .traits-guide {
-        margin-bottom: 8px;
-      }
-
-      .traits-guide-title {
-        margin: 0;
-        font-size: 0.98rem;
-        font-weight: 700;
-        color: var(--text);
-      }
-
-      .traits-guide-sub {
-        margin: 2px 0 0;
-        font-family: "Noto Naskh Arabic", "Vazirmatn", serif;
-        font-size: 0.86rem;
-        color: var(--muted);
       }
 
       .traits-header {
@@ -401,7 +417,6 @@
         padding: 3px 10px;
         border-radius: 999px;
         font-size: 0.8rem;
-        font-weight: 500;
       }
 
       .mode-toggle {
@@ -430,7 +445,6 @@
         flex-wrap: wrap;
         gap: 6px;
         margin-top: 8px;
-        align-items: center;
       }
 
       .traits-drawer {
@@ -444,45 +458,48 @@
         display: block;
       }
 
-      .trait-search {
-        margin-bottom: 9px;
-        padding: 7px 10px;
-        font-size: 0.84rem;
+      .drawer-tabs {
+        display: inline-flex;
+        gap: 6px;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
       }
 
-      .trait-categories-scroll {
-        max-height: 210px;
-        overflow-y: auto;
-        padding-left: 4px;
-        -webkit-overflow-scrolling: touch;
+      .drawer-tab.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
       }
 
-      .drawer-footer {
+      .cat-accordion {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        margin-bottom: 7px;
+        overflow: hidden;
+        background: var(--surface);
+      }
+
+      .cat-accordion-btn {
+        width: 100%;
+        border: none;
+        border-radius: 0;
+        background: var(--surface-2);
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 8px;
-        margin-top: 9px;
-        padding-top: 8px;
-        border-top: 1px solid var(--surface-2);
-      }
-
-      .cat-group {
-        margin-bottom: 10px;
-      }
-
-      .cat-group:last-child {
-        margin-bottom: 0;
-      }
-
-      .cat-title {
-        font-size: 0.78rem;
+        padding: 8px 12px;
         font-weight: 700;
         color: var(--accent);
-        margin: 0 0 6px;
-        display: flex;
-        align-items: center;
-        gap: 5px;
+        font-size: 0.82rem;
+      }
+
+      .cat-accordion-body {
+        display: none;
+        padding: 9px 11px;
+      }
+
+      .cat-accordion.open .cat-accordion-body {
+        display: block;
       }
 
       .chips {
@@ -526,7 +543,7 @@
 
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
         gap: 14px;
         scroll-margin-top: 24px;
       }
@@ -558,32 +575,76 @@
 
       .verse-wrap {
         position: relative;
+        cursor: pointer;
+        border-radius: 10px;
+        padding: 4px 2px;
       }
 
-      .verse {
-        margin: 0;
+      .verse-lines {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
         font-family: "Noto Naskh Arabic", "Vazirmatn", serif;
-        font-size: 1.12rem;
-        white-space: pre-line;
-        font-weight: 500;
+        font-size: 1.08rem;
       }
 
-      .verse.collapsed {
-        max-height: 5.5em;
+      .verse-wrap.collapsed .verse-lines {
+        max-height: 5.7em;
         overflow: hidden;
+      }
+
+      .verse-line {
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-weight: 400;
+      }
+
+      .verse-line.hit {
+        font-weight: 700;
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-right: 3px solid var(--accent);
       }
 
       .verse-fade {
         display: none;
         position: absolute;
         inset: auto 0 0 0;
-        height: 2.4em;
+        height: 2.5em;
         background: linear-gradient(to bottom, rgba(255, 253, 249, 0), var(--surface));
         pointer-events: none;
       }
 
-      .verse.collapsed + .verse-fade {
+      .verse-wrap.collapsed .verse-fade {
         display: block;
+      }
+
+      .verse-selector {
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px;
+      }
+
+      .verse-selector.open {
+        display: flex;
+      }
+
+      .verse-check-row {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        font-family: "Noto Naskh Arabic", "Vazirmatn", serif;
+        font-size: 0.96rem;
+        cursor: pointer;
+      }
+
+      .verse-check-row input {
+        width: auto;
+        margin-top: 6px;
       }
 
       .tags {
@@ -602,13 +663,11 @@
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        cursor: pointer;
       }
 
       .tag-btn.active {
         background: var(--accent);
         color: #fff;
-        border-color: var(--accent);
         font-weight: 600;
       }
 
@@ -633,6 +692,33 @@
         display: flex;
         gap: 6px;
         flex-wrap: wrap;
+      }
+
+      .pagination-bar {
+        margin-top: 18px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 10px 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .page-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        align-items: center;
+      }
+
+      .page-btn.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+        font-weight: 700;
       }
 
       .floating-filter-bar {
@@ -692,52 +778,6 @@
         color: var(--muted);
       }
 
-      .quick-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 6px;
-      }
-
-      .quick-item {
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-size: 0.78rem;
-        background: var(--surface-2);
-        border: 1px solid var(--border);
-        color: var(--text);
-      }
-
-      .quick-item.selected {
-        background: var(--accent-soft);
-        border-color: var(--accent);
-        color: var(--accent);
-        font-weight: 500;
-      }
-
-      .dup-box {
-        background: var(--warn-bg);
-        border: 1px solid var(--warn-border);
-        color: #5b3b10;
-        border-radius: 10px;
-        padding: 10px 12px;
-        font-size: 0.84rem;
-        margin-top: 8px;
-        display: none;
-      }
-
-      .dup-box.show {
-        display: block;
-      }
-
-      .ai-bar {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        flex-wrap: wrap;
-        margin-top: 8px;
-      }
-
       .modal-actions {
         display: flex;
         justify-content: flex-end;
@@ -776,55 +816,37 @@
           <p class="subtitle">جست‌وجوی موضوعی در عمیق‌ترین شعرها و مفاهیم انتخابی</p>
         </div>
         <div class="actions">
-          <div class="stage-switch" role="tablist" aria-label="انتخاب پرده">
-            <button type="button" id="stagePersonalBtn" class="active" role="tab">
-              مخزن شخصی
-            </button>
-            <button type="button" id="stageGanjoorBtn" role="tab">
-              پردهٔ گنجور
-            </button>
+          <div class="stage-switch" role="tablist">
+            <button type="button" id="stagePersonalBtn" class="active">مخزن شخصی</button>
+            <button type="button" id="stageGanjoorBtn">پردهٔ گنجور</button>
           </div>
-          <button class="primary" id="openAddBtn">+ ثبت شعر / محتوا</button>
+          <button class="primary" id="openAddBtn">+ ثبت شعر</button>
           <button id="openAiSettingsBtn">تنظیمات AI</button>
           <button id="importJsonBtn">ورودی JSON</button>
-          <button id="exportJsonBtn">خروجی JSON</button>
-          <input
-            id="importFileInput"
-            type="file"
-            accept="application/json,.json"
-            style="display: none"
-          />
-          <input
-            id="importGanjoorFileInput"
-            type="file"
-            accept="application/json,.json"
-            style="display: none"
-          />
+          <button id="exportPersonalJsonBtn">خروجی مخزن شخصی</button>
+          <button id="exportGanjoorJsonBtn">خروجی گنجور</button>
+          <input id="importFileInput" type="file" accept="application/json,.json" style="display:none" />
+          <input id="importGanjoorFileInput" type="file" accept="application/json,.json" style="display:none" />
         </div>
       </header>
 
       <!-- نوار کنترل اختصاصی پردهٔ گنجور -->
       <section class="ganjoor-bar" id="ganjoorBar">
         <div class="ganjoor-controls">
-          <input
-            id="ganjoorQueryInput"
-            type="search"
-            placeholder="واژه یا مصرع در گنجور..."
-          />
+          <input id="ganjoorQueryInput" type="search" placeholder="واژه یا مصرع در گنجور..." />
           <select id="ganjoorTraitSelect">
             <option value="">مضمون (از نقشهٔ مضامین)</option>
           </select>
-          <input
-            id="ganjoorPoetSearchInput"
-            type="search"
-            placeholder="جست‌وجوی نام شاعر..."
-          />
-          <select id="ganjoorPoetSelect">
-            <option value="">همهٔ شاعران گنجور</option>
-          </select>
-          <button type="button" class="primary" id="ganjoorSearchBtn">
-            جست‌وجو (حداکثر ۱۰)
-          </button>
+          <div class="poet-picker" id="poetPicker">
+            <input
+              id="ganjoorPoetSearchInput"
+              type="search"
+              autocomplete="off"
+              placeholder="جست‌وجو و انتخاب شاعر (همهٔ شاعران)..."
+            />
+            <div class="poet-dropdown" id="ganjoorPoetDropdown"></div>
+          </div>
+          <button type="button" class="primary" id="ganjoorSearchBtn">جست‌وجو</button>
         </div>
         <div class="ganjoor-subcontrols">
           <button type="button" class="small" id="ganjoorRandomBtn">شعر تصادفی</button>
@@ -832,26 +854,21 @@
           <button type="button" class="small danger" id="ganjoorClearCacheBtn">پاک کردن نمایش گنجور</button>
         </div>
         <div class="ganjoor-status">
-          <span id="ganjoorStatusText">هر جست‌وجو نتیجهٔ قبلی را جایگزین می‌کند (سقف ۱۰ نتیجه، خلاصه‌سازی در سایه).</span>
+          <span id="ganjoorStatusText">هر جست‌وجو نتیجهٔ قبلی را جایگزین می‌کند؛ صفحه‌بندی در پایین قابل تغییر است.</span>
         </div>
       </section>
 
-      <section class="stats-panel" id="statsPanel">
+      <section class="stats-panel">
         <div class="stats-top">
           <div class="stat-total-group" id="statsTotals"></div>
-          <div id="statsFilteredCount" class="muted-note" style="margin: 0"></div>
+          <div id="statsFilteredCount" class="muted-note" style="margin:0"></div>
         </div>
         <div class="stats-sources" id="statsSources"></div>
       </section>
 
       <section class="controls">
         <div class="search-wrap">
-          <input
-            id="searchInput"
-            type="search"
-            autocomplete="off"
-            placeholder="جست‌وجو در متن، شاعر، نسخه یا مضمون..."
-          />
+          <input id="searchInput" type="search" autocomplete="off" placeholder="جست‌وجو در متن، شاعر، نسخه یا مضمون..." />
           <div class="search-suggest" id="searchSuggest"></div>
         </div>
         <select id="sourceFilter">
@@ -862,55 +879,50 @@
         </select>
       </section>
 
-      <section class="traits-toolbar" id="traitsToolbar">
-        <div class="traits-guide">
-          <h2 class="traits-guide-title">پویش معنایی در تار و پود هستی</h2>
-          <p class="traits-guide-sub">
-            از اوصاف انسانی و الهی تا طبیعت و احوال؛ یک یا چند مضمون را برگزینید یا روی تگ‌های زیر هر شعر بزنید.
-          </p>
-        </div>
-
+      <!-- نقشهٔ مضامین منسجم -->
+      <section class="traits-toolbar">
         <div class="traits-header">
           <div class="traits-header-left">
             <button type="button" id="toggleTraitsDrawerBtn">
               نقشهٔ مضامین (<span id="totalTraitsCount">۰</span>) ▾
             </button>
             <span class="match-badge" id="traitMatchBadge">همهٔ شعرها</span>
-            <div class="mode-toggle" id="traitModeToggle" title="منطق انتخاب چند مضمون">
-              <button type="button" data-mode="OR" class="active">یا (حداقل یکی)</button>
-              <button type="button" data-mode="AND">و (همه با هم)</button>
+            <div class="mode-toggle" id="traitModeToggle">
+              <button type="button" data-mode="OR" class="active">یا</button>
+              <button type="button" data-mode="AND">و</button>
             </div>
           </div>
-          <button
-            type="button"
-            class="small danger"
-            id="clearTraitsBtn"
-            style="display: none"
-          >
-            پاک کردن فیلتر
-          </button>
+          <button type="button" class="small danger" id="clearTraitsBtn" style="display:none">پاک کردن فیلتر</button>
         </div>
 
         <div class="selected-traits-bar" id="selectedTraitsBar"></div>
 
         <div class="traits-drawer" id="traitsDrawer">
-          <input
-            type="search"
-            id="traitSearchInput"
-            class="trait-search"
-            placeholder="جست‌وجوی سریع در مضامین، اوصاف و طبیعت..."
-          />
-          <div class="trait-categories-scroll" id="traitCategoriesContainer"></div>
-          <div class="drawer-footer">
-            <span id="drawerMatchInfo" class="muted-note" style="margin: 0; font-size: 0.78rem"></span>
-            <button type="button" class="primary small" id="applyAndCloseDrawerBtn">
-              مشاهدهٔ شعرها
-            </button>
+          <div class="drawer-tabs" id="drawerTabs">
+            <button type="button" class="small drawer-tab active" data-tab="top">گزیده‌ها</button>
+            <button type="button" class="small drawer-tab" data-tab="categories">دسته‌ها</button>
+            <button type="button" class="small drawer-tab" data-tab="all">همه</button>
           </div>
+          <input type="search" id="traitSearchInput" placeholder="جست‌وجوی سریع مضمون..." style="margin-bottom:9px" />
+          <div id="traitDrawerBody" style="max-height:240px;overflow-y:auto"></div>
         </div>
       </section>
 
       <main class="grid" id="entriesGrid"></main>
+
+      <section class="pagination-bar" id="paginationBar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="muted-note" style="margin:0">نمایش در هر صفحه:</span>
+          <select id="pageSizeSelect" style="width:auto;padding:5px 9px">
+            <option value="10" selected>۱۰</option>
+            <option value="20">۲۰</option>
+            <option value="50">۵۰</option>
+            <option value="all">همه</option>
+          </select>
+          <span id="paginationInfo" class="muted-note" style="margin:0"></span>
+        </div>
+        <div class="page-buttons" id="pageButtons"></div>
+      </section>
     </div>
 
     <div class="floating-filter-bar" id="floatingFilterBar">
@@ -922,97 +934,36 @@
     <!-- مودال ثبت / ویرایش -->
     <div class="modal-backdrop" id="addModal" aria-hidden="true">
       <div class="modal">
-        <h2 id="modalTitle" style="margin: 0 0 14px; font-size: 1.2rem">
-          ثبت محتوای جدید
-        </h2>
+        <h2 id="modalTitle" style="margin:0 0 14px;font-size:1.2rem">ثبت محتوای جدید</h2>
         <form id="entryForm">
-          <input type="hidden" name="editingId" id="editingId" />
-
+          <input type="hidden" id="editingId" />
           <div class="form-row">
             <label>نوع محتوا</label>
-            <input
-              name="kind"
-              id="kindInput"
-              list="kindOptions"
-              placeholder="مثلاً: شعر، حکایت، اندیشه"
-              required
-            />
-            <datalist id="kindOptions"></datalist>
-            <div class="quick-list" id="kindQuickList"></div>
+            <input id="kindInput" required />
           </div>
-
           <div class="form-row">
-            <label>منبع / پدیدآورنده</label>
-            <input
-              name="source"
-              id="sourceInput"
-              list="sourceOptions"
-              placeholder="مثلاً: فخرالدین عراقی"
-              required
-            />
-            <datalist id="sourceOptions"></datalist>
-            <div class="quick-list" id="sourceQuickList"></div>
+            <label>منبع / شاعر</label>
+            <input id="sourceInput" required />
           </div>
-
           <div class="form-row">
-            <label>اثر و نسخه / ارجاع</label>
-            <input
-              name="edition"
-              id="editionInput"
-              list="editionOptions"
-              placeholder="مثلاً: دیوان عراقی — غزل / صفحه"
-            />
-            <datalist id="editionOptions"></datalist>
-            <div class="quick-list" id="editionQuickList"></div>
+            <label>اثر و ارجاع</label>
+            <input id="editionInput" />
           </div>
-
           <div class="form-row">
-            <label>زاویهٔ دید / بافت معنایی</label>
-            <input
-              name="stance"
-              id="stanceInput"
-              list="stanceOptions"
-              placeholder="مثلاً: عرفان، روان‌شناسی، زیست روزمره"
-            />
-            <datalist id="stanceOptions"></datalist>
-            <div class="quick-list" id="stanceQuickList"></div>
+            <label>زاویهٔ دید / بافت</label>
+            <input id="stanceInput" />
           </div>
-
           <div class="form-row">
-            <label>متن شعر یا محتوا</label>
-            <textarea
-              name="text"
-              id="textInput"
-              rows="5"
-              placeholder="متن دقیق را وارد کنید..."
-              required
-            ></textarea>
-            <div class="dup-box" id="dupBox"></div>
+            <label>متن شعر</label>
+            <textarea id="textInput" rows="5" required></textarea>
           </div>
-
           <div class="form-row">
-            <label>مضامین، اوصاف و موضوعات (با ویرگول جدا کنید یا از لیست بزنید)</label>
-            <input
-              name="traits"
-              id="traitsInput"
-              placeholder="مثلاً: حیرت، صفات الهی، طبیعت"
-              required
-            />
-            <div class="ai-bar">
-              <button type="button" class="small" id="suggestTraitsBtn">
-                پیشنهاد مضمون با هوش مصنوعی
-              </button>
-              <span id="aiStatus" class="muted-note" style="margin: 0"></span>
-            </div>
-            <div class="quick-list" id="aiSuggestionsList"></div>
-            <div class="quick-list" id="traitsQuickList"></div>
+            <label>مضامین (با ویرگول جدا کنید)</label>
+            <input id="traitsInput" required />
           </div>
-
           <div class="modal-actions">
             <button type="button" id="closeModalBtn">انصراف</button>
-            <button type="submit" class="primary" id="saveEntryBtn">
-              ذخیره در مرورگر
-            </button>
+            <button type="submit" class="primary" id="saveEntryBtn">ذخیره در مخزن شخصی</button>
           </div>
         </form>
       </div>
@@ -1021,33 +972,25 @@
     <!-- مودال تنظیمات AI -->
     <div class="modal-backdrop" id="aiModal" aria-hidden="true">
       <div class="modal">
-        <h2 style="margin: 0 0 10px; font-size: 1.2rem">تنظیمات هوش مصنوعی</h2>
-        <p class="muted-note" style="margin: 0 0 14px">
-          کلید API فقط در حافظهٔ همین مرورگر ذخیره می‌شود و در کد GitHub قرار نمی‌گیرد.
-        </p>
+        <h2 style="margin:0 0 10px;font-size:1.2rem">تنظیمات هوش مصنوعی</h2>
         <div class="form-row">
           <label>ارائه‌دهنده</label>
           <select id="aiProvider">
-            <option value="gemini">Gemini (Google AI Studio)</option>
-            <option value="openai">OpenAI (GPT)</option>
+            <option value="gemini">Gemini</option>
+            <option value="openai">OpenAI</option>
           </select>
         </div>
         <div class="form-row">
           <label>مدل</label>
-          <input id="aiModel" placeholder="gemini-2.5-flash-lite یا gpt-4o-mini" />
+          <input id="aiModel" />
         </div>
         <div class="form-row">
           <label>API Key</label>
-          <input
-            id="aiKey"
-            type="password"
-            placeholder="کلید خود را اینجا بچسبانید..."
-          />
+          <input id="aiKey" type="password" />
         </div>
         <div class="modal-actions">
-          <button type="button" id="clearAiBtn" class="danger">پاک کردن کلید</button>
           <button type="button" id="closeAiModalBtn">بستن</button>
-          <button type="button" class="primary" id="saveAiBtn">ذخیره تنظیمات</button>
+          <button type="button" class="primary" id="saveAiBtn">ذخیره</button>
         </div>
       </div>
     </div>
@@ -1056,134 +999,36 @@
 
     <script>
       const STORAGE_KEY = "atlas_e_maani_entries_v2";
-      const GANJOOR_STORAGE_KEY = "atlas_e_maani_ganjoor_v1";
+      const GANJOOR_STORAGE_KEY = "atlas_e_maani_ganjoor_v2";
       const AI_STORAGE_KEY = "atlas_e_maani_ai_v1";
-      const LEGACY_KEYS = ["atlas_e_maani_entries_v1", "jahan_mafehim_entries_v1"];
-      const DEFAULT_KINDS = ["شعر", "حکایت", "اندیشه", "آیه", "روایت"];
-      const DUP_THRESHOLD = 0.65;
       const GANJOOR_API_BASE = "https://api.ganjoor.net/api/ganjoor";
-      const GANJOOR_LIMIT = 10;
-
-      const DEFAULT_ENTRIES = [
-        {
-          id: "1",
-          kind: "شعر",
-          source: "مولانا",
-          edition: "مثنوی معنوی — دفتر اول",
-          stance: "عرفان و تحول",
-          traits: ["عشق", "رهایی", "حیرت"],
-          text: "از محبت خارها گل می‌شود\nوز محبت سرکه‌ها مل می‌شود",
-          createdAt: "2026-12-25T00:00:00.000Z"
-        }
-      ];
+      const DEFAULT_KINDS = ["شعر", "حکایت", "اندیشه", "آیه", "روایت"];
 
       const TRAIT_CATEGORY_RULES = [
-        {
-          name: "عرفان، معنویت و صفات الهی",
-          keywords: [
-            "عشق", "مستی", "حیرت", "فنا", "وحدت", "سیر و سلوک", "راز و نیاز",
-            "عبادت", "طاعت", "تسلیم", "ایمان", "صفات الهی", "لطف", "معاد", "علم غیب"
-          ]
-        },
-        {
-          name: "طبیعت و کیهان",
-          keywords: [
-            "طبیعت", "گذر عمر", "ناپایداری", "انسان نمایی", "انسان‌نمایی",
-            "تقدیر", "سرنوشت", "علت", "دریا", "کوه", "باد", "باران", "خورشید"
-          ]
-        },
-        {
-          name: "اخلاق و فضایل",
-          keywords: [
-            "اخلاق", "اخلاص", "تواضع", "بخشندگی", "بخشیدن", "صدق", "خیرخواهی",
-            "سپاسگزاری", "حق شناسی", "حق‌شناسی", "نیکوکاری", "همدردی", "همبستگی",
-            "مهرورزی", "درک متقابل", "ارتباط", "تساهل", "تسامح", "تلاش", "پند"
-          ]
-        },
-        {
-          name: "احوال و احساسات",
-          keywords: ["درد", "رنج", "حسرت", "تنهایی", "خستگی", "رضایت", "رهایی"]
-        },
-        {
-          name: "نقدها و رذایل",
-          keywords: ["ریا", "ظلم", "طمع", "غفلت", "ظاهرپرستی", "تقلید", "بدطینتی", "قمار", "سزای اعمال", "مجازات"]
-        },
-        {
-          name: "حکمت و جهان‌بینی",
-          keywords: [
-            "حکمت", "بصیرت", "آگاهی", "خودشناسی", "حقیقت", "واقع بینی", "واقع‌بینی",
-            "بیدارباش", "تذکر"
-          ]
-        }
+        { name: "عرفان و معنویت", keywords: ["عشق", "مستی", "حیرت", "فنا", "وحدت", "سیر و سلوک", "راز و نیاز", "تسلیم", "صفات الهی"] },
+        { name: "طبیعت و کیهان", keywords: ["طبیعت", "گذر عمر", "ناپایداری", "تقدیر", "دریا", "کوه", "باد", "باران", "خورشید"] },
+        { name: "اخلاق و فضایل", keywords: ["اخلاق", "اخلاص", "تواضع", "بخشندگی", "صدق", "همدردی", "مهرورزی", "تلاش", "پند"] },
+        { name: "احوال و احساسات", keywords: ["درد", "رنج", "حسرت", "تنهایی", "خستگی", "رضایت", "رهایی"] },
+        { name: "نقد و حکمت", keywords: ["ریا", "ظلم", "طمع", "غفلت", "حکمت", "بصیرت", "آگاهی", "خودشناسی", "حقیقت"] }
       ];
 
-      let activeView = "personal"; // "personal" | "ganjoor"
+      let activeView = "personal";
       let state = loadState();
       let ganjoorState = loadGanjoorState();
       let ganjoorPoets = [];
-      let expandedGanjoorIds = new Set();
-      let aiConfig = loadAiConfig();
+      let selectedPoetId = "";
+      let expandedIds = new Set();
+      let selectorOpenIds = new Set();
+      let selectedVersesByEntry = new Map(); // id -> Set(lineIndex)
       let selectedTraits = new Set();
       let traitMatchMode = "OR";
-      let latestAiSuggestions = [];
+      let drawerTab = "top";
+      let openCategoryName = TRAIT_CATEGORY_RULES[0].name;
+      let currentPage = 1;
+      let pageSize = 10;
+      let aiConfig = loadAiConfig();
 
-      const stagePersonalBtn = document.getElementById("stagePersonalBtn");
-      const stageGanjoorBtn = document.getElementById("stageGanjoorBtn");
-      const ganjoorBar = document.getElementById("ganjoorBar");
-      const ganjoorQueryInput = document.getElementById("ganjoorQueryInput");
-      const ganjoorTraitSelect = document.getElementById("ganjoorTraitSelect");
-      const ganjoorPoetSearchInput = document.getElementById("ganjoorPoetSearchInput");
-      const ganjoorPoetSelect = document.getElementById("ganjoorPoetSelect");
-      const ganjoorSearchBtn = document.getElementById("ganjoorSearchBtn");
-      const ganjoorRandomBtn = document.getElementById("ganjoorRandomBtn");
-      const ganjoorImportJsonBtn = document.getElementById("ganjoorImportJsonBtn");
-      const ganjoorClearCacheBtn = document.getElementById("ganjoorClearCacheBtn");
-      const ganjoorStatusText = document.getElementById("ganjoorStatusText");
-      const importGanjoorFileInput = document.getElementById("importGanjoorFileInput");
-
-      const grid = document.getElementById("entriesGrid");
-      const sourceFilter = document.getElementById("sourceFilter");
-      const kindFilter = document.getElementById("kindFilter");
-      const searchInput = document.getElementById("searchInput");
-      const searchSuggest = document.getElementById("searchSuggest");
-      const modal = document.getElementById("addModal");
-      const aiModal = document.getElementById("aiModal");
-      const importFileInput = document.getElementById("importFileInput");
-      const dupBox = document.getElementById("dupBox");
-      const aiSuggestionsList = document.getElementById("aiSuggestionsList");
-      const aiStatus = document.getElementById("aiStatus");
-
-      const statsTotals = document.getElementById("statsTotals");
-      const statsSources = document.getElementById("statsSources");
-      const statsFilteredCount = document.getElementById("statsFilteredCount");
-
-      const toggleTraitsDrawerBtn = document.getElementById("toggleTraitsDrawerBtn");
-      const traitsDrawer = document.getElementById("traitsDrawer");
-      const traitSearchInput = document.getElementById("traitSearchInput");
-      const traitCategoriesContainer = document.getElementById("traitCategoriesContainer");
-      const selectedTraitsBar = document.getElementById("selectedTraitsBar");
-      const traitMatchBadge = document.getElementById("traitMatchBadge");
-      const drawerMatchInfo = document.getElementById("drawerMatchInfo");
-      const applyAndCloseDrawerBtn = document.getElementById("applyAndCloseDrawerBtn");
-      const clearTraitsBtn = document.getElementById("clearTraitsBtn");
-      const traitModeToggle = document.getElementById("traitModeToggle");
-
-      const floatingFilterBar = document.getElementById("floatingFilterBar");
-      const floatingFilterText = document.getElementById("floatingFilterText");
-      const floatingScrollBtn = document.getElementById("floatingScrollBtn");
-      const floatingClearBtn = document.getElementById("floatingClearBtn");
-
-      const editingIdInput = document.getElementById("editingId");
-      const kindInput = document.getElementById("kindInput");
-      const sourceInput = document.getElementById("sourceInput");
-      const editionInput = document.getElementById("editionInput");
-      const stanceInput = document.getElementById("stanceInput");
-      const traitsInput = document.getElementById("traitsInput");
-      const textInput = document.getElementById("textInput");
-
-      function activeEntries() {
-        return activeView === "ganjoor" ? ganjoorState.entries.slice(0, GANJOOR_LIMIT) : state.entries;
-      }
+      const el = (id) => document.getElementById(id);
 
       function normalizePersianText(text) {
         return String(text || "")
@@ -1197,295 +1042,6 @@
           .toLowerCase();
       }
 
-      function normalizeTraitKey(trait) {
-        return normalizePersianText(trait);
-      }
-
-      function categorizeTrait(traitLabel) {
-        const norm = normalizeTraitKey(traitLabel);
-        for (const group of TRAIT_CATEGORY_RULES) {
-          if (group.keywords.some((kw) => norm.includes(normalizeTraitKey(kw)))) {
-            return group.name;
-          }
-        }
-        return "سایر مضامین";
-      }
-
-      function loadAiConfig() {
-        try {
-          const raw = localStorage.getItem(AI_STORAGE_KEY);
-          if (!raw) return { provider: "gemini", model: "gemini-2.5-flash-lite", apiKey: "" };
-          const parsed = JSON.parse(raw);
-          return {
-            provider: parsed.provider === "openai" ? "openai" : "gemini",
-            model: String(
-              parsed.model || (parsed.provider === "openai" ? "gpt-4o-mini" : "gemini-2.5-flash-lite")
-            ),
-            apiKey: String(parsed.apiKey || "")
-          };
-        } catch {
-          return { provider: "gemini", model: "gemini-2.5-flash-lite", apiKey: "" };
-        }
-      }
-
-      function saveAiConfig() {
-        localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(aiConfig));
-      }
-
-      function wordSet(text) {
-        const norm = normalizePersianText(text);
-        return new Set(norm.split(" ").filter((w) => w.length > 1));
-      }
-
-      function jaccardSimilarity(a, b) {
-        const setA = wordSet(a);
-        const setB = wordSet(b);
-        if (!setA.size || !setB.size) return 0;
-        let inter = 0;
-        for (const w of setA) {
-          if (setB.has(w)) inter += 1;
-        }
-        const union = setA.size + setB.size - inter;
-        return union ? inter / union : 0;
-      }
-
-      function findDuplicates(text, excludeId = "") {
-        const normInput = normalizePersianText(text);
-        if (normInput.length < 8) return [];
-        const matches = [];
-        for (const e of state.entries) {
-          if (excludeId && e.id === excludeId) continue;
-          const normExisting = normalizePersianText(e.text);
-          if (!normExisting) continue;
-          const exact = normExisting === normInput;
-          const substring =
-            normExisting.length >= 16 &&
-            normInput.length >= 16 &&
-            (normExisting.includes(normInput) || normInput.includes(normExisting));
-          const sim = jaccardSimilarity(text, e.text);
-          if (exact || substring || sim >= DUP_THRESHOLD) {
-            matches.push({
-              entry: e,
-              score: exact ? 1 : substring ? Math.max(sim, 0.85) : sim,
-              exact
-            });
-          }
-        }
-        return matches.sort((a, b) => b.score - a.score);
-      }
-
-      function updateDuplicateWarning() {
-        const matches = findDuplicates(textInput.value, editingIdInput.value.trim());
-        if (!matches.length) {
-          dupBox.classList.remove("show");
-          dupBox.innerHTML = "";
-          return matches;
-        }
-        const top = matches[0];
-        const pct = Math.round(top.score * 100);
-        dupBox.innerHTML = `
-          <strong>تشخیص تکرار / هم‌پوشانی (${pct}%):</strong>
-          این متن با ثبت قبلی از <strong>${escapeHtml(top.entry.source)}</strong> هم‌پوشانی دارد و ذخیرهٔ آن متوقف شده است.
-        `;
-        dupBox.classList.add("show");
-        return matches;
-      }
-
-      function splitCommaList(value) {
-        if (Array.isArray(value)) {
-          return value.map((v) => String(v).trim()).filter(Boolean);
-        }
-        return String(value || "")
-          .split(/[،,]/)
-          .map((v) => v.trim())
-          .filter(Boolean);
-      }
-
-      function uniqueSorted(items) {
-        return [...new Set(items.map((x) => String(x || "").trim()).filter(Boolean))].sort(
-          (a, b) => a.localeCompare(b, "fa")
-        );
-      }
-
-      function dedupeTraitsByNorm(traits) {
-        const map = new Map();
-        for (const t of traits) {
-          const clean = String(t || "").trim();
-          const key = normalizeTraitKey(clean);
-          if (!key) continue;
-          if (!map.has(key)) map.set(key, clean);
-        }
-        return Array.from(map.values()).sort((a, b) => a.localeCompare(b, "fa"));
-      }
-
-      function inferTraitsFromText(text, fallbackTraits = []) {
-        const norm = normalizePersianText(text);
-        const found = [...fallbackTraits];
-        for (const rule of TRAIT_CATEGORY_RULES) {
-          for (const kw of rule.keywords) {
-            const kNorm = normalizeTraitKey(kw);
-            if (kNorm.length >= 2 && norm.includes(kNorm)) {
-              found.push(kw);
-              if (found.length >= 5) break;
-            }
-          }
-        }
-        const deduped = dedupeTraitsByNorm(found);
-        return deduped.length ? deduped.slice(0, 5) : ["حکمت"];
-      }
-
-      function normalizeEntry(raw, defaultKind = "شعر") {
-        if (!raw || typeof raw !== "object") return null;
-        const traits = dedupeTraitsByNorm(splitCommaList(raw.traits));
-        const text = String(raw.text || "").trim();
-        const source = String(raw.source || "").trim();
-        if (!text && !source) return null;
-        return {
-          id: String(raw.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
-          kind: String(raw.kind || defaultKind).trim() || defaultKind,
-          source: source || "نامشخص",
-          edition: String(raw.edition || "").trim(),
-          stance: String(raw.stance || "").trim(),
-          traits,
-          text,
-          excerptText: String(raw.excerptText || "").trim(),
-          fullText: String(raw.fullText || text).trim(),
-          url: String(raw.url || "").trim(),
-          createdAt: String(raw.createdAt || new Date().toISOString())
-        };
-      }
-
-      function loadState() {
-        try {
-          let raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            for (const k of LEGACY_KEYS) {
-              const legacy = localStorage.getItem(k);
-              if (legacy) {
-                raw = legacy;
-                break;
-              }
-            }
-          }
-          if (!raw) {
-            return {
-              entries: [...DEFAULT_ENTRIES],
-              catalog: {
-                kinds: [...DEFAULT_KINDS],
-                sources: ["مولانا"],
-                editions: ["مثنوی معنوی — دفتر اول"],
-                stances: ["عرفان و تحول"],
-                traits: ["عشق", "رهایی", "حیرت"]
-              }
-            };
-          }
-          const parsed = JSON.parse(raw);
-          const rawEntries = Array.isArray(parsed)
-            ? parsed
-            : Array.isArray(parsed?.entries)
-              ? parsed.entries
-              : [];
-          const entries = rawEntries.map((x) => normalizeEntry(x, "شعر")).filter(Boolean);
-          const finalEntries = entries.length ? entries : [...DEFAULT_ENTRIES];
-          return {
-            entries: finalEntries,
-            catalog: {
-              kinds: uniqueSorted([
-                ...DEFAULT_KINDS,
-                ...(parsed?.kinds || parsed?.catalog?.kinds || []),
-                ...finalEntries.map((e) => e.kind)
-              ]),
-              sources: uniqueSorted([
-                ...(parsed?.sources || parsed?.catalog?.sources || []),
-                ...finalEntries.map((e) => e.source)
-              ]),
-              editions: uniqueSorted([
-                ...(parsed?.editions || parsed?.catalog?.editions || []),
-                ...finalEntries.map((e) => e.edition)
-              ]),
-              stances: uniqueSorted([
-                ...(parsed?.stances || parsed?.catalog?.stances || []),
-                ...finalEntries.map((e) => e.stance)
-              ]),
-              traits: dedupeTraitsByNorm([
-                ...(parsed?.traits || parsed?.catalog?.traits || []),
-                ...finalEntries.flatMap((e) => e.traits || [])
-              ])
-            }
-          };
-        } catch {
-          return {
-            entries: [...DEFAULT_ENTRIES],
-            catalog: {
-              kinds: [...DEFAULT_KINDS],
-              sources: ["مولانا"],
-              editions: ["مثنوی معنوی — دفتر اول"],
-              stances: ["عرفان و تحول"],
-              traits: ["عشق", "رهایی", "حیرت"]
-            }
-          };
-        }
-      }
-
-      function loadGanjoorState() {
-        try {
-          const raw = localStorage.getItem(GANJOOR_STORAGE_KEY);
-          if (!raw) return { entries: [] };
-          const parsed = JSON.parse(raw);
-          const list = Array.isArray(parsed?.entries) ? parsed.entries : [];
-          return {
-            entries: list.map((x) => normalizeEntry(x, "شعر")).filter(Boolean).slice(0, GANJOOR_LIMIT)
-          };
-        } catch {
-          return { entries: [] };
-        }
-      }
-
-      function saveGanjoorState() {
-        localStorage.setItem(
-          GANJOOR_STORAGE_KEY,
-          JSON.stringify({ entries: ganjoorState.entries.slice(0, GANJOOR_LIMIT) })
-        );
-      }
-
-      function syncCatalogFromEntries() {
-        state.catalog = {
-          kinds: uniqueSorted([
-            ...DEFAULT_KINDS,
-            ...(state.catalog?.kinds || []),
-            ...state.entries.map((e) => e.kind)
-          ]),
-          sources: uniqueSorted([
-            ...(state.catalog?.sources || []),
-            ...state.entries.map((e) => e.source)
-          ]),
-          editions: uniqueSorted([
-            ...(state.catalog?.editions || []),
-            ...state.entries.map((e) => e.edition)
-          ]),
-          stances: uniqueSorted([
-            ...(state.catalog?.stances || []),
-            ...state.entries.map((e) => e.stance)
-          ]),
-          traits: dedupeTraitsByNorm([
-            ...(state.catalog?.traits || []),
-            ...state.entries.flatMap((e) => e.traits || [])
-          ])
-        };
-      }
-
-      function saveState() {
-        syncCatalogFromEntries();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      }
-
-      function showToast(msg) {
-        const toast = document.getElementById("toast");
-        toast.textContent = msg;
-        toast.classList.add("show");
-        setTimeout(() => toast.classList.remove("show"), 2600);
-      }
-
       function escapeHtml(str) {
         return String(str || "")
           .replace(/&/g, "&amp;")
@@ -1494,468 +1050,480 @@
           .replace(/"/g, "&quot;");
       }
 
-      function buildSharedTraitCatalog() {
-        const set = new Set(state.catalog.traits || []);
-        for (const rule of TRAIT_CATEGORY_RULES) {
-          for (const kw of rule.keywords) set.add(kw);
-        }
-        for (const e of ganjoorState.entries) {
-          for (const t of e.traits || []) set.add(t);
-        }
-        return dedupeTraitsByNorm([...set]);
+      function showToast(msg) {
+        const t = el("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2600);
       }
 
-      function populateGanjoorTraitSelect() {
-        const statsMap = buildTraitStats();
-        const prev = ganjoorTraitSelect.value;
-        const grouped = new Map();
-        const order = [...TRAIT_CATEGORY_RULES.map((r) => r.name), "سایر مضامین"];
-        for (const name of order) grouped.set(name, []);
+      function splitCommaList(v) {
+        return Array.isArray(v)
+          ? v.map((x) => String(x).trim()).filter(Boolean)
+          : String(v || "").split(/[،,]/).map((x) => x.trim()).filter(Boolean);
+      }
 
-        for (const [key, info] of statsMap.entries()) {
-          const cat = categorizeTrait(info.label);
-          if (!grouped.has(cat)) grouped.set(cat, []);
-          grouped.get(cat).push({ key, label: info.label });
+      function dedupeTraits(list) {
+        const m = new Map();
+        for (const t of list) {
+          const k = normalizePersianText(t);
+          if (k && !m.has(k)) m.set(k, String(t).trim());
         }
+        return [...m.values()].sort((a, b) => a.localeCompare(b, "fa"));
+      }
 
-        let html = '<option value="">مضمون (از نقشهٔ مضامین)</option>';
-        for (const cat of order) {
-          const items = (grouped.get(cat) || []).sort((a, b) => a.label.localeCompare(b.label, "fa"));
-          if (!items.length) continue;
-          html +=
-            `<optgroup label="${escapeHtml(cat)}">` +
-            items
-              .map((it) => `<option value="${escapeHtml(it.label)}">${escapeHtml(it.label)}</option>`)
-              .join("") +
-            `</optgroup>`;
+      function categorizeTrait(label) {
+        const n = normalizePersianText(label);
+        for (const g of TRAIT_CATEGORY_RULES) {
+          if (g.keywords.some((kw) => n.includes(normalizePersianText(kw)))) return g.name;
         }
-        ganjoorTraitSelect.innerHTML = html;
-        if (prev) ganjoorTraitSelect.value = prev;
+        return "سایر مضامین";
+      }
+
+      function loadState() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          const entries = Array.isArray(raw?.entries) ? raw.entries : [];
+          return {
+            entries: entries.length
+              ? entries
+              : [{
+                  id: "1",
+                  kind: "شعر",
+                  source: "مولانا",
+                  edition: "مثنوی معنوی",
+                  stance: "عرفان",
+                  traits: ["عشق", "رهایی"],
+                  text: "از محبت خارها گل می‌شود\nوز محبت سرکه‌ها مل می‌شود"
+                }]
+          };
+        } catch {
+          return { entries: [] };
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function loadGanjoorState() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(GANJOOR_STORAGE_KEY) || "null");
+          return { entries: Array.isArray(raw?.entries) ? raw.entries : [], totalCount: Number(raw?.totalCount || 0) };
+        } catch {
+          return { entries: [], totalCount: 0 };
+        }
+      }
+
+      function saveGanjoorState() {
+        localStorage.setItem(GANJOOR_STORAGE_KEY, JSON.stringify(ganjoorState));
+      }
+
+      function loadAiConfig() {
+        try {
+          return JSON.parse(localStorage.getItem(AI_STORAGE_KEY) || "{}") || { provider: "gemini", model: "gemini-2.5-flash-lite", apiKey: "" };
+        } catch {
+          return { provider: "gemini", model: "gemini-2.5-flash-lite", apiKey: "" };
+        }
+      }
+
+      function activeEntries() {
+        return activeView === "ganjoor" ? ganjoorState.entries : state.entries;
+      }
+
+      function buildAllTraitsCatalog() {
+        const set = new Set();
+        for (const g of TRAIT_CATEGORY_RULES) g.keywords.forEach((k) => set.add(k));
+        for (const e of [...state.entries, ...ganjoorState.entries]) (e.traits || []).forEach((t) => set.add(t));
+        return dedupeTraits([...set]);
       }
 
       function buildTraitStats() {
         const entries = activeEntries();
-        const sharedTraits = buildSharedTraitCatalog();
         const map = new Map();
-        for (const t of sharedTraits) {
-          const key = normalizeTraitKey(t);
-          if (key && !map.has(key)) map.set(key, { label: t, count: 0 });
+        for (const t of buildAllTraitsCatalog()) {
+          map.set(normalizePersianText(t), { label: t, count: 0 });
         }
         for (const e of entries) {
-          const seenInEntry = new Set();
+          const seen = new Set();
           for (const t of e.traits || []) {
-            const key = normalizeTraitKey(t);
-            if (!key || seenInEntry.has(key)) continue;
-            seenInEntry.add(key);
-            if (!map.has(key)) map.set(key, { label: t, count: 0 });
-            map.get(key).count += 1;
+            const k = normalizePersianText(t);
+            if (!k || seen.has(k)) continue;
+            seen.add(k);
+            if (!map.has(k)) map.set(k, { label: t, count: 0 });
+            map.get(k).count += 1;
           }
         }
         return map;
       }
 
-      function updateDrawerButtonLabel(countText) {
-        const isOpen = traitsDrawer.classList.contains("open");
-        toggleTraitsDrawerBtn.innerHTML = `نقشهٔ مضامین (<span id="totalTraitsCount">${countText}</span>) ${isOpen ? "▴" : "▾"}`;
+      function populateGanjoorTraitSelect() {
+        const stats = buildTraitStats();
+        const prev = el("ganjoorTraitSelect").value;
+        const grouped = new Map();
+        for (const [k, info] of stats.entries()) {
+          const cat = categorizeTrait(info.label);
+          if (!grouped.has(cat)) grouped.set(cat, []);
+          grouped.get(cat).push(info.label);
+        }
+        let html = '<option value="">مضمون (از نقشهٔ مضامین)</option>';
+        for (const [cat, items] of grouped.entries()) {
+          items.sort((a, b) => a.localeCompare(b, "fa"));
+          html += `<optgroup label="${escapeHtml(cat)}">` +
+            items.map((x) => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join("") +
+            `</optgroup>`;
+        }
+        el("ganjoorTraitSelect").innerHTML = html;
+        if (prev) el("ganjoorTraitSelect").value = prev;
       }
 
-      function bindTraitToggleListeners() {
-        document.querySelectorAll("[data-toggle-trait]").forEach((btn) => {
-          btn.onclick = () => {
-            const k = btn.dataset.toggleTrait;
-            if (!k) return;
-            const fromCard = btn.classList.contains("tag-btn");
-            if (selectedTraits.has(k)) {
-              selectedTraits.delete(k);
-            } else {
-              selectedTraits.add(k);
-            }
-            renderEntries();
-            if (fromCard) {
-              grid.scrollIntoView({ behavior: "smooth", block: "start" });
-            }
-          };
+      function renderPoetDropdown(filterText = "") {
+        const q = normalizePersianText(filterText);
+        const list = q
+          ? ganjoorPoets.filter((p) => normalizePersianText(p.name).includes(q))
+          : ganjoorPoets;
+        const dd = el("ganjoorPoetDropdown");
+        const allRow = `<div class="poet-option ${!selectedPoetId ? "selected" : ""}" data-poet-id="" data-poet-name="">
+          <span>همهٔ شاعران گنجور</span><span>${ganjoorPoets.length}</span>
+        </div>`;
+        const rows = list.slice(0, 120).map(
+          (p) => `<div class="poet-option ${String(p.id) === String(selectedPoetId) ? "selected" : ""}" data-poet-id="${escapeHtml(String(p.id))}" data-poet-name="${escapeHtml(String(p.name))}">
+            <span>${escapeHtml(String(p.name))}</span>
+          </div>`
+        );
+        dd.innerHTML = allRow + (rows.join("") || '<div class="poet-option">شاعری یافت نشد</div>');
+        dd.querySelectorAll(".poet-option").forEach((row) => {
+          row.addEventListener("click", () => {
+            selectedPoetId = row.dataset.poetId || "";
+            el("ganjoorPoetSearchInput").value = row.dataset.poetName || "";
+            dd.classList.remove("open");
+          });
         });
       }
 
-      function renderTraitsUI(filteredCount) {
-        const entries = activeEntries();
-        const statsMap = buildTraitStats();
-        const totalTraitsStr = statsMap.size.toLocaleString("fa-IR");
-        updateDrawerButtonLabel(totalTraitsStr);
+      async function loadGanjoorPoets() {
+        try {
+          const res = await fetch(`${GANJOOR_API_BASE}/poets`);
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!Array.isArray(data)) return;
+          ganjoorPoets = data.filter((p) => p && p.name).sort((a, b) => String(a.name).localeCompare(String(b.name), "fa"));
+          renderPoetDropdown(el("ganjoorPoetSearchInput").value);
+        } catch {}
+      }
 
-        for (const k of [...selectedTraits]) {
-          if (!statsMap.has(k)) selectedTraits.delete(k);
+      function getLines(entry) {
+        const raw = entry.fullText || entry.text || "";
+        return raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      }
+
+      function getHitLineIndices(lines, queryTerm) {
+        const terms = [queryTerm, el("ganjoorTraitSelect").value, ...selectedTraits].map(normalizePersianText).filter(Boolean);
+        const hits = new Set();
+        lines.forEach((line, idx) => {
+          const n = normalizePersianText(line);
+          if (terms.some((t) => t.length >= 2 && n.includes(t))) hits.add(idx);
+        });
+        return hits;
+      }
+
+      function mapGanjoorSearchItem(item, idx, term, trait) {
+        const fullText = String(item.plainText || item.excerpt || item.title || "").trim();
+        const traits = dedupeTraits([...(trait ? [trait] : []), "گنجور"]);
+        return {
+          id: `gj-${item.poemId || idx}-${Date.now()}`,
+          kind: "شعر",
+          source: String(item.poetName || item.poet || "گنجور").trim(),
+          edition: String(item.poemTitle || item.title || "").trim(),
+          stance: trait || "گنجور",
+          traits,
+          text: fullText,
+          fullText,
+          url: item.fullUrl ? `https://ganjoor.net${item.fullUrl}` : ""
+        };
+      }
+
+      async function searchGanjoor(page = 1) {
+        const trait = el("ganjoorTraitSelect").value.trim();
+        const rawTerm = el("ganjoorQueryInput").value.trim();
+        const term = rawTerm || trait;
+        if (!term && !selectedPoetId) {
+          showToast("واژه، مضمون یا شاعر را انتخاب کنید.");
+          return;
         }
-
-        const unitLabel = activeView === "ganjoor" ? "شعر گنجور" : "شعر";
-
-        if (selectedTraits.size === 0) {
-          traitMatchBadge.textContent = `همهٔ شعرها (${entries.length.toLocaleString("fa-IR")})`;
-          drawerMatchInfo.textContent = `در حال نمایش همهٔ ${entries.length.toLocaleString("fa-IR")} ${unitLabel}`;
-          clearTraitsBtn.style.display = "none";
-          selectedTraitsBar.innerHTML = "";
-          floatingFilterBar.classList.remove("show");
-        } else {
-          traitMatchBadge.textContent = `${filteredCount.toLocaleString("fa-IR")} ${unitLabel} مرتبط`;
-          drawerMatchInfo.textContent = `${filteredCount.toLocaleString("fa-IR")} ${unitLabel} با مضامین انتخاب‌شده هم‌خوان است`;
-          clearTraitsBtn.style.display = "inline-block";
-          selectedTraitsBar.innerHTML = [...selectedTraits]
-            .map((key) => {
-              const info = statsMap.get(key);
-              if (!info) return "";
-              return `<button type="button" class="chip active" data-toggle-trait="${escapeHtml(key)}">
-                <span>${escapeHtml(info.label)}</span>
-                <span class="chip-num">${info.count.toLocaleString("fa-IR")}</span>
-                <span style="font-size:0.74rem">✕</span>
-              </button>`;
-            })
-            .join("");
-          floatingFilterText.textContent = `${selectedTraits.size.toLocaleString("fa-IR")} مضمون · ${filteredCount.toLocaleString("fa-IR")} ${unitLabel}`;
-          floatingFilterBar.classList.add("show");
+        const batchSize = pageSize === "all" ? 100 : Math.max(pageSize, 50);
+        el("ganjoorStatusText").textContent = "در حال دریافت نتایج از گنجور...";
+        try {
+          const params = new URLSearchParams({
+            ...(term ? { term } : {}),
+            ...(selectedPoetId ? { poetId: selectedPoetId } : {}),
+            pageNumber: String(page),
+            pageSize: String(batchSize)
+          });
+          const res = await fetch(`${GANJOOR_API_BASE}/poems/search?${params}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const items = Array.isArray(data?.items) ? data.items : [];
+          expandedIds.clear();
+          selectorOpenIds.clear();
+          selectedVersesByEntry.clear();
+          ganjoorState.entries = items.map((it, i) => mapGanjoorSearchItem(it, i, rawTerm, trait)).filter((x) => x.fullText);
+          ganjoorState.totalCount = Number(data?.totalCount || ganjoorState.entries.length);
+          saveGanjoorState();
+          currentPage = 1;
+          renderAll();
+          el("ganjoorStatusText").textContent = `${ganjoorState.entries.length} نتیجهٔ جدید جایگزین شد (کل تخمینی: ${ganjoorState.totalCount}).`;
+        } catch (err) {
+          showToast(`خطا در جست‌وجو: ${err.message}`);
         }
+      }
 
-        applyAndCloseDrawerBtn.textContent = `مشاهدهٔ ${filteredCount.toLocaleString("fa-IR")} ${unitLabel}`;
-
-        const tq = normalizePersianText(traitSearchInput.value);
-        const grouped = new Map();
-        const order = [...TRAIT_CATEGORY_RULES.map((r) => r.name), "سایر مضامین"];
-        for (const name of order) grouped.set(name, []);
-
-        const sortedEntries = [...statsMap.entries()].sort((a, b) =>
-          a[1].label.localeCompare(b[1].label, "fa")
-        );
-
-        for (const [key, info] of sortedEntries) {
-          if (tq && !normalizeTraitKey(info.label).includes(tq)) continue;
-          const cat = categorizeTrait(info.label);
-          if (!grouped.has(cat)) grouped.set(cat, []);
-          grouped.get(cat).push({ key, ...info });
+      async function fetchRandomGanjoorPoem() {
+        const trait = el("ganjoorTraitSelect").value.trim();
+        try {
+          const url = selectedPoetId
+            ? `${GANJOOR_API_BASE}/poem/random?poetId=${encodeURIComponent(selectedPoetId)}`
+            : `${GANJOOR_API_BASE}/poem/random`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const poem = await res.json();
+          const verses = Array.isArray(poem.verses) ? poem.verses : [];
+          const lines = [];
+          for (let i = 0; i < verses.length; i += 2) {
+            const a = String(verses[i]?.text || "").trim();
+            const b = String(verses[i + 1]?.text || "").trim();
+            if (a && b) lines.push(`${a}   /   ${b}`);
+            else if (a) lines.push(a);
+          }
+          const fullText = lines.join("\n") || String(poem.title || "");
+          ganjoorState.entries = [{
+            id: `gj-r-${poem.id || Date.now()}`,
+            kind: "شعر",
+            source: String(poem.poet?.name || "گنجور"),
+            edition: String(poem.title || ""),
+            stance: trait || "شعر تصادفی",
+            traits: dedupeTraits([...(trait ? [trait] : []), "گنجور"]),
+            text: fullText,
+            fullText,
+            url: poem.fullUrl ? `https://ganjoor.net${poem.fullUrl}` : ""
+          }];
+          expandedIds.clear();
+          saveGanjoorState();
+          currentPage = 1;
+          renderAll();
+        } catch {
+          showToast("خطا در دریافت شعر تصادفی.");
         }
-
-        let html = "";
-        for (const [catName, items] of grouped.entries()) {
-          if (!items.length) continue;
-          html += `
-            <div class="cat-group">
-              <div class="cat-title">${escapeHtml(catName)} <span class="chip-num">${items.length.toLocaleString("fa-IR")}</span></div>
-              <div class="chips">
-                ${items
-                  .map(
-                    (it) => `<button type="button" class="chip ${selectedTraits.has(it.key) ? "active" : ""}" data-toggle-trait="${escapeHtml(it.key)}">
-                      <span>${escapeHtml(it.label)}</span>
-                      <span class="chip-num">${it.count.toLocaleString("fa-IR")}</span>
-                    </button>`
-                  )
-                  .join("")}
-              </div>
-            </div>
-          `;
-        }
-
-        traitCategoriesContainer.innerHTML =
-          html || '<p class="muted-note" style="margin:0">مضمونی با این نام پیدا نشد.</p>';
-
-        bindTraitToggleListeners();
       }
 
       function renderStats(filteredCount) {
         const entries = activeEntries();
-        const total = entries.length;
-        const kindCounts = new Map();
-        const sourceCounts = new Map();
+        const title = activeView === "ganjoor" ? "پردهٔ گنجور" : "مخزن شخصی";
+        el("statsTotals").innerHTML = `<span class="stat-pill">${title}: ${entries.length.toLocaleString("fa-IR")}</span>`;
+        el("statsFilteredCount").textContent = filteredCount === entries.length ? "" : `نمایش ${filteredCount.toLocaleString("fa-IR")} مورد`;
 
-        for (const e of entries) {
-          const k = e.kind || "نامشخص";
-          kindCounts.set(k, (kindCounts.get(k) || 0) + 1);
-          const s = e.source || "نامشخص";
-          sourceCounts.set(s, (sourceCounts.get(s) || 0) + 1);
-        }
-
-        const viewTitle = activeView === "ganjoor" ? "پردهٔ گنجور" : "مخزن شخصی";
-        const kindPills = [...kindCounts.entries()]
+        const srcMap = new Map();
+        for (const e of entries) srcMap.set(e.source || "نامشخص", (srcMap.get(e.source || "نامشخص") || 0) + 1);
+        const curSrc = el("sourceFilter").value;
+        el("statsSources").innerHTML = [...srcMap.entries()]
           .sort((a, b) => b[1] - a[1])
-          .map(
-            ([k, c]) =>
-              `<span class="stat-pill muted">${escapeHtml(k)}: ${c.toLocaleString("fa-IR")}</span>`
-          )
+          .map(([s, c]) => `<button type="button" class="source-count-btn ${curSrc === s ? "active" : ""}" data-src="${escapeHtml(s)}"><span>${escapeHtml(s)}</span><span class="source-count-num">${c}</span></button>`)
           .join("");
-
-        statsTotals.innerHTML =
-          `<span class="stat-pill">${viewTitle}: ${total.toLocaleString("fa-IR")}</span>` +
-          kindPills;
-
-        statsFilteredCount.textContent =
-          filteredCount === total
-            ? ""
-            : `نمایش ${filteredCount.toLocaleString("fa-IR")} از ${total.toLocaleString("fa-IR")}`;
-
-        const currentSrc = sourceFilter.value;
-        const sortedSources = [...sourceCounts.entries()].sort((a, b) => {
-          if (b[1] !== a[1]) return b[1] - a[1];
-          return a[0].localeCompare(b[0], "fa");
-        });
-
-        statsSources.innerHTML = sortedSources
-          .map(
-            ([s, c]) =>
-              `<button type="button" class="source-count-btn ${currentSrc === s ? "active" : ""}" data-src-count="${escapeHtml(s)}">
-                <span>${escapeHtml(s)}</span>
-                <span class="source-count-num">${c.toLocaleString("fa-IR")}</span>
-              </button>`
-          )
-          .join("");
-
-        statsSources.querySelectorAll("[data-src-count]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const clicked = btn.dataset.srcCount || "";
-            sourceFilter.value = sourceFilter.value === clicked ? "" : clicked;
+        el("statsSources").querySelectorAll("[data-src]").forEach((btn) => {
+          btn.onclick = () => {
+            el("sourceFilter").value = el("sourceFilter").value === btn.dataset.src ? "" : btn.dataset.src;
+            currentPage = 1;
             renderEntries();
-          });
+          };
         });
       }
 
-      function renderSearchSuggestions() {
-        const entries = activeEntries();
-        const rawQ = searchInput.value.trim();
-        const q = normalizePersianText(rawQ);
-        if (q.length < 2) {
-          searchSuggest.classList.remove("open");
-          searchSuggest.innerHTML = "";
-          return;
+      function renderTraitsDrawer(stats) {
+        const q = normalizePersianText(el("traitSearchInput").value);
+        const body = el("traitDrawerBody");
+        const items = [...stats.entries()]
+          .map(([key, val]) => ({ key, ...val }))
+          .filter((x) => !q || normalizePersianText(x.label).includes(q))
+          .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "fa"));
+
+        const chipHtml = (it) =>
+          `<button type="button" class="chip ${selectedTraits.has(it.key) ? "active" : ""}" data-trait-key="${escapeHtml(it.key)}">
+            <span>${escapeHtml(it.label)}</span><span class="chip-num">${it.count}</span>
+          </button>`;
+
+        if (drawerTab === "top") {
+          body.innerHTML = `<div class="chips">${items.slice(0, 24).map(chipHtml).join("")}</div>`;
+        } else if (drawerTab === "categories") {
+          const groups = new Map();
+          for (const g of TRAIT_CATEGORY_RULES) groups.set(g.name, []);
+          groups.set("سایر مضامین", []);
+          for (const it of items) {
+            const cat = categorizeTrait(it.label);
+            if (!groups.has(cat)) groups.set(cat, []);
+            groups.get(cat).push(it);
+          }
+          body.innerHTML = [...groups.entries()]
+            .filter(([, arr]) => arr.length)
+            .map(([cat, arr]) => {
+              const isOpen = openCategoryName === cat || Boolean(q);
+              return `<div class="cat-accordion ${isOpen ? "open" : ""}">
+                <button type="button" class="cat-accordion-btn" data-cat="${escapeHtml(cat)}"><span>${escapeHtml(cat)}</span><span>${arr.length}</span></button>
+                <div class="cat-accordion-body"><div class="chips">${arr.map(chipHtml).join("")}</div></div>
+              </div>`;
+            })
+            .join("");
+          body.querySelectorAll("[data-cat]").forEach((b) => {
+            b.onclick = () => {
+              openCategoryName = openCategoryName === b.dataset.cat ? "" : b.dataset.cat;
+              renderTraitsDrawer(stats);
+            };
+          });
+        } else {
+          body.innerHTML = `<div class="chips">${items.map(chipHtml).join("")}</div>`;
         }
 
-        const matches = entries
-          .filter((e) => {
-            const hay = normalizePersianText(
-              [e.text, e.fullText, e.source, e.edition, e.stance, e.kind, ...(e.traits || [])].join(" ")
-            );
-            return hay.includes(q);
-          })
-          .slice(0, 8);
-
-        if (!matches.length) {
-          searchSuggest.innerHTML =
-            '<div class="suggest-item"><span class="suggest-meta">نتیجه‌ای در این پرده پیدا نشد.</span></div>';
-          searchSuggest.classList.add("open");
-          return;
-        }
-
-        searchSuggest.innerHTML = matches
-          .map((e) => {
-            const firstLine = (e.excerptText || e.text).split(/\r?\n/)[0] || e.text;
-            const traitsPreview = (e.traits || []).slice(0, 3).join("، ");
-            return `
-              <div class="suggest-item" data-pick-id="${escapeHtml(e.id)}">
-                <div class="suggest-verse">${escapeHtml(firstLine)}</div>
-                <div class="suggest-meta">
-                  <span class="suggest-poet">${escapeHtml(e.source)}</span>
-                  <span>${escapeHtml(e.kind)}</span>
-                  ${traitsPreview ? `<span>· ${escapeHtml(traitsPreview)}</span>` : ""}
-                </div>
-              </div>
-            `;
-          })
-          .join("");
-
-        searchSuggest.classList.add("open");
-
-        searchSuggest.querySelectorAll("[data-pick-id]").forEach((el) => {
-          el.addEventListener("click", () => {
-            const id = el.dataset.pickId;
-            const item = entries.find((x) => x.id === id);
-            if (!item) return;
-            searchInput.value = (item.text.split(/\r?\n/)[0] || "").trim();
-            searchSuggest.classList.remove("open");
+        body.querySelectorAll("[data-trait-key]").forEach((b) => {
+          b.onclick = () => {
+            const k = b.dataset.traitKey;
+            if (selectedTraits.has(k)) selectedTraits.delete(k);
+            else selectedTraits.add(k);
+            currentPage = 1;
             renderEntries();
-          });
+          };
         });
-      }
-
-      function renderDatalist(id, items) {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.innerHTML = items.map((item) => `<option value="${escapeHtml(item)}"></option>`).join("");
-      }
-
-      function renderQuickSingleList(containerId, items, inputEl) {
-        const container = document.getElementById(containerId);
-        if (!container) return;
-        const current = inputEl.value.trim();
-        container.innerHTML = items
-          .map(
-            (item) =>
-              `<button type="button" class="quick-item ${current === item ? "selected" : ""}" data-val="${escapeHtml(item)}">${escapeHtml(item)}</button>`
-          )
-          .join("");
-
-        container.querySelectorAll(".quick-item").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            inputEl.value = btn.dataset.val || "";
-            renderModalPickers();
-          });
-        });
-      }
-
-      function renderAiSuggestions() {
-        const selected = new Set(splitCommaList(traitsInput.value));
-        if (!latestAiSuggestions.length) {
-          aiSuggestionsList.innerHTML = "";
-          return;
-        }
-        aiSuggestionsList.innerHTML = latestAiSuggestions
-          .map(
-            (t) =>
-              `<button type="button" class="quick-item ${selected.has(t) ? "selected" : ""}" data-ai-trait="${escapeHtml(t)}">+ ${escapeHtml(t)}</button>`
-          )
-          .join("");
-
-        aiSuggestionsList.querySelectorAll("[data-ai-trait]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const trait = btn.dataset.aiTrait || "";
-            const current = new Set(splitCommaList(traitsInput.value));
-            if (current.has(trait)) current.delete(trait);
-            else current.add(trait);
-            traitsInput.value = Array.from(current).join("، ");
-            renderTraitsQuickList();
-            renderAiSuggestions();
-          });
-        });
-      }
-
-      function renderTraitsQuickList() {
-        const container = document.getElementById("traitsQuickList");
-        if (!container) return;
-        const selected = new Set(splitCommaList(traitsInput.value).map(normalizeTraitKey));
-        const allTraits = buildSharedTraitCatalog();
-
-        container.innerHTML = allTraits
-          .map(
-            (t) =>
-              `<button type="button" class="quick-item ${selected.has(normalizeTraitKey(t)) ? "selected" : ""}" data-trait="${escapeHtml(t)}">${escapeHtml(t)}</button>`
-          )
-          .join("");
-
-        container.querySelectorAll(".quick-item").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const trait = btn.dataset.trait || "";
-            const current = splitCommaList(traitsInput.value);
-            const normTarget = normalizeTraitKey(trait);
-            const idx = current.findIndex((c) => normalizeTraitKey(c) === normTarget);
-            if (idx !== -1) current.splice(idx, 1);
-            else current.push(trait);
-            traitsInput.value = current.join("، ");
-            renderTraitsQuickList();
-            renderAiSuggestions();
-          });
-        });
-      }
-
-      function renderModalPickers() {
-        renderDatalist("kindOptions", state.catalog.kinds);
-        renderDatalist("sourceOptions", state.catalog.sources);
-        renderDatalist("editionOptions", state.catalog.editions);
-        renderDatalist("stanceOptions", state.catalog.stances);
-
-        renderQuickSingleList("kindQuickList", state.catalog.kinds, kindInput);
-        renderQuickSingleList("sourceQuickList", state.catalog.sources, sourceInput);
-        renderQuickSingleList("editionQuickList", state.catalog.editions, editionInput);
-        renderQuickSingleList("stanceQuickList", state.catalog.stances, stanceInput);
-        renderTraitsQuickList();
-        renderAiSuggestions();
       }
 
       function renderFilters() {
         const entries = activeEntries();
-        const sources = uniqueSorted(entries.map((e) => e.source));
-        const kinds = uniqueSorted(
-          activeView === "ganjoor"
-            ? entries.map((e) => e.kind)
-            : [...DEFAULT_KINDS, ...state.catalog.kinds, ...entries.map((e) => e.kind)]
-        );
+        const sources = [...new Set(entries.map((e) => e.source).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fa"));
+        const kinds = [...new Set([...DEFAULT_KINDS, ...entries.map((e) => e.kind).filter(Boolean)])].sort((a, b) => a.localeCompare(b, "fa"));
+        const curSrc = el("sourceFilter").value;
+        const curKind = el("kindFilter").value;
+        el("sourceFilter").innerHTML = '<option value="">همهٔ منابع / پدیدآورندگان</option>' + sources.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+        el("sourceFilter").value = sources.includes(curSrc) ? curSrc : "";
+        el("kindFilter").innerHTML = '<option value="">همهٔ انواع محتوا</option>' + kinds.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join("");
+        el("kindFilter").value = kinds.includes(curKind) ? curKind : "";
+      }
 
-        const currentSource = sourceFilter.value;
-        sourceFilter.innerHTML =
-          '<option value="">همهٔ منابع / پدیدآورندگان</option>' +
-          sources.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-        sourceFilter.value = sources.includes(currentSource) ? currentSource : "";
+      function renderPagination(totalFiltered) {
+        const bar = el("paginationBar");
+        if (!totalFiltered) {
+          bar.style.display = "none";
+          return;
+        }
+        bar.style.display = "flex";
+        const size = pageSize === "all" ? totalFiltered : pageSize;
+        const totalPages = Math.max(1, Math.ceil(totalFiltered / size));
+        currentPage = Math.min(currentPage, totalPages);
+        const start = (currentPage - 1) * size;
+        const end = Math.min(totalFiltered, start + size);
 
-        const currentKind = kindFilter.value;
-        kindFilter.innerHTML =
-          '<option value="">همهٔ انواع محتوا</option>' +
-          kinds.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join("");
-        kindFilter.value = kinds.includes(currentKind) ? currentKind : "";
+        el("paginationInfo").textContent = `نمایش ${start + 1} تا ${end} از ${totalFiltered} مورد`;
+
+        let btns = `<button type="button" class="small page-btn" ${currentPage <= 1 ? "disabled" : ""} data-p="${currentPage - 1}">قبلی</button>`;
+        const maxVisible = 7;
+        let from = Math.max(1, currentPage - 3);
+        let to = Math.min(totalPages, from + maxVisible - 1);
+        from = Math.max(1, to - maxVisible + 1);
+        for (let p = from; p <= to; p++) {
+          btns += `<button type="button" class="small page-btn ${p === currentPage ? "active" : ""}" data-p="${p}">${p}</button>`;
+        }
+        btns += `<button type="button" class="small page-btn" ${currentPage >= totalPages ? "disabled" : ""} data-p="${currentPage + 1}">بعدی</button>`;
+        el("pageButtons").innerHTML = btns;
+        el("pageButtons").querySelectorAll("[data-p]").forEach((b) => {
+          b.onclick = () => {
+            currentPage = Number(b.dataset.p);
+            renderEntries();
+            el("entriesGrid").scrollIntoView({ behavior: "smooth", block: "start" });
+          };
+        });
       }
 
       function renderEntries() {
         const entries = activeEntries();
-        const q = normalizePersianText(searchInput.value);
-        const src = sourceFilter.value;
-        const kind = kindFilter.value;
-        const chosenTraits = [...selectedTraits];
-        const statsMap = buildTraitStats();
+        const q = normalizePersianText(el("searchInput").value);
+        const src = el("sourceFilter").value;
+        const kind = el("kindFilter").value;
+        const chosen = [...selectedTraits];
+        const stats = buildTraitStats();
 
         const filtered = entries.filter((e) => {
           if (src && e.source !== src) return false;
           if (kind && e.kind !== kind) return false;
-
-          if (chosenTraits.length > 0) {
-            const entryTraitKeys = new Set((e.traits || []).map(normalizeTraitKey));
-            if (traitMatchMode === "AND") {
-              if (!chosenTraits.every((k) => entryTraitKeys.has(k))) return false;
-            } else {
-              if (!chosenTraits.some((k) => entryTraitKeys.has(k))) return false;
-            }
+          if (chosen.length) {
+            const set = new Set((e.traits || []).map(normalizePersianText));
+            if (traitMatchMode === "AND" ? !chosen.every((k) => set.has(k)) : !chosen.some((k) => set.has(k))) return false;
           }
-
           if (!q) return true;
-          const haystack = normalizePersianText(
-            [e.text, e.fullText, e.source, e.edition, e.stance, e.kind, ...(e.traits || [])].join(" ")
-          );
-          return haystack.includes(q);
+          return normalizePersianText([e.text, e.fullText, e.source, e.edition, e.stance, ...(e.traits || [])].join(" ")).includes(q);
         });
 
         renderStats(filtered.length);
-        renderTraitsUI(filtered.length);
+        el("totalTraitsCount").textContent = stats.size.toLocaleString("fa-IR");
+        el("traitMatchBadge").textContent = chosen.length ? `${filtered.length} مرتبط` : `همهٔ شعرها (${entries.length})`;
+        el("clearTraitsBtn").style.display = chosen.length ? "inline-block" : "none";
+        el("selectedTraitsBar").innerHTML = chosen
+          .map((k) => `<button type="button" class="chip active" data-rem-trait="${escapeHtml(k)}">${escapeHtml(stats.get(k)?.label || k)} ✕</button>`)
+          .join("");
+        el("selectedTraitsBar").querySelectorAll("[data-rem-trait]").forEach((b) => {
+          b.onclick = () => {
+            selectedTraits.delete(b.dataset.remTrait);
+            currentPage = 1;
+            renderEntries();
+          };
+        });
+        el("floatingFilterBar").classList.toggle("show", chosen.length > 0);
+        el("floatingFilterText").textContent = `${chosen.length} مضمون · ${filtered.length} نتیجه`;
+        renderTraitsDrawer(stats);
 
         if (!filtered.length) {
-          const emptyMsg =
-            activeView === "ganjoor" && entries.length === 0
-              ? "پردهٔ گنجور خالی است. یک واژه یا مضمون جست‌وجو کنید، «شعر تصادفی» بزنید یا JSON گنجور وارد کنید."
-              : "موردی با این ترکیب پیدا نشد.";
-          grid.innerHTML = `<div class="card"><p class="muted-note" style="margin:0">${emptyMsg}</p></div>`;
+          el("entriesGrid").innerHTML = `<div class="card"><p class="muted-note" style="margin:0">موردی یافت نشد.</p></div>`;
+          renderPagination(0);
           return;
         }
 
-        grid.innerHTML = filtered
+        const size = pageSize === "all" ? filtered.length : pageSize;
+        const pageItems = filtered.slice((currentPage - 1) * size, currentPage * size);
+        const hitQuery = el("ganjoorQueryInput").value.trim() || el("searchInput").value.trim();
+
+        el("entriesGrid").innerHTML = pageItems
           .map((e) => {
+            const lines = getLines(e);
+            const hits = getHitLineIndices(lines, hitQuery);
+            const isExpanded = expandedIds.has(e.id);
+            const canCollapse = lines.length > 2;
+            const isSelectorOpen = selectorOpenIds.has(e.id);
+            const pickedSet = selectedVersesByEntry.get(e.id) || new Set();
+
+            const linesHtml = lines
+              .map((line, i) => `<div class="verse-line ${hits.has(i) ? "hit" : ""}">${escapeHtml(line)}</div>`)
+              .join("");
+
+            const selectorHtml = lines
+              .map(
+                (line, i) => `<label class="verse-check-row">
+                  <input type="checkbox" data-pick-verse="${escapeHtml(e.id)}" data-idx="${i}" ${pickedSet.has(i) ? "checked" : ""} />
+                  <span>${escapeHtml(line)}</span>
+                </label>`
+              )
+              .join("");
+
             const tagsHtml = (e.traits || [])
               .map((t) => {
-                const key = normalizeTraitKey(t);
-                const isActive = selectedTraits.has(key);
-                const count = statsMap.get(key)?.count ?? 0;
-                return `<button type="button" class="tag-btn ${isActive ? "active" : ""}" data-toggle-trait="${escapeHtml(key)}" title="فیلتر بر اساس این مضمون">
-                  <span>${escapeHtml(t)}</span>
-                  <span style="opacity:0.8;font-size:0.7rem">(${count.toLocaleString("fa-IR")})</span>
-                </button>`;
+                const k = normalizePersianText(t);
+                return `<button type="button" class="tag-btn ${selectedTraits.has(k) ? "active" : ""}" data-tag="${escapeHtml(k)}">${escapeHtml(t)}</button>`;
               })
               .join("");
 
             const isGanjoor = activeView === "ganjoor";
-            const isExpanded = expandedGanjoorIds.has(e.id);
-            const fullText = e.fullText || e.text;
-            const excerptText = e.excerptText || extractMatchingVerses(fullText, ganjoorQueryInput.value || ganjoorTraitSelect.value);
-            const hasMore = isGanjoor && fullText.length > excerptText.length + 4;
-            const displayText = isGanjoor ? (isExpanded ? fullText : excerptText) : e.text;
-
-            const actionButtons = isGanjoor
+            const actionsHtml = isGanjoor
               ? `
-                ${hasMore ? `<button type="button" class="small" data-toggle-expand="${escapeHtml(e.id)}">${isExpanded ? "خلاصه در سایه" : "نمایش کامل"}</button>` : ""}
-                <button type="button" class="small primary" data-promote="${escapeHtml(e.id)}">انتقال به مخزن شخصی</button>
-                ${e.url ? `<a class="small" href="${escapeHtml(e.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border:1px solid var(--border);padding:5px 10px;border-radius:8px;background:var(--surface);color:var(--text)">گنجور</a>` : ""}
+                <button type="button" class="small" data-open-selector="${escapeHtml(e.id)}">${isSelectorOpen ? "بستن انتخاب بیت" : "انتخاب بیت‌ها برای مخزن"}</button>
+                <button type="button" class="small primary" data-send-selected="${escapeHtml(e.id)}">ارسال به مخزن شخصی</button>
+                ${e.url ? `<a class="small" href="${escapeHtml(e.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border:1px solid var(--border);padding:5px 10px;border-radius:8px;color:var(--text)">گنجور</a>` : ""}
               `
               : `
-                <button type="button" class="small" data-edit="${escapeHtml(e.id)}">ویرایش / افزودن مضمون</button>
+                <button type="button" class="small" data-edit="${escapeHtml(e.id)}">ویرایش</button>
                 <button type="button" class="small danger" data-delete="${escapeHtml(e.id)}">حذف</button>
               `;
 
@@ -1965,683 +1533,278 @@
                   <span class="kind-badge">${escapeHtml(e.kind)}</span>
                   <span>${escapeHtml(e.stance || "")}</span>
                 </div>
-                <div class="verse-wrap">
-                  <p class="verse ${isGanjoor && !isExpanded && hasMore ? "collapsed" : ""}">${escapeHtml(displayText)}</p>
+                <div class="verse-wrap ${!isExpanded && canCollapse ? "collapsed" : ""}" data-toggle-verse="${escapeHtml(e.id)}" title="برای باز یا بسته شدن شعر کلیک کنید">
+                  <div class="verse-lines">${linesHtml}</div>
                   <div class="verse-fade"></div>
                 </div>
+                <div class="verse-selector ${isSelectorOpen ? "open" : ""}">${selectorHtml}</div>
                 <div class="tags">${tagsHtml}</div>
                 <div class="source-box">
                   <div class="source-row">
-                    <div>
-                      <strong>${escapeHtml(e.source)}</strong>
-                      ${e.edition ? ` · <span>${escapeHtml(e.edition)}</span>` : ""}
-                    </div>
+                    <div><strong>${escapeHtml(e.source)}</strong>${e.edition ? ` · <span>${escapeHtml(e.edition)}</span>` : ""}</div>
                     <button type="button" class="small" data-copy="${escapeHtml(e.id)}">کپی</button>
                   </div>
-                  <div class="card-actions">${actionButtons}</div>
+                  <div class="card-actions">${actionsHtml}</div>
                 </div>
               </article>
             `;
           })
           .join("");
 
-        bindTraitToggleListeners();
+        renderPagination(filtered.length);
 
-        grid.querySelectorAll("[data-toggle-expand]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const id = btn.dataset.toggleExpand;
-            if (expandedGanjoorIds.has(id)) expandedGanjoorIds.delete(id);
-            else expandedGanjoorIds.add(id);
+        el("entriesGrid").querySelectorAll("[data-toggle-verse]").forEach((box) => {
+          box.onclick = () => {
+            const id = box.dataset.toggleVerse;
+            if (expandedIds.has(id)) expandedIds.delete(id);
+            else expandedIds.add(id);
             renderEntries();
-          });
+          };
         });
 
-        grid.querySelectorAll("[data-copy]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
+        el("entriesGrid").querySelectorAll("[data-tag]").forEach((btn) => {
+          btn.onclick = () => {
+            const k = btn.dataset.tag;
+            if (selectedTraits.has(k)) selectedTraits.delete(k);
+            else selectedTraits.add(k);
+            currentPage = 1;
+            renderEntries();
+          };
+        });
+
+        el("entriesGrid").querySelectorAll("[data-open-selector]").forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.openSelector;
+            if (selectorOpenIds.has(id)) selectorOpenIds.delete(id);
+            else selectorOpenIds.add(id);
+            renderEntries();
+          };
+        });
+
+        el("entriesGrid").querySelectorAll("[data-pick-verse]").forEach((chk) => {
+          chk.onchange = () => {
+            const id = chk.dataset.pickVerse;
+            const idx = Number(chk.dataset.idx);
+            const set = selectedVersesByEntry.get(id) || new Set();
+            if (chk.checked) set.add(idx);
+            else set.delete(idx);
+            selectedVersesByEntry.set(id, set);
+          };
+        });
+
+        el("entriesGrid").querySelectorAll("[data-send-selected]").forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.sendSelected;
+            const item = ganjoorState.entries.find((x) => x.id === id);
+            if (!item) return;
+            const lines = getLines(item);
+            const picked = selectedVersesByEntry.get(id);
+            const chosenText = picked && picked.size
+              ? [...picked].sort((a, b) => a - b).map((i) => lines[i]).filter(Boolean).join("\n")
+              : item.fullText || item.text;
+            openModal({ ...item, id: "", text: chosenText });
+          };
+        });
+
+        el("entriesGrid").querySelectorAll("[data-copy]").forEach((btn) => {
+          btn.onclick = async () => {
             const item = entries.find((x) => x.id === btn.dataset.copy);
             if (!item) return;
-            const payload = `${item.fullText || item.text}\n— ${item.source}${item.edition ? ` (${item.edition})` : ""}`;
-            try {
-              await navigator.clipboard.writeText(payload);
-              showToast("متن و ارجاع کپی شد.");
-            } catch {
-              showToast("امکان کپی خودکار نبود.");
-            }
-          });
+            await navigator.clipboard.writeText(`${item.fullText || item.text}\n— ${item.source}`);
+            showToast("کپی شد.");
+          };
         });
 
-        grid.querySelectorAll("[data-edit]").forEach((btn) => {
-          btn.addEventListener("click", () => {
+        el("entriesGrid").querySelectorAll("[data-edit]").forEach((btn) => {
+          btn.onclick = () => {
             const item = state.entries.find((x) => x.id === btn.dataset.edit);
-            if (!item) return;
-            openModal(item);
-          });
+            if (item) openModal(item);
+          };
         });
 
-        grid.querySelectorAll("[data-delete]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const id = btn.dataset.delete;
-            if (!confirm("این مورد از مخزن شخصی حذف شود؟")) return;
-            state.entries = state.entries.filter((x) => x.id !== id);
+        el("entriesGrid").querySelectorAll("[data-delete]").forEach((btn) => {
+          btn.onclick = () => {
+            state.entries = state.entries.filter((x) => x.id !== btn.dataset.delete);
             saveState();
             renderAll();
-            showToast("مورد حذف شد.");
-          });
-        });
-
-        grid.querySelectorAll("[data-promote]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const item = ganjoorState.entries.find((x) => x.id === btn.dataset.promote);
-            if (!item) return;
-            openModal({
-              ...item,
-              id: "",
-              kind: "شعر",
-              text: item.fullText || item.text,
-              stance: item.stance || "گنجور"
-            });
-          });
+            showToast("حذف شد.");
+          };
         });
       }
 
+      function openModal(entry = null) {
+        el("editingId").value = entry?.id || "";
+        el("modalTitle").textContent = entry?.id ? "ویرایش شعر" : entry ? "افزودن به مخزن شخصی" : "ثبت شعر جدید";
+        el("kindInput").value = entry?.kind || "شعر";
+        el("sourceInput").value = entry?.source || "";
+        el("editionInput").value = entry?.edition || "";
+        el("stanceInput").value = entry?.stance || "";
+        el("textInput").value = entry?.text || "";
+        el("traitsInput").value = (entry?.traits || []).join("، ");
+        el("addModal").classList.add("open");
+      }
+
       function setActiveView(view) {
-        activeView = view === "ganjoor" ? "ganjoor" : "personal";
-        const isGanjoor = activeView === "ganjoor";
-        stagePersonalBtn.classList.toggle("active", !isGanjoor);
-        stageGanjoorBtn.classList.toggle("active", isGanjoor);
-        ganjoorBar.classList.toggle("open", isGanjoor);
-        sourceFilter.value = "";
-        kindFilter.value = "";
-        searchInput.value = "";
-        searchSuggest.classList.remove("open");
-        if (isGanjoor) {
+        activeView = view;
+        currentPage = 1;
+        el("stagePersonalBtn").classList.toggle("active", view === "personal");
+        el("stageGanjoorBtn").classList.toggle("active", view === "ganjoor");
+        el("ganjoorBar").classList.toggle("open", view === "ganjoor");
+        if (view === "ganjoor") {
           populateGanjoorTraitSelect();
-          if (ganjoorPoets.length === 0) loadGanjoorPoets();
+          if (!ganjoorPoets.length) loadGanjoorPoets();
         }
         renderAll();
       }
 
-      function filterPoetOptions(query) {
-        const q = normalizePersianText(query);
-        const filtered = q
-          ? ganjoorPoets.filter((p) => normalizePersianText(p.name).includes(q))
-          : ganjoorPoets;
-        ganjoorPoetSelect.innerHTML =
-          '<option value="">همهٔ شاعران گنجور</option>' +
-          filtered
-            .map(
-              (p) =>
-                `<option value="${escapeHtml(String(p.id))}">${escapeHtml(String(p.name))}</option>`
-            )
-            .join("");
-      }
-
-      async function loadGanjoorPoets() {
-        try {
-          const res = await fetch(`${GANJOOR_API_BASE}/poets`);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          if (!Array.isArray(data)) return;
-          ganjoorPoets = data
-            .filter((p) => p && p.name)
-            .sort((a, b) => String(a.name).localeCompare(String(b.name), "fa"));
-          filterPoetOptions(ganjoorPoetSearchInput.value);
-        } catch {
-          ganjoorStatusText.textContent =
-            "واکشی فهرست شاعران انجام نشد؛ می‌توانید از «ورود JSON گنجور» استفاده کنید.";
-        }
-      }
-
-      function extractMatchingVerses(fullText, queryTerm) {
-        const lines = String(fullText || "")
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter(Boolean);
-        if (!lines.length) return "";
-        const q = normalizePersianText(queryTerm);
-        if (!q) return lines.slice(0, 2).join("\n");
-        const hits = lines.filter((line) => normalizePersianText(line).includes(q));
-        return (hits.length ? hits.slice(0, 2) : lines.slice(0, 2)).join("\n");
-      }
-
-      function mapGanjoorSearchItem(item, index, queryTerm, traitLabel) {
-        const fullText = String(item.plainText || item.excerpt || item.title || "").trim();
-        const poetName = String(item.poetName || item.poet || "گنجور").trim();
-        const poemTitle = String(item.poemTitle || item.title || "").trim();
-        const url = item.fullUrl ? `https://ganjoor.net${item.fullUrl}` : "";
-        const excerptText = extractMatchingVerses(fullText, queryTerm || traitLabel);
-        const traits = dedupeTraitsByNorm([
-          ...(traitLabel ? [traitLabel] : []),
-          ...inferTraitsFromText(`${poemTitle} ${fullText}`)
-        ]);
-        return {
-          id: `gj-s-${item.poemId || index}-${Date.now()}`,
-          kind: "شعر",
-          source: poetName,
-          edition: poemTitle,
-          stance: traitLabel || "گنجور",
-          traits,
-          text: excerptText || fullText,
-          excerptText: excerptText || fullText,
-          fullText,
-          url,
-          createdAt: new Date().toISOString()
-        };
-      }
-
-      function mapGanjoorPoemDetail(poem, queryTerm, traitLabel) {
-        const verses = Array.isArray(poem.verses) ? poem.verses : [];
-        const lines = [];
-        for (let i = 0; i < verses.length; i += 2) {
-          const v1 = String(verses[i]?.text || "").trim();
-          const v2 = String(verses[i + 1]?.text || "").trim();
-          if (v1 && v2) lines.push(`${v1}   /   ${v2}`);
-          else if (v1) lines.push(v1);
-        }
-        const fullText = lines.join("\n") || String(poem.plainText || poem.title || "").trim();
-        const poetName = String(poem.poet?.name || poem.poetName || "گنجور").trim();
-        const title = String(poem.title || "").trim();
-        const url = poem.fullUrl ? `https://ganjoor.net${poem.fullUrl}` : "";
-        const excerptText = extractMatchingVerses(fullText, queryTerm || traitLabel);
-        const traits = dedupeTraitsByNorm([
-          ...(traitLabel ? [traitLabel] : []),
-          ...inferTraitsFromText(`${title} ${fullText}`)
-        ]);
-        return {
-          id: `gj-p-${poem.id || Date.now()}`,
-          kind: "شعر",
-          source: poetName,
-          edition: title,
-          stance: traitLabel || "شعر تصادفی",
-          traits,
-          text: excerptText || fullText,
-          excerptText: excerptText || fullText,
-          fullText,
-          url,
-          createdAt: new Date().toISOString()
-        };
-      }
-
-      async function searchGanjoor() {
-        const traitLabel = ganjoorTraitSelect.value.trim();
-        const rawTerm = ganjoorQueryInput.value.trim();
-        const term = rawTerm || traitLabel;
-        const poetId = ganjoorPoetSelect.value.trim();
-        if (!term && !poetId) {
-          showToast("یک واژه، مضمون یا شاعر انتخاب کنید.");
-          return;
-        }
-        ganjoorStatusText.textContent = "در حال جست‌وجو (جایگزینی نتایج قبلی، حداکثر ۱۰ نتیجه)...";
-        try {
-          const params = new URLSearchParams();
-          if (term) params.set("term", term);
-          if (poetId) params.set("poetId", poetId);
-          params.set("pageNumber", "1");
-          params.set("pageSize", String(GANJOOR_LIMIT));
-
-          const res = await fetch(`${GANJOOR_API_BASE}/poems/search?${params.toString()}`);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          const rawItems = (Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : []).slice(
-            0,
-            GANJOOR_LIMIT
-          );
-
-          expandedGanjoorIds.clear();
-          ganjoorState.entries = rawItems
-            .map((item, idx) => mapGanjoorSearchItem(item, idx, rawTerm, traitLabel))
-            .filter((x) => x.fullText);
-          saveGanjoorState();
-          renderAll();
-          ganjoorStatusText.textContent = `${ganjoorState.entries.length} نتیجهٔ جدید نمایش داده شد (نتایج قبلی جایگزین شدند).`;
-        } catch (err) {
-          ganjoorStatusText.textContent = `خطا در اتصال مستقیم به گنجور (${err.message}). از «ورود JSON گنجور» استفاده کنید.`;
-          showToast("واکشی مستقیم از گنجور ناموفق بود.");
-        }
-      }
-
-      async function fetchRandomGanjoorPoem() {
-        const poetId = ganjoorPoetSelect.value.trim();
-        const traitLabel = ganjoorTraitSelect.value.trim();
-        ganjoorStatusText.textContent = "در حال دریافت شعر تصادفی...";
-        try {
-          const url = poetId
-            ? `${GANJOOR_API_BASE}/poem/random?poetId=${encodeURIComponent(poetId)}`
-            : `${GANJOOR_API_BASE}/poem/random`;
-          const res = await fetch(url);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const poem = await res.json();
-          const mapped = mapGanjoorPoemDetail(poem, ganjoorQueryInput.value.trim(), traitLabel);
-          if (!mapped.fullText) throw new Error("متن خالی");
-          expandedGanjoorIds.clear();
-          ganjoorState.entries = [mapped];
-          saveGanjoorState();
-          renderAll();
-          ganjoorStatusText.textContent = `شعر تصادفی از ${mapped.source} جایگزین نمایش قبلی شد.`;
-        } catch (err) {
-          ganjoorStatusText.textContent = `دریافت شعر تصادفی ناموفق بود (${err.message}).`;
-          showToast("خطا در دریافت شعر تصادفی.");
-        }
+      function downloadJson(filename, payload) {
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
       }
 
       function renderAll() {
-        syncCatalogFromEntries();
         if (activeView === "ganjoor") populateGanjoorTraitSelect();
         renderFilters();
         renderEntries();
       }
 
-      function openModal(entry = null) {
-        latestAiSuggestions = [];
-        aiStatus.textContent = "";
-        if (entry && entry.id) {
-          document.getElementById("modalTitle").textContent = "ویرایش محتوا و مضامین";
-          document.getElementById("saveEntryBtn").textContent = "ذخیرهٔ تغییرات";
-          editingIdInput.value = entry.id;
-          kindInput.value = entry.kind || "شعر";
-          sourceInput.value = entry.source || "";
-          editionInput.value = entry.edition || "";
-          stanceInput.value = entry.stance || "";
-          traitsInput.value = (entry.traits || []).join("، ");
-          textInput.value = entry.text || "";
-        } else if (entry) {
-          document.getElementById("modalTitle").textContent = "افزودن شعر گنجور به مخزن شخصی";
-          document.getElementById("saveEntryBtn").textContent = "ذخیره در مخزن شخصی";
-          editingIdInput.value = "";
-          kindInput.value = entry.kind || "شعر";
-          sourceInput.value = entry.source || "";
-          editionInput.value = entry.edition || "";
-          stanceInput.value = entry.stance || "";
-          traitsInput.value = (entry.traits || []).join("، ");
-          textInput.value = entry.text || "";
-        } else {
-          document.getElementById("modalTitle").textContent = "ثبت محتوای جدید";
-          document.getElementById("saveEntryBtn").textContent = "ذخیره در مرورگر";
-          editingIdInput.value = "";
-          document.getElementById("entryForm").reset();
-          kindInput.value = "شعر";
-        }
-        renderModalPickers();
-        updateDuplicateWarning();
-        modal.classList.add("open");
-      }
-
-      function closeModal() {
-        modal.classList.remove("open");
-      }
-
-      async function fetchAiTraitSuggestions(text, source, stance) {
-        const prompt = [
-          "برای متن فارسی زیر، ۵ تا ۸ مضمون، صفت یا موضوع مفهومی کوتاه و دقیق پیشنهاد بده (مثل: عشق، صفات الهی، حیرت، طبیعت، رهایی).",
-          "فقط یک آرایه JSON از رشته‌ها برگردان و هیچ توضیح اضافه‌ای ننویس.",
-          `منبع: ${source || "نامشخص"}`,
-          `بافت: ${stance || "عمومی"}`,
-          `متن:\n${text}`
-        ].join("\n");
-
-        let rawText = "";
-        if (aiConfig.provider === "openai") {
-          const res = await fetch("https://api.openai.com/v1/chat/completions", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${aiConfig.apiKey}`
-            },
-            body: JSON.stringify({
-              model: aiConfig.model || "gpt-4o-mini",
-              temperature: 0.4,
-              messages: [{ role: "user", content: prompt }]
-            })
-          });
-          if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}`);
-          const data = await res.json();
-          rawText = data?.choices?.[0]?.message?.content || "";
-        } else {
-          const model = encodeURIComponent(aiConfig.model || "gemini-2.5-flash-lite");
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(aiConfig.apiKey)}`;
-          const res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }]
-            })
-          });
-          if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
-          const data = await res.json();
-          rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        }
-
-        const jsonMatch = rawText.match(/\[[\s\S]*\]/);
-        if (jsonMatch) {
-          const arr = JSON.parse(jsonMatch[0]);
-          if (Array.isArray(arr)) return dedupeTraitsByNorm(arr);
-        }
-        return dedupeTraitsByNorm(splitCommaList(rawText));
-      }
-
-      stagePersonalBtn.addEventListener("click", () => setActiveView("personal"));
-      stageGanjoorBtn.addEventListener("click", () => setActiveView("ganjoor"));
-
-      ganjoorPoetSearchInput.addEventListener("input", (ev) => {
-        filterPoetOptions(ev.target.value);
+      el("stagePersonalBtn").onclick = () => setActiveView("personal");
+      el("stageGanjoorBtn").onclick = () => setActiveView("ganjoor");
+      el("ganjoorPoetSearchInput").addEventListener("focus", () => {
+        renderPoetDropdown(el("ganjoorPoetSearchInput").value);
+        el("ganjoorPoetDropdown").classList.add("open");
+      });
+      el("ganjoorPoetSearchInput").addEventListener("input", (ev) => {
+        selectedPoetId = "";
+        renderPoetDropdown(ev.target.value);
+        el("ganjoorPoetDropdown").classList.add("open");
+      });
+      document.addEventListener("click", (ev) => {
+        if (!ev.target.closest("#poetPicker")) el("ganjoorPoetDropdown").classList.remove("open");
       });
 
-      ganjoorSearchBtn.addEventListener("click", searchGanjoor);
-      ganjoorRandomBtn.addEventListener("click", fetchRandomGanjoorPoem);
-      ganjoorQueryInput.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter") {
-          ev.preventDefault();
-          searchGanjoor();
-        }
-      });
-
-      ganjoorImportJsonBtn.addEventListener("click", () => {
-        importGanjoorFileInput.value = "";
-        importGanjoorFileInput.click();
-      });
-
-      importGanjoorFileInput.addEventListener("change", async (ev) => {
-        const file = ev.target.files?.[0];
-        if (!file) return;
-        try {
-          const text = await file.text();
-          const parsed = JSON.parse(text);
-          const rawList = Array.isArray(parsed)
-            ? parsed
-            : Array.isArray(parsed?.entries)
-              ? parsed.entries
-              : Array.isArray(parsed?.items)
-                ? parsed.items
-                : null;
-          if (!rawList) return showToast("ساختار JSON گنجور معتبر نیست.");
-          const imported = rawList
-            .slice(0, GANJOOR_LIMIT)
-            .map((item, idx) =>
-              item.plainText || item.excerpt || item.verses
-                ? item.verses
-                  ? mapGanjoorPoemDetail(item, ganjoorQueryInput.value.trim(), ganjoorTraitSelect.value.trim())
-                  : mapGanjoorSearchItem(item, idx, ganjoorQueryInput.value.trim(), ganjoorTraitSelect.value.trim())
-                : normalizeEntry(item, "شعر")
-            )
-            .filter(Boolean);
-          expandedGanjoorIds.clear();
-          ganjoorState.entries = imported;
-          saveGanjoorState();
-          setActiveView("ganjoor");
-          showToast(`${imported.length} مورد جایگزین نمایش گنجور شد.`);
-        } catch {
-          showToast("خطا در خواندن فایل JSON گنجور.");
-        }
-      });
-
-      ganjoorClearCacheBtn.addEventListener("click", () => {
-        ganjoorState.entries = [];
-        expandedGanjoorIds.clear();
+      el("ganjoorSearchBtn").onclick = () => searchGanjoor(1);
+      el("ganjoorRandomBtn").onclick = fetchRandomGanjoorPoem;
+      el("ganjoorClearCacheBtn").onclick = () => {
+        ganjoorState = { entries: [], totalCount: 0 };
         saveGanjoorState();
         renderAll();
-        ganjoorStatusText.textContent = "نمایش گنجور پاک شد (مخزن شخصی دست‌نخورده است).";
-      });
+      };
 
-      toggleTraitsDrawerBtn.addEventListener("click", () => {
-        traitsDrawer.classList.toggle("open");
-        const countEl = document.getElementById("totalTraitsCount");
-        updateDrawerButtonLabel(countEl ? countEl.textContent : "۰");
-      });
-
-      applyAndCloseDrawerBtn.addEventListener("click", () => {
-        traitsDrawer.classList.remove("open");
-        const countEl = document.getElementById("totalTraitsCount");
-        updateDrawerButtonLabel(countEl ? countEl.textContent : "۰");
-        grid.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-
-      clearTraitsBtn.addEventListener("click", () => {
-        selectedTraits.clear();
+      el("pageSizeSelect").onchange = (ev) => {
+        pageSize = ev.target.value === "all" ? "all" : Number(ev.target.value);
+        currentPage = 1;
         renderEntries();
-      });
+      };
 
-      floatingScrollBtn.addEventListener("click", () => {
-        grid.scrollIntoView({ behavior: "smooth", block: "start" });
+      el("toggleTraitsDrawerBtn").onclick = () => el("traitsDrawer").classList.toggle("open");
+      el("drawerTabs").querySelectorAll("[data-tab]").forEach((b) => {
+        b.onclick = () => {
+          drawerTab = b.dataset.tab;
+          el("drawerTabs").querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("active", x === b));
+          renderTraitsDrawer(buildTraitStats());
+        };
       });
-
-      floatingClearBtn.addEventListener("click", () => {
-        selectedTraits.clear();
-        renderEntries();
-      });
-
-      traitModeToggle.querySelectorAll("button").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          traitMatchMode = btn.dataset.mode === "AND" ? "AND" : "OR";
-          traitModeToggle.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
+      el("traitSearchInput").oninput = () => renderTraitsDrawer(buildTraitStats());
+      el("traitModeToggle").querySelectorAll("button").forEach((b) => {
+        b.onclick = () => {
+          traitMatchMode = b.dataset.mode;
+          el("traitModeToggle").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
           renderEntries();
-        });
+        };
       });
-
-      traitSearchInput.addEventListener("input", () => renderEntries());
-
-      searchInput.addEventListener("input", () => {
-        renderSearchSuggestions();
+      el("clearTraitsBtn").onclick = el("floatingClearBtn").onclick = () => {
+        selectedTraits.clear();
         renderEntries();
-      });
+      };
+      el("floatingScrollBtn").onclick = () => el("entriesGrid").scrollIntoView({ behavior: "smooth" });
 
-      document.addEventListener("click", (ev) => {
-        if (!ev.target.closest(".search-wrap")) {
-          searchSuggest.classList.remove("open");
-        }
-      });
+      el("searchInput").oninput = () => {
+        currentPage = 1;
+        renderEntries();
+      };
+      el("sourceFilter").onchange = el("kindFilter").onchange = () => {
+        currentPage = 1;
+        renderEntries();
+      };
 
-      document.getElementById("suggestTraitsBtn").addEventListener("click", async () => {
-        const text = textInput.value.trim();
-        if (!text) return showToast("ابتدا متن شعر یا محتوا را وارد کنید.");
-        if (!aiConfig.apiKey) return showToast("ابتدا کلید API را در تنظیمات AI وارد کنید.");
-        aiStatus.textContent = "در حال دریافت پیشنهاد...";
-        try {
-          latestAiSuggestions = await fetchAiTraitSuggestions(
-            text,
-            sourceInput.value.trim(),
-            stanceInput.value.trim()
-          );
-          renderAiSuggestions();
-          aiStatus.textContent = latestAiSuggestions.length
-            ? "پیشنهادها آماده است؛ روی هرکدام بزنید تا اضافه شود."
-            : "پیشنهادی برنگشت.";
-        } catch (err) {
-          aiStatus.textContent = "خطا در ارتباط با API";
-          showToast(`خطای هوش مصنوعی: ${err.message}`);
-        }
-      });
-
-      document.getElementById("openAiSettingsBtn").addEventListener("click", () => {
-        document.getElementById("aiProvider").value = aiConfig.provider;
-        document.getElementById("aiModel").value = aiConfig.model;
-        document.getElementById("aiKey").value = aiConfig.apiKey;
-        aiModal.classList.add("open");
-      });
-
-      document.getElementById("closeAiModalBtn").addEventListener("click", () => aiModal.classList.remove("open"));
-      document.getElementById("saveAiBtn").addEventListener("click", () => {
-        const provider = document.getElementById("aiProvider").value === "openai" ? "openai" : "gemini";
-        const model =
-          document.getElementById("aiModel").value.trim() ||
-          (provider === "openai" ? "gpt-4o-mini" : "gemini-2.5-flash-lite");
-        const apiKey = document.getElementById("aiKey").value.trim();
-        aiConfig = { provider, model, apiKey };
-        saveAiConfig();
-        aiModal.classList.remove("open");
-        showToast("تنظیمات AI در مرورگر ذخیره شد.");
-      });
-
-      document.getElementById("clearAiBtn").addEventListener("click", () => {
-        aiConfig = { provider: "gemini", model: "gemini-2.5-flash-lite", apiKey: "" };
-        saveAiConfig();
-        document.getElementById("aiKey").value = "";
-        showToast("کلید API پاک شد.");
-      });
-
-      document.getElementById("openAddBtn").addEventListener("click", () => openModal(null));
-      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
-      modal.addEventListener("click", (ev) => {
-        if (ev.target === modal) closeModal();
-      });
-      aiModal.addEventListener("click", (ev) => {
-        if (ev.target === aiModal) aiModal.classList.remove("open");
-      });
-
-      textInput.addEventListener("input", updateDuplicateWarning);
-      [kindInput, sourceInput, editionInput, stanceInput].forEach((el) => {
-        el.addEventListener("input", renderModalPickers);
-      });
-      traitsInput.addEventListener("input", () => {
-        renderTraitsQuickList();
-        renderAiSuggestions();
-      });
-
-      document.getElementById("entryForm").addEventListener("submit", (ev) => {
+      el("openAddBtn").onclick = () => openModal(null);
+      el("closeModalBtn").onclick = () => el("addModal").classList.remove("open");
+      el("entryForm").onsubmit = (ev) => {
         ev.preventDefault();
-        const editId = editingIdInput.value.trim();
-        const text = textInput.value.trim();
-        const dups = updateDuplicateWarning();
-        if (dups.length > 0) {
-          showToast("این شعر تکراری یا دارای هم‌پوشانی است و ذخیره نشد.");
-          return;
-        }
-        const traits = dedupeTraitsByNorm(splitCommaList(traitsInput.value));
-        const kind = kindInput.value.trim() || "شعر";
-        const source = sourceInput.value.trim();
-        const edition = editionInput.value.trim();
-        const stance = stanceInput.value.trim();
-
+        const editId = el("editingId").value;
+        const item = {
+          id: editId || String(Date.now()),
+          kind: el("kindInput").value.trim() || "شعر",
+          source: el("sourceInput").value.trim(),
+          edition: el("editionInput").value.trim(),
+          stance: el("stanceInput").value.trim(),
+          text: el("textInput").value.trim(),
+          traits: dedupeTraits(splitCommaList(el("traitsInput").value))
+        };
         if (editId) {
-          const idx = state.entries.findIndex((x) => x.id === editId);
-          if (idx !== -1) {
-            state.entries[idx] = {
-              ...state.entries[idx],
-              kind,
-              source,
-              edition,
-              stance,
-              traits,
-              text,
-              updatedAt: new Date().toISOString()
-            };
-          }
-          showToast("تغییرات در مخزن شخصی ذخیره شد.");
+          const i = state.entries.findIndex((x) => x.id === editId);
+          if (i !== -1) state.entries[i] = item;
         } else {
-          state.entries.unshift({
-            id: String(Date.now()),
-            kind,
-            source,
-            edition,
-            stance,
-            traits,
-            text,
-            createdAt: new Date().toISOString()
-          });
-          showToast("مورد جدید در مخزن شخصی ذخیره شد.");
+          state.entries.unshift(item);
         }
-
         saveState();
-        closeModal();
-        if (activeView === "personal") {
-          renderAll();
-        } else {
-          renderModalPickers();
-        }
-      });
+        el("addModal").classList.remove("open");
+        if (activeView === "personal") renderAll();
+        showToast("در مخزن شخصی ذخیره شد.");
+      };
 
-      document.getElementById("exportJsonBtn").addEventListener("click", () => {
-        syncCatalogFromEntries();
-        const isGanjoor = activeView === "ganjoor";
-        const payload = isGanjoor
-          ? {
-              project: "اطلس معانی — پردهٔ گنجور",
-              exportedAt: new Date().toISOString(),
-              totalEntries: ganjoorState.entries.length,
-              entries: ganjoorState.entries
-            }
-          : {
-              project: "اطلس معانی",
-              exportedAt: new Date().toISOString(),
-              totalEntries: state.entries.length,
-              kinds: state.catalog.kinds,
-              sources: state.catalog.sources,
-              editions: state.catalog.editions,
-              stances: state.catalog.stances,
-              traits: state.catalog.traits,
-              entries: state.entries
-            };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], {
-          type: "application/json;charset=utf-8"
-        });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = isGanjoor ? "atlas-e-maani-ganjoor.json" : "atlas-e-maani-entries.json";
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast("فایل JSON دانلود شد.");
-      });
+      el("exportPersonalJsonBtn").onclick = () => {
+        downloadJson("atlas-personal.json", { scope: "personal", entries: state.entries });
+        showToast("JSON مخزن شخصی دانلود شد.");
+      };
+      el("exportGanjoorJsonBtn").onclick = () => {
+        downloadJson("atlas-ganjoor.json", { scope: "ganjoor", entries: ganjoorState.entries });
+        showToast("JSON پردهٔ گنجور دانلود شد.");
+      };
 
-      document.getElementById("importJsonBtn").addEventListener("click", () => {
-        importFileInput.value = "";
-        importFileInput.click();
-      });
+      el("importJsonBtn").onclick = () => el("importFileInput").click();
+      el("importFileInput").onchange = async (ev) => {
+        const f = ev.target.files?.[0];
+        if (!f) return;
+        const parsed = JSON.parse(await f.text());
+        const arr = Array.isArray(parsed) ? parsed : parsed?.entries || [];
+        state.entries = [...arr, ...state.entries];
+        saveState();
+        renderAll();
+        showToast("ورودی مخزن شخصی انجام شد.");
+      };
 
-      importFileInput.addEventListener("change", async (ev) => {
-        const file = ev.target.files?.[0];
-        if (!file) return;
-        try {
-          const text = await file.text();
-          const parsed = JSON.parse(text);
-          const rawList = Array.isArray(parsed)
-            ? parsed
-            : Array.isArray(parsed?.entries)
-              ? parsed.entries
-              : null;
-          if (!rawList) return showToast("ساختار فایل JSON معتبر نیست.");
-          const imported = rawList.map((x) => normalizeEntry(x, "شعر")).filter(Boolean);
-          const mapById = new Map(state.entries.map((item) => [item.id, item]));
-          for (const item of imported) mapById.set(item.id, item);
-          state.entries = Array.from(mapById.values());
-          state.catalog = {
-            kinds: uniqueSorted([
-              ...DEFAULT_KINDS,
-              ...(state.catalog?.kinds || []),
-              ...(parsed?.kinds || parsed?.catalog?.kinds || []),
-              ...state.entries.map((e) => e.kind)
-            ]),
-            sources: uniqueSorted([
-              ...(state.catalog?.sources || []),
-              ...(parsed?.sources || parsed?.catalog?.sources || []),
-              ...state.entries.map((e) => e.source)
-            ]),
-            editions: uniqueSorted([
-              ...(state.catalog?.editions || []),
-              ...(parsed?.editions || parsed?.catalog?.editions || []),
-              ...state.entries.map((e) => e.edition)
-            ]),
-            stances: uniqueSorted([
-              ...(state.catalog?.stances || []),
-              ...(parsed?.stances || parsed?.catalog?.stances || []),
-              ...state.entries.map((e) => e.stance)
-            ]),
-            traits: dedupeTraitsByNorm([
-              ...(state.catalog?.traits || []),
-              ...(parsed?.traits || parsed?.catalog?.traits || []),
-              ...state.entries.flatMap((e) => e.traits || [])
-            ])
-          };
-          saveState();
-          renderAll();
-          showToast(`${imported.length} مورد وارد مخزن شخصی شد.`);
-        } catch {
-          showToast("خطا در خواندن فایل JSON.");
-        }
-      });
+      el("ganjoorImportJsonBtn").onclick = () => el("importGanjoorFileInput").click();
+      el("importGanjoorFileInput").onchange = async (ev) => {
+        const f = ev.target.files?.[0];
+        if (!f) return;
+        const parsed = JSON.parse(await f.text());
+        const arr = Array.isArray(parsed) ? parsed : parsed?.entries || parsed?.items || [];
+        ganjoorState.entries = arr.map((it, i) => (it.fullText || it.text ? it : mapGanjoorSearchItem(it, i, "", "")));
+        saveGanjoorState();
+        setActiveView("ganjoor");
+        showToast("ورودی گنجور انجام شد.");
+      };
 
-      sourceFilter.addEventListener("change", renderEntries);
-      kindFilter.addEventListener("change", renderEntries);
+      el("openAiSettingsBtn").onclick = () => {
+        el("aiProvider").value = aiConfig.provider || "gemini";
+        el("aiModel").value = aiConfig.model || "gemini-2.5-flash-lite";
+        el("aiKey").value = aiConfig.apiKey || "";
+        el("aiModal").classList.add("open");
+      };
+      el("closeAiModalBtn").onclick = () => el("aiModal").classList.remove("open");
+      el("saveAiBtn").onclick = () => {
+        aiConfig = { provider: el("aiProvider").value, model: el("aiModel").value.trim(), apiKey: el("aiKey").value.trim() };
+        localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(aiConfig));
+        el("aiModal").classList.remove("open");
+        showToast("ذخیره شد.");
+      };
 
       renderAll();
     </script>
