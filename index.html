@@ -1019,7 +1019,7 @@
       let selectedPoetId = "";
       let expandedIds = new Set();
       let selectorOpenIds = new Set();
-      let selectedVersesByEntry = new Map(); // id -> Set(lineIndex)
+      let selectedVersesByEntry = new Map();
       let selectedTraits = new Set();
       let traitMatchMode = "OR";
       let drawerTab = "top";
@@ -1161,7 +1161,7 @@
         const stats = buildTraitStats();
         const prev = el("ganjoorTraitSelect").value;
         const grouped = new Map();
-        for (const [k, info] of stats.entries()) {
+        for (const [, info] of stats.entries()) {
           const cat = categorizeTrait(info.label);
           if (!grouped.has(cat)) grouped.set(cat, []);
           grouped.get(cat).push(info.label);
@@ -1202,14 +1202,24 @@
       }
 
       async function loadGanjoorPoets() {
+        const statusEl = el("ganjoorStatusText");
         try {
-          const res = await fetch(`${GANJOOR_API_BASE}/poets`);
-          if (!res.ok) return;
+          const res = await fetch(`${GANJOOR_API_BASE}/poets`, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
-          if (!Array.isArray(data)) return;
-          ganjoorPoets = data.filter((p) => p && p.name).sort((a, b) => String(a.name).localeCompare(String(b.name), "fa"));
+          if (!Array.isArray(data)) throw new Error("پاسخ لیست شاعران آرایه نیست");
+          ganjoorPoets = data
+            .filter((p) => p && p.name)
+            .sort((a, b) => String(a.name).localeCompare(String(b.name), "fa"));
           renderPoetDropdown(el("ganjoorPoetSearchInput").value);
-        } catch {}
+          if (statusEl) {
+            statusEl.textContent = `لیست ${ganjoorPoets.length} شاعر گنجور آماده است.`;
+          }
+        } catch (err) {
+          if (statusEl) {
+            statusEl.textContent = `خطا در دریافت لیست شاعران (${err.message}). احتمالاً CORS یا قطعی موقت API است.`;
+          }
+        }
       }
 
       function getLines(entry) {
@@ -1246,45 +1256,74 @@
       async function searchGanjoor(page = 1) {
         const trait = el("ganjoorTraitSelect").value.trim();
         const rawTerm = el("ganjoorQueryInput").value.trim();
+        const poetText = el("ganjoorPoetSearchInput").value.trim();
         const term = rawTerm || trait;
-        if (!term && !selectedPoetId) {
+        const statusEl = el("ganjoorStatusText");
+
+        if (!term && !selectedPoetId && !poetText) {
           showToast("واژه، مضمون یا شاعر را انتخاب کنید.");
           return;
         }
-        const batchSize = pageSize === "all" ? 100 : Math.max(pageSize, 50);
-        el("ganjoorStatusText").textContent = "در حال دریافت نتایج از گنجور...";
+
+        let effectivePoetId = selectedPoetId;
+        if (!effectivePoetId && poetText && ganjoorPoets.length) {
+          const normPoet = normalizePersianText(poetText);
+          const match = ganjoorPoets.find((p) => normalizePersianText(p.name).includes(normPoet));
+          if (match) effectivePoetId = String(match.id);
+        }
+
+        const safePageSize = pageSize === "all" ? 50 : Math.min(Math.max(Number(pageSize) || 10, 10), 50);
+        if (statusEl) {
+          statusEl.textContent = `در حال جست‌وجو در گنجور (صفحه ${page}، حداکثر ${safePageSize} در هر بچ)...`;
+        }
+
         try {
-          const params = new URLSearchParams({
-            ...(term ? { term } : {}),
-            ...(selectedPoetId ? { poetId: selectedPoetId } : {}),
-            pageNumber: String(page),
-            pageSize: String(batchSize)
-          });
-          const res = await fetch(`${GANJOOR_API_BASE}/poems/search?${params}`);
+          const params = new URLSearchParams();
+          if (term) params.set("term", term);
+          if (effectivePoetId) params.set("poetId", effectivePoetId);
+          params.set("pageNumber", String(page));
+          params.set("pageSize", String(safePageSize));
+
+          const url = `${GANJOOR_API_BASE}/poems/search?${params.toString()}`;
+          const res = await fetch(url, { cache: "no-store" });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
-          const items = Array.isArray(data?.items) ? data.items : [];
+          const rawItems = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [];
+
           expandedIds.clear();
           selectorOpenIds.clear();
           selectedVersesByEntry.clear();
-          ganjoorState.entries = items.map((it, i) => mapGanjoorSearchItem(it, i, rawTerm, trait)).filter((x) => x.fullText);
-          ganjoorState.totalCount = Number(data?.totalCount || ganjoorState.entries.length);
+
+          ganjoorState.entries = rawItems
+            .map((it, i) => mapGanjoorSearchItem(it, i, rawTerm, trait))
+            .filter((x) => x.fullText || x.edition);
+          ganjoorState.totalCount = Number(data?.totalCount ?? ganjoorState.entries.length);
+
           saveGanjoorState();
           currentPage = 1;
           renderAll();
-          el("ganjoorStatusText").textContent = `${ganjoorState.entries.length} نتیجهٔ جدید جایگزین شد (کل تخمینی: ${ganjoorState.totalCount}).`;
+
+          if (statusEl) {
+            statusEl.textContent = ganjoorState.entries.length
+              ? `${ganjoorState.entries.length} نتیجه جایگزین شد (کل تخمینی: ${ganjoorState.totalCount}).`
+              : "API گنجور نتیجه‌ای برنگرداند (واژهٔ کوتاه‌تر یا بدون فیلتر شاعر را امتحان کنید).";
+          }
         } catch (err) {
-          showToast(`خطا در جست‌وجو: ${err.message}`);
+          if (statusEl) {
+            statusEl.textContent = `خطا در جست‌وجوی گنجور: ${err.message} — اگر در Console خطای CORS دیدید، از «ورود JSON گنجور» استفاده کنید.`;
+          }
+          showToast("جست‌وجوی مستقیم گنجور خطا داد.");
         }
       }
 
       async function fetchRandomGanjoorPoem() {
         const trait = el("ganjoorTraitSelect").value.trim();
+        const statusEl = el("ganjoorStatusText");
         try {
           const url = selectedPoetId
             ? `${GANJOOR_API_BASE}/poem/random?poetId=${encodeURIComponent(selectedPoetId)}`
             : `${GANJOOR_API_BASE}/poem/random`;
-          const res = await fetch(url);
+          const res = await fetch(url, { cache: "no-store" });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const poem = await res.json();
           const verses = Array.isArray(poem.verses) ? poem.verses : [];
@@ -1311,7 +1350,9 @@
           saveGanjoorState();
           currentPage = 1;
           renderAll();
-        } catch {
+          if (statusEl) statusEl.textContent = "شعر تصادفی جایگزین نمایش قبلی شد.";
+        } catch (err) {
+          if (statusEl) statusEl.textContent = `خطا در دریافت شعر تصادفی: ${err.message}`;
           showToast("خطا در دریافت شعر تصادفی.");
         }
       }
