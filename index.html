@@ -41,35 +41,35 @@
       .container {
         max-width: 1080px;
         margin: 0 auto;
-        padding: 24px 18px 64px;
+        padding: 20px 16px 64px;
       }
 
       header {
         display: flex;
         flex-wrap: wrap;
-        gap: 16px;
+        gap: 14px;
         align-items: center;
         justify-content: space-between;
         border-bottom: 1px solid var(--border);
-        padding-bottom: 18px;
-        margin-bottom: 20px;
+        padding-bottom: 16px;
+        margin-bottom: 16px;
       }
 
       h1 {
         margin: 0;
-        font-size: 1.55rem;
+        font-size: 1.5rem;
         font-weight: 700;
       }
 
       .subtitle {
         margin: 4px 0 0;
         color: var(--muted);
-        font-size: 0.92rem;
+        font-size: 0.9rem;
       }
 
       .actions {
         display: flex;
-        gap: 10px;
+        gap: 8px;
         flex-wrap: wrap;
       }
 
@@ -78,7 +78,7 @@
       select,
       textarea {
         font-family: inherit;
-        font-size: 0.94rem;
+        font-size: 0.92rem;
       }
 
       button {
@@ -86,7 +86,7 @@
         border: 1px solid var(--border);
         background: var(--surface);
         color: var(--text);
-        padding: 9px 14px;
+        padding: 8px 13px;
         border-radius: 10px;
         transition: 0.15s ease;
       }
@@ -117,17 +117,17 @@
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        padding: 16px;
-        margin-bottom: 20px;
+        padding: 14px;
+        margin-bottom: 16px;
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 10px;
       }
 
       .stats-top {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
+        gap: 10px;
         align-items: center;
         justify-content: space-between;
       }
@@ -135,16 +135,16 @@
       .stat-total-group {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px;
         align-items: center;
       }
 
       .stat-pill {
         background: var(--accent-soft);
         color: var(--accent);
-        padding: 5px 12px;
+        padding: 4px 12px;
         border-radius: 999px;
-        font-size: 0.86rem;
+        font-size: 0.84rem;
         font-weight: 500;
       }
 
@@ -156,18 +156,18 @@
       .stats-sources {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 7px;
         border-top: 1px dashed var(--border);
-        padding-top: 12px;
+        padding-top: 10px;
       }
 
       .source-count-btn {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 5px 11px;
+        padding: 4px 10px;
         border-radius: 999px;
-        font-size: 0.82rem;
+        font-size: 0.8rem;
         background: var(--surface-2);
         border: 1px solid transparent;
         color: var(--text);
@@ -184,15 +184,15 @@
         background: var(--surface);
         padding: 0 7px;
         border-radius: 999px;
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         font-weight: 700;
       }
 
       .controls {
         display: grid;
-        grid-template-columns: 1.4fr 1fr 1fr;
-        gap: 12px;
-        margin-bottom: 18px;
+        grid-template-columns: 1.5fr 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 14px;
       }
 
       @media (max-width: 760px) {
@@ -212,49 +212,227 @@
         color: var(--text);
       }
 
-      .chips {
+      /* جست‌وجوی هوشمند شبیه گوگل */
+      .search-wrap {
+        position: relative;
+      }
+
+      .search-suggest {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 0;
+        left: 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1);
+        z-index: 40;
+        max-height: 320px;
+        overflow-y: auto;
+        display: none;
+      }
+
+      .search-suggest.open {
+        display: block;
+      }
+
+      .suggest-item {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--surface-2);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .suggest-item:last-child {
+        border-bottom: none;
+      }
+
+      .suggest-item:hover {
+        background: var(--accent-soft);
+      }
+
+      .suggest-verse {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .suggest-meta {
+        font-size: 0.78rem;
+        color: var(--muted);
         display: flex;
         gap: 8px;
         flex-wrap: wrap;
-        margin-bottom: 22px;
+        align-items: center;
+      }
+
+      .suggest-poet {
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      /* بخش فشرده و دسته‌بندی‌شدهٔ صفات */
+      .traits-toolbar {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+        margin-bottom: 18px;
+      }
+
+      .traits-header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .traits-header-left {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .match-badge {
+        background: var(--accent);
+        color: #fff;
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 500;
+      }
+
+      .mode-toggle {
+        display: inline-flex;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        overflow: hidden;
+        background: var(--surface-2);
+      }
+
+      .mode-toggle button {
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        padding: 4px 10px;
+        font-size: 0.76rem;
+      }
+
+      .mode-toggle button.active {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .selected-traits-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+        align-items: center;
+      }
+
+      .traits-drawer {
+        display: none;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px dashed var(--border);
+      }
+
+      .traits-drawer.open {
+        display: block;
+      }
+
+      .trait-search {
+        margin-bottom: 12px;
+        padding: 8px 12px;
+        font-size: 0.86rem;
+      }
+
+      .cat-group {
+        margin-bottom: 14px;
+      }
+
+      .cat-group:last-child {
+        margin-bottom: 0;
+      }
+
+      .cat-title {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--accent);
+        margin: 0 0 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .chips {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
       }
 
       .chip {
-        padding: 6px 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 11px;
         border-radius: 999px;
-        font-size: 0.85rem;
+        font-size: 0.82rem;
         background: var(--surface-2);
         border: 1px solid transparent;
+        color: var(--text);
       }
 
       .chip.active {
         background: var(--accent-soft);
         border-color: var(--accent);
         color: var(--accent);
-        font-weight: 500;
+        font-weight: 600;
+      }
+
+      .chip-num {
+        background: var(--surface);
+        color: var(--muted);
+        padding: 0 6px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+
+      .chip.active .chip-num {
+        background: var(--accent);
+        color: #fff;
       }
 
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-        gap: 16px;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 14px;
       }
 
       .card {
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        padding: 18px;
+        padding: 16px;
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 10px;
       }
 
       .meta-top {
         display: flex;
         justify-content: space-between;
         gap: 8px;
-        font-size: 0.82rem;
+        font-size: 0.8rem;
         color: var(--muted);
       }
 
@@ -267,7 +445,7 @@
 
       .verse {
         margin: 0;
-        font-size: 1.04rem;
+        font-size: 1.02rem;
         white-space: pre-line;
         font-weight: 500;
       }
@@ -279,8 +457,8 @@
       }
 
       .tag {
-        font-size: 0.78rem;
-        padding: 3px 9px;
+        font-size: 0.76rem;
+        padding: 2px 8px;
         border-radius: 8px;
         background: var(--accent-soft);
         color: var(--accent);
@@ -329,19 +507,19 @@
         max-width: 620px;
         background: var(--surface);
         border-radius: var(--radius);
-        padding: 22px;
+        padding: 20px;
         border: 1px solid var(--border);
         max-height: 90vh;
         overflow-y: auto;
       }
 
       .form-row {
-        margin-bottom: 14px;
+        margin-bottom: 13px;
       }
 
       label {
         display: block;
-        font-size: 0.86rem;
+        font-size: 0.84rem;
         margin-bottom: 4px;
         color: var(--muted);
       }
@@ -350,7 +528,7 @@
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
-        margin-top: 7px;
+        margin-top: 6px;
       }
 
       .quick-item {
@@ -396,7 +574,7 @@
         display: flex;
         justify-content: flex-end;
         gap: 8px;
-        margin-top: 16px;
+        margin-top: 14px;
         flex-wrap: wrap;
       }
 
@@ -408,7 +586,7 @@
         color: #fff;
         padding: 10px 14px;
         border-radius: 10px;
-        font-size: 0.85rem;
+        font-size: 0.84rem;
         opacity: 0;
         transform: translateY(8px);
         transition: 0.2s ease;
@@ -454,11 +632,15 @@
       </section>
 
       <section class="controls">
-        <input
-          id="searchInput"
-          type="search"
-          placeholder="جست‌وجو در متن، شاعر، نسخه یا صفت..."
-        />
+        <div class="search-wrap">
+          <input
+            id="searchInput"
+            type="search"
+            autocomplete="off"
+            placeholder="جست‌وجو در متن، شاعر، نسخه یا صفت..."
+          />
+          <div class="search-suggest" id="searchSuggest"></div>
+        </div>
         <select id="sourceFilter">
           <option value="">همهٔ منابع / پدیدآورندگان</option>
         </select>
@@ -467,7 +649,41 @@
         </select>
       </section>
 
-      <section class="chips" id="traitChips"></section>
+      <!-- نوار فشرده و دسته‌بندی‌شدهٔ صفات -->
+      <section class="traits-toolbar">
+        <div class="traits-header">
+          <div class="traits-header-left">
+            <button type="button" id="toggleTraitsDrawerBtn">
+              دسته‌بندی صفات (<span id="totalTraitsCount">۰</span>) ▾
+            </button>
+            <span class="match-badge" id="traitMatchBadge">همهٔ شعرها</span>
+            <div class="mode-toggle" id="traitModeToggle" title="منطق انتخاب چند صفت">
+              <button type="button" data-mode="OR" class="active">یا (حداقل یکی)</button>
+              <button type="button" data-mode="AND">و (همه با هم)</button>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="small danger"
+            id="clearTraitsBtn"
+            style="display: none"
+          >
+            پاک کردن فیلتر صفات
+          </button>
+        </div>
+
+        <div class="selected-traits-bar" id="selectedTraitsBar"></div>
+
+        <div class="traits-drawer" id="traitsDrawer">
+          <input
+            type="search"
+            id="traitSearchInput"
+            class="trait-search"
+            placeholder="جست‌وجوی سریع در نام صفت..."
+          />
+          <div id="traitCategoriesContainer"></div>
+        </div>
+      </section>
 
       <main class="grid" id="entriesGrid"></main>
     </div>
@@ -571,7 +787,7 @@
       </div>
     </div>
 
-    <!-- مودال تنظیمات AI (ذخیره فقط در مرورگر خودت) -->
+    <!-- مودال تنظیمات AI -->
     <div class="modal-backdrop" id="aiModal" aria-hidden="true">
       <div class="modal">
         <h2 style="margin: 0 0 10px; font-size: 1.2rem">تنظیمات هوش مصنوعی</h2>
@@ -587,7 +803,7 @@
         </div>
         <div class="form-row">
           <label>مدل</label>
-          <input id="aiModel" placeholder="gemini-2.5-flash یا gpt-4o-mini" />
+          <input id="aiModel" placeholder="gemini-2.5-flash-lite یا gpt-4o-mini" />
         </div>
         <div class="form-row">
           <label>API Key</label>
@@ -622,21 +838,57 @@
           edition: "مثنوی معنوی — دفتر اول",
           stance: "عرفان و تحول",
           traits: ["عشق", "رهایی", "حیرت"],
-          text: "از محبت خارها گل می‌شود\nوز محبت سرکه‌ ها مل می‌شود",
+          text: "از محبت خارها گل می‌شود\nوز محبت سرکه‌ها مل می‌شود",
           createdAt: "2026-12-25T00:00:00.000Z"
+        }
+      ];
+
+      // دسته‌بندی منطقی صفات (کلیدواژه‌ای، برای مرتب‌سازی خودکار صفات قدیم و جدید)
+      const TRAIT_CATEGORY_RULES = [
+        {
+          name: "عرفان و معنویت",
+          keywords: [
+            "عشق", "مستی", "حیرت", "فنا", "وحدت", "سیر و سلوک", "راز و نیاز",
+            "عبادت", "طاعت", "تسلیم", "ایمان", "صفات الهی", "لطف", "معاد", "علم غیب"
+          ]
+        },
+        {
+          name: "اخلاق و فضایل",
+          keywords: [
+            "اخلاق", "اخلاص", "تواضع", "بخشندگی", "بخشیدن", "صدق", "خیرخواهی",
+            "سپاسگزاری", "حق شناسی", "حق‌شناسی", "نیکوکاری", "همدردی", "همبستگی",
+            "مهرورزی", "درک متقابل", "ارتباط", "تساهل", "تسامح", "تلاش", "پند"
+          ]
+        },
+        {
+          name: "احوال و احساسات",
+          keywords: ["درد", "رنج", "حسرت", "تنهایی", "خستگی", "رضایت", "رهایی"]
+        },
+        {
+          name: "رذایل و نقدها",
+          keywords: ["ریا", "ظلم", "طمع", "غفلت", "ظاهرپرستی", "تقلید", "بدطینتی", "قمار", "سزای اعمال", "مجازات"]
+        },
+        {
+          name: "حکمت، زمان و جهان‌بینی",
+          keywords: [
+            "حکمت", "بصیرت", "آگاهی", "خودشناسی", "حقیقت", "واقع بینی", "واقع‌بینی",
+            "بیدارباش", "تذکر", "تقدیر", "سرنوشت", "علت", "گذر عمر", "ناپایداری",
+            "طبیعت", "انسان نمایی", "انسان‌نمایی"
+          ]
         }
       ];
 
       let state = loadState();
       let aiConfig = loadAiConfig();
-      let activeTrait = "";
+      let selectedTraits = new Set(); // انتخاب چندموردی صفات (با کلید نرمال‌شده)
+      let traitMatchMode = "OR"; // OR یا AND
       let latestAiSuggestions = [];
 
       const grid = document.getElementById("entriesGrid");
-      const chipsEl = document.getElementById("traitChips");
       const sourceFilter = document.getElementById("sourceFilter");
       const kindFilter = document.getElementById("kindFilter");
       const searchInput = document.getElementById("searchInput");
+      const searchSuggest = document.getElementById("searchSuggest");
       const modal = document.getElementById("addModal");
       const aiModal = document.getElementById("aiModal");
       const importFileInput = document.getElementById("importFileInput");
@@ -648,6 +900,16 @@
       const statsSources = document.getElementById("statsSources");
       const statsFilteredCount = document.getElementById("statsFilteredCount");
 
+      const toggleTraitsDrawerBtn = document.getElementById("toggleTraitsDrawerBtn");
+      const traitsDrawer = document.getElementById("traitsDrawer");
+      const traitSearchInput = document.getElementById("traitSearchInput");
+      const traitCategoriesContainer = document.getElementById("traitCategoriesContainer");
+      const selectedTraitsBar = document.getElementById("selectedTraitsBar");
+      const traitMatchBadge = document.getElementById("traitMatchBadge");
+      const totalTraitsCountEl = document.getElementById("totalTraitsCount");
+      const clearTraitsBtn = document.getElementById("clearTraitsBtn");
+      const traitModeToggle = document.getElementById("traitModeToggle");
+
       const editingIdInput = document.getElementById("editingId");
       const kindInput = document.getElementById("kindInput");
       const sourceInput = document.getElementById("sourceInput");
@@ -655,25 +917,6 @@
       const stanceInput = document.getElementById("stanceInput");
       const traitsInput = document.getElementById("traitsInput");
       const textInput = document.getElementById("textInput");
-
-      function loadAiConfig() {
-        try {
-          const raw = localStorage.getItem(AI_STORAGE_KEY);
-          if (!raw) return { provider: "gemini", model: "gemini-2.5-flash", apiKey: "" };
-          const parsed = JSON.parse(raw);
-          return {
-            provider: parsed.provider === "openai" ? "openai" : "gemini",
-            model: String(parsed.model || (parsed.provider === "openai" ? "gpt-4o-mini" : "gemini-2.5-flash")),
-            apiKey: String(parsed.apiKey || "")
-          };
-        } catch {
-          return { provider: "gemini", model: "gemini-2.5-flash", apiKey: "" };
-        }
-      }
-
-      function saveAiConfig() {
-        localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(aiConfig));
-      }
 
       function normalizePersianText(text) {
         return String(text || "")
@@ -685,6 +928,41 @@
           .replace(/\s+/g, " ")
           .trim()
           .toLowerCase();
+      }
+
+      function normalizeTraitKey(trait) {
+        return normalizePersianText(trait);
+      }
+
+      function categorizeTrait(traitLabel) {
+        const norm = normalizeTraitKey(traitLabel);
+        for (const group of TRAIT_CATEGORY_RULES) {
+          if (group.keywords.some((kw) => norm.includes(normalizeTraitKey(kw)))) {
+            return group.name;
+          }
+        }
+        return "سایر موضوعات";
+      }
+
+      function loadAiConfig() {
+        try {
+          const raw = localStorage.getItem(AI_STORAGE_KEY);
+          if (!raw) return { provider: "gemini", model: "gemini-2.5-flash-lite", apiKey: "" };
+          const parsed = JSON.parse(raw);
+          return {
+            provider: parsed.provider === "openai" ? "openai" : "gemini",
+            model: String(
+              parsed.model || (parsed.provider === "openai" ? "gpt-4o-mini" : "gemini-2.5-flash-lite")
+            ),
+            apiKey: String(parsed.apiKey || "")
+          };
+        } catch {
+          return { provider: "gemini", model: "gemini-2.5-flash-lite", apiKey: "" };
+        }
+      }
+
+      function saveAiConfig() {
+        localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(aiConfig));
       }
 
       function wordSet(text) {
@@ -707,20 +985,17 @@
       function findDuplicates(text, excludeId = "") {
         const normInput = normalizePersianText(text);
         if (normInput.length < 8) return [];
-
         const matches = [];
         for (const e of state.entries) {
           if (excludeId && e.id === excludeId) continue;
           const normExisting = normalizePersianText(e.text);
           if (!normExisting) continue;
-
           const exact = normExisting === normInput;
           const substring =
             normExisting.length >= 16 &&
             normInput.length >= 16 &&
             (normExisting.includes(normInput) || normInput.includes(normExisting));
           const sim = jaccardSimilarity(text, e.text);
-
           if (exact || substring || sim >= DUP_THRESHOLD) {
             matches.push({
               entry: e,
@@ -765,13 +1040,23 @@
         );
       }
 
+      function dedupeTraitsByNorm(traits) {
+        const map = new Map();
+        for (const t of traits) {
+          const clean = String(t || "").trim();
+          const key = normalizeTraitKey(clean);
+          if (!key) continue;
+          if (!map.has(key)) map.set(key, clean);
+        }
+        return Array.from(map.values()).sort((a, b) => a.localeCompare(b, "fa"));
+      }
+
       function normalizeEntry(raw) {
         if (!raw || typeof raw !== "object") return null;
-        const traits = uniqueSorted(splitCommaList(raw.traits));
+        const traits = dedupeTraitsByNorm(splitCommaList(raw.traits));
         const text = String(raw.text || "").trim();
         const source = String(raw.source || "").trim();
         if (!text && !source) return null;
-
         return {
           id: String(raw.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
           kind: String(raw.kind || "شعر").trim() || "شعر",
@@ -808,7 +1093,6 @@
               }
             };
           }
-
           const parsed = JSON.parse(raw);
           const rawEntries = Array.isArray(parsed)
             ? parsed
@@ -817,32 +1101,32 @@
               : [];
           const entries = rawEntries.map(normalizeEntry).filter(Boolean);
           const finalEntries = entries.length ? entries : [...DEFAULT_ENTRIES];
-
-          const catalog = {
-            kinds: uniqueSorted([
-              ...DEFAULT_KINDS,
-              ...(parsed?.kinds || parsed?.catalog?.kinds || []),
-              ...finalEntries.map((e) => e.kind)
-            ]),
-            sources: uniqueSorted([
-              ...(parsed?.sources || parsed?.catalog?.sources || []),
-              ...finalEntries.map((e) => e.source)
-            ]),
-            editions: uniqueSorted([
-              ...(parsed?.editions || parsed?.catalog?.editions || []),
-              ...finalEntries.map((e) => e.edition)
-            ]),
-            stances: uniqueSorted([
-              ...(parsed?.stances || parsed?.catalog?.stances || []),
-              ...finalEntries.map((e) => e.stance)
-            ]),
-            traits: uniqueSorted([
-              ...(parsed?.traits || parsed?.catalog?.traits || []),
-              ...finalEntries.flatMap((e) => e.traits || [])
-            ])
+          return {
+            entries: finalEntries,
+            catalog: {
+              kinds: uniqueSorted([
+                ...DEFAULT_KINDS,
+                ...(parsed?.kinds || parsed?.catalog?.kinds || []),
+                ...finalEntries.map((e) => e.kind)
+              ]),
+              sources: uniqueSorted([
+                ...(parsed?.sources || parsed?.catalog?.sources || []),
+                ...finalEntries.map((e) => e.source)
+              ]),
+              editions: uniqueSorted([
+                ...(parsed?.editions || parsed?.catalog?.editions || []),
+                ...finalEntries.map((e) => e.edition)
+              ]),
+              stances: uniqueSorted([
+                ...(parsed?.stances || parsed?.catalog?.stances || []),
+                ...finalEntries.map((e) => e.stance)
+              ]),
+              traits: dedupeTraitsByNorm([
+                ...(parsed?.traits || parsed?.catalog?.traits || []),
+                ...finalEntries.flatMap((e) => e.traits || [])
+              ])
+            }
           };
-
-          return { entries: finalEntries, catalog };
         } catch {
           return {
             entries: [...DEFAULT_ENTRIES],
@@ -876,7 +1160,7 @@
             ...(state.catalog?.stances || []),
             ...state.entries.map((e) => e.stance)
           ]),
-          traits: uniqueSorted([
+          traits: dedupeTraitsByNorm([
             ...(state.catalog?.traits || []),
             ...state.entries.flatMap((e) => e.traits || [])
           ])
@@ -901,6 +1185,110 @@
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
+      }
+
+      function buildTraitStats() {
+        const map = new Map(); // normKey -> { label, count }
+        for (const t of state.catalog.traits || []) {
+          const key = normalizeTraitKey(t);
+          if (key && !map.has(key)) map.set(key, { label: t, count: 0 });
+        }
+        for (const e of state.entries) {
+          const seenInEntry = new Set();
+          for (const t of e.traits || []) {
+            const key = normalizeTraitKey(t);
+            if (!key || seenInEntry.has(key)) continue;
+            seenInEntry.add(key);
+            if (!map.has(key)) map.set(key, { label: t, count: 0 });
+            map.get(key).count += 1;
+          }
+        }
+        return map;
+      }
+
+      function renderTraitsUI(filteredCount) {
+        const statsMap = buildTraitStats();
+        totalTraitsCountEl.textContent = statsMap.size.toLocaleString("fa-IR");
+
+        // پاکسازی کلیدهای انتخاب‌شدهٔ ناموجود
+        for (const k of [...selectedTraits]) {
+          if (!statsMap.has(k)) selectedTraits.delete(k);
+        }
+
+        // نوار بالای پنل صفات و تعداد شعرهای مرتبط
+        if (selectedTraits.size === 0) {
+          traitMatchBadge.textContent = `همهٔ شعرها (${state.entries.length.toLocaleString("fa-IR")})`;
+          clearTraitsBtn.style.display = "none";
+          selectedTraitsBar.innerHTML = "";
+        } else {
+          traitMatchBadge.textContent = `${filteredCount.toLocaleString("fa-IR")} شعر مرتبط`;
+          clearTraitsBtn.style.display = "inline-block";
+          selectedTraitsBar.innerHTML = [...selectedTraits]
+            .map((key) => {
+              const info = statsMap.get(key);
+              if (!info) return "";
+              return `<button type="button" class="chip active" data-toggle-trait="${escapeHtml(key)}">
+                <span>${escapeHtml(info.label)}</span>
+                <span class="chip-num">${info.count.toLocaleString("fa-IR")}</span>
+                <span style="font-size:0.75rem">✕</span>
+              </button>`;
+            })
+            .join("");
+        }
+
+        // گروه‌بندی و فیلتر صفات داخل کشو
+        const tq = normalizePersianText(traitSearchInput.value);
+        const grouped = new Map();
+        const order = [...TRAIT_CATEGORY_RULES.map((r) => r.name), "سایر موضوعات"];
+        for (const name of order) grouped.set(name, []);
+
+        const sortedEntries = [...statsMap.entries()].sort((a, b) =>
+          a[1].label.localeCompare(b[1].label, "fa")
+        );
+
+        for (const [key, info] of sortedEntries) {
+          if (tq && !normalizeTraitKey(info.label).includes(tq)) continue;
+          const cat = categorizeTrait(info.label);
+          if (!grouped.has(cat)) grouped.set(cat, []);
+          grouped.get(cat).push({ key, ...info });
+        }
+
+        let html = "";
+        for (const [catName, items] of grouped.entries()) {
+          if (!items.length) continue;
+          html += `
+            <div class="cat-group">
+              <div class="cat-title">${escapeHtml(catName)} <span class="chip-num">${items.length.toLocaleString("fa-IR")}</span></div>
+              <div class="chips">
+                ${items
+                  .map(
+                    (it) => `<button type="button" class="chip ${selectedTraits.has(it.key) ? "active" : ""}" data-toggle-trait="${escapeHtml(it.key)}">
+                      <span>${escapeHtml(it.label)}</span>
+                      <span class="chip-num">${it.count.toLocaleString("fa-IR")}</span>
+                    </button>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        traitCategoriesContainer.innerHTML =
+          html || '<p class="subtitle" style="margin:0">صفتی با این نام پیدا نشد.</p>';
+
+        // رویداد انتخاب / لغو انتخاب (Toggle)
+        document.querySelectorAll("[data-toggle-trait]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const k = btn.dataset.toggleTrait;
+            if (!k) return;
+            if (selectedTraits.has(k)) {
+              selectedTraits.delete(k); // با کلیک مجدد برمی‌گردد به حالت قبل
+            } else {
+              selectedTraits.add(k);
+            }
+            renderEntries();
+          });
+        });
       }
 
       function renderStats(filteredCount) {
@@ -952,6 +1340,62 @@
           btn.addEventListener("click", () => {
             const clicked = btn.dataset.srcCount || "";
             sourceFilter.value = sourceFilter.value === clicked ? "" : clicked;
+            renderEntries();
+          });
+        });
+      }
+
+      function renderSearchSuggestions() {
+        const rawQ = searchInput.value.trim();
+        const q = normalizePersianText(rawQ);
+        if (q.length < 2) {
+          searchSuggest.classList.remove("open");
+          searchSuggest.innerHTML = "";
+          return;
+        }
+
+        const matches = state.entries
+          .filter((e) => {
+            const hay = normalizePersianText(
+              [e.text, e.source, e.edition, e.stance, e.kind, ...(e.traits || [])].join(" ")
+            );
+            return hay.includes(q);
+          })
+          .slice(0, 8);
+
+        if (!matches.length) {
+          searchSuggest.innerHTML =
+            '<div class="suggest-item"><span class="suggest-meta">نتیجه‌ای در مخزن پیدا نشد.</span></div>';
+          searchSuggest.classList.add("open");
+          return;
+        }
+
+        searchSuggest.innerHTML = matches
+          .map((e) => {
+            const firstLine = e.text.split(/\r?\n/)[0] || e.text;
+            const traitsPreview = (e.traits || []).slice(0, 3).join("، ");
+            return `
+              <div class="suggest-item" data-pick-id="${escapeHtml(e.id)}">
+                <div class="suggest-verse">${escapeHtml(firstLine)}</div>
+                <div class="suggest-meta">
+                  <span class="suggest-poet">${escapeHtml(e.source)}</span>
+                  <span>${escapeHtml(e.kind)}</span>
+                  ${traitsPreview ? `<span>· ${escapeHtml(traitsPreview)}</span>` : ""}
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        searchSuggest.classList.add("open");
+
+        searchSuggest.querySelectorAll("[data-pick-id]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const id = el.dataset.pickId;
+            const item = state.entries.find((x) => x.id === id);
+            if (!item) return;
+            searchInput.value = (item.text.split(/\r?\n/)[0] || "").trim();
+            searchSuggest.classList.remove("open");
             renderEntries();
           });
         });
@@ -1011,23 +1455,25 @@
       function renderTraitsQuickList() {
         const container = document.getElementById("traitsQuickList");
         if (!container) return;
-        const selected = new Set(splitCommaList(traitsInput.value));
+        const selected = new Set(splitCommaList(traitsInput.value).map(normalizeTraitKey));
         const allTraits = state.catalog.traits || [];
 
         container.innerHTML = allTraits
           .map(
             (t) =>
-              `<button type="button" class="quick-item ${selected.has(t) ? "selected" : ""}" data-trait="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+              `<button type="button" class="quick-item ${selected.has(normalizeTraitKey(t)) ? "selected" : ""}" data-trait="${escapeHtml(t)}">${escapeHtml(t)}</button>`
           )
           .join("");
 
         container.querySelectorAll(".quick-item").forEach((btn) => {
           btn.addEventListener("click", () => {
             const trait = btn.dataset.trait || "";
-            const current = new Set(splitCommaList(traitsInput.value));
-            if (current.has(trait)) current.delete(trait);
-            else current.add(trait);
-            traitsInput.value = Array.from(current).join("، ");
+            const current = splitCommaList(traitsInput.value);
+            const normTarget = normalizeTraitKey(trait);
+            const idx = current.findIndex((c) => normalizeTraitKey(c) === normTarget);
+            if (idx !== -1) current.splice(idx, 1);
+            else current.push(trait);
+            traitsInput.value = current.join("، ");
             renderTraitsQuickList();
             renderAiSuggestions();
           });
@@ -1064,44 +1510,36 @@
             .map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`)
             .join("");
         kindFilter.value = state.catalog.kinds.includes(currentKind) ? currentKind : "";
-
-        const traits = state.catalog.traits;
-        if (activeTrait && !traits.includes(activeTrait)) activeTrait = "";
-
-        chipsEl.innerHTML =
-          `<button class="chip ${activeTrait === "" ? "active" : ""}" data-trait="">همهٔ صفات</button>` +
-          traits
-            .map(
-              (t) =>
-                `<button class="chip ${activeTrait === t ? "active" : ""}" data-trait="${escapeHtml(t)}">${escapeHtml(t)}</button>`
-            )
-            .join("");
-
-        chipsEl.querySelectorAll(".chip").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            activeTrait = btn.dataset.trait || "";
-            renderAll();
-          });
-        });
       }
 
       function renderEntries() {
-        const q = searchInput.value.trim().toLowerCase();
+        const q = normalizePersianText(searchInput.value);
         const src = sourceFilter.value;
         const kind = kindFilter.value;
+        const chosenTraits = [...selectedTraits];
 
         const filtered = state.entries.filter((e) => {
           if (src && e.source !== src) return false;
           if (kind && e.kind !== kind) return false;
-          if (activeTrait && !(e.traits || []).includes(activeTrait)) return false;
+
+          if (chosenTraits.length > 0) {
+            const entryTraitKeys = new Set((e.traits || []).map(normalizeTraitKey));
+            if (traitMatchMode === "AND") {
+              if (!chosenTraits.every((k) => entryTraitKeys.has(k))) return false;
+            } else {
+              if (!chosenTraits.some((k) => entryTraitKeys.has(k))) return false;
+            }
+          }
+
           if (!q) return true;
-          const haystack = [e.text, e.source, e.edition, e.stance, e.kind, ...(e.traits || [])]
-            .join(" ")
-            .toLowerCase();
+          const haystack = normalizePersianText(
+            [e.text, e.source, e.edition, e.stance, e.kind, ...(e.traits || [])].join(" ")
+          );
           return haystack.includes(q);
         });
 
         renderStats(filtered.length);
+        renderTraitsUI(filtered.length);
 
         if (!filtered.length) {
           grid.innerHTML =
@@ -1199,7 +1637,6 @@
           document.getElementById("entryForm").reset();
           kindInput.value = "شعر";
         }
-
         renderModalPickers();
         updateDuplicateWarning();
         modal.classList.add("open");
@@ -1236,7 +1673,7 @@
           const data = await res.json();
           rawText = data?.choices?.[0]?.message?.content || "";
         } else {
-          const model = encodeURIComponent(aiConfig.model || "gemini-2.5-flash");
+          const model = encodeURIComponent(aiConfig.model || "gemini-2.5-flash-lite");
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(aiConfig.apiKey)}`;
           const res = await fetch(url, {
             method: "POST",
@@ -1253,21 +1690,48 @@
         const jsonMatch = rawText.match(/\[[\s\S]*\]/);
         if (jsonMatch) {
           const arr = JSON.parse(jsonMatch[0]);
-          if (Array.isArray(arr)) return uniqueSorted(arr);
+          if (Array.isArray(arr)) return dedupeTraitsByNorm(arr);
         }
-        return uniqueSorted(splitCommaList(rawText));
+        return dedupeTraitsByNorm(splitCommaList(rawText));
       }
+
+      // رویدادها
+      toggleTraitsDrawerBtn.addEventListener("click", () => {
+        const isOpen = traitsDrawer.classList.toggle("open");
+        toggleTraitsDrawerBtn.innerHTML = `دسته‌بندی صفات (<span id="totalTraitsCount">${totalTraitsCountEl.textContent}</span>) ${isOpen ? "▴" : "▾"}`;
+      });
+
+      clearTraitsBtn.addEventListener("click", () => {
+        selectedTraits.clear();
+        renderEntries();
+      });
+
+      traitModeToggle.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          traitMatchMode = btn.dataset.mode === "AND" ? "AND" : "OR";
+          traitModeToggle.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderEntries();
+        });
+      });
+
+      traitSearchInput.addEventListener("input", () => renderTraitsUI(state.entries.length));
+
+      searchInput.addEventListener("input", () => {
+        renderSearchSuggestions();
+        renderEntries();
+      });
+
+      document.addEventListener("click", (ev) => {
+        if (!ev.target.closest(".search-wrap")) {
+          searchSuggest.classList.remove("open");
+        }
+      });
 
       document.getElementById("suggestTraitsBtn").addEventListener("click", async () => {
         const text = textInput.value.trim();
-        if (!text) {
-          showToast("ابتدا متن شعر یا محتوا را وارد کنید.");
-          return;
-        }
-        if (!aiConfig.apiKey) {
-          showToast("ابتدا کلید API را در تنظیمات AI وارد کنید.");
-          return;
-        }
+        if (!text) return showToast("ابتدا متن شعر یا محتوا را وارد کنید.");
+        if (!aiConfig.apiKey) return showToast("ابتدا کلید API را در تنظیمات AI وارد کنید.");
         aiStatus.textContent = "در حال دریافت پیشنهاد...";
         try {
           latestAiSuggestions = await fetchAiTraitSuggestions(
@@ -1292,15 +1756,12 @@
         aiModal.classList.add("open");
       });
 
-      document.getElementById("closeAiModalBtn").addEventListener("click", () => {
-        aiModal.classList.remove("open");
-      });
-
+      document.getElementById("closeAiModalBtn").addEventListener("click", () => aiModal.classList.remove("open"));
       document.getElementById("saveAiBtn").addEventListener("click", () => {
         const provider = document.getElementById("aiProvider").value === "openai" ? "openai" : "gemini";
         const model =
           document.getElementById("aiModel").value.trim() ||
-          (provider === "openai" ? "gpt-4o-mini" : "gemini-2.5-flash");
+          (provider === "openai" ? "gpt-4o-mini" : "gemini-2.5-flash-lite");
         const apiKey = document.getElementById("aiKey").value.trim();
         aiConfig = { provider, model, apiKey };
         saveAiConfig();
@@ -1309,7 +1770,7 @@
       });
 
       document.getElementById("clearAiBtn").addEventListener("click", () => {
-        aiConfig = { provider: "gemini", model: "gemini-2.5-flash", apiKey: "" };
+        aiConfig = { provider: "gemini", model: "gemini-2.5-flash-lite", apiKey: "" };
         saveAiConfig();
         document.getElementById("aiKey").value = "";
         showToast("کلید API پاک شد.");
@@ -1338,13 +1799,11 @@
         const editId = editingIdInput.value.trim();
         const text = textInput.value.trim();
         const dups = updateDuplicateWarning();
-
         if (dups.length > 0) {
           showToast("این شعر تکراری یا دارای هم‌پوشانی است و ذخیره نشد.");
           return;
         }
-
-        const traits = uniqueSorted(splitCommaList(traitsInput.value));
+        const traits = dedupeTraitsByNorm(splitCommaList(traitsInput.value));
         const kind = kindInput.value.trim() || "شعر";
         const source = sourceInput.value.trim();
         const edition = editionInput.value.trim();
@@ -1397,7 +1856,6 @@
           traits: state.catalog.traits,
           entries: state.entries
         };
-
         const blob = new Blob([JSON.stringify(payload, null, 2)], {
           type: "application/json;charset=utf-8"
         });
@@ -1418,7 +1876,6 @@
       importFileInput.addEventListener("change", async (ev) => {
         const file = ev.target.files?.[0];
         if (!file) return;
-
         try {
           const text = await file.text();
           const parsed = JSON.parse(text);
@@ -1427,19 +1884,11 @@
             : Array.isArray(parsed?.entries)
               ? parsed.entries
               : null;
-
-          if (!rawList) {
-            showToast("ساختار فایل JSON معتبر نیست.");
-            return;
-          }
-
+          if (!rawList) return showToast("ساختار فایل JSON معتبر نیست.");
           const imported = rawList.map(normalizeEntry).filter(Boolean);
           const mapById = new Map(state.entries.map((item) => [item.id, item]));
-          for (const item of imported) {
-            mapById.set(item.id, item);
-          }
+          for (const item of imported) mapById.set(item.id, item);
           state.entries = Array.from(mapById.values());
-
           state.catalog = {
             kinds: uniqueSorted([
               ...DEFAULT_KINDS,
@@ -1462,22 +1911,20 @@
               ...(parsed?.stances || parsed?.catalog?.stances || []),
               ...state.entries.map((e) => e.stance)
             ]),
-            traits: uniqueSorted([
+            traits: dedupeTraitsByNorm([
               ...(state.catalog?.traits || []),
               ...(parsed?.traits || parsed?.catalog?.traits || []),
               ...state.entries.flatMap((e) => e.traits || [])
             ])
           };
-
           saveState();
           renderAll();
-          showToast(`${imported.length} مورد وارد شد و شمارش‌ها به‌روزرسانی شدند.`);
+          showToast(`${imported.length} مورد وارد شد و دسته‌بندی صفات به‌روزرسانی شد.`);
         } catch {
           showToast("خطا در خواندن فایل JSON.");
         }
       });
 
-      searchInput.addEventListener("input", renderEntries);
       sourceFilter.addEventListener("change", renderEntries);
       kindFilter.addEventListener("change", renderEntries);
 
