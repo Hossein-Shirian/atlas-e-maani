@@ -1,0 +1,2988 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>اطلس معانی — جست‌وجوی موضوعی در عمیق‌ترین شعرها و مفاهیم انتخابی</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Vazirmatn:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f6f3ec;
+        --surface: #fffdf9;
+        --surface-2: #efeae0;
+        --text: #1f1d1a;
+        --muted: #665f55;
+        --border: #dfd7c8;
+        --accent: #2c4a3e;
+        --accent-soft: #e6efe9;
+        --gold: #b08d57;
+        --danger: #8b2e2e;
+        --radius: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Vazirmatn", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.9;
+      }
+
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 18px 14px 96px;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 14px;
+        margin-bottom: 14px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.65rem;
+        font-weight: 700;
+      }
+
+      .subtitle {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-family: "Noto Naskh Arabic", "Vazirmatn", serif;
+        font-size: 1rem;
+      }
+
+      .muted-note {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+
+      .actions {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .stage-switch {
+        display: inline-flex;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        overflow: hidden;
+        background: var(--surface-2);
+      }
+
+      .stage-switch button {
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        padding: 7px 12px;
+        font-weight: 600;
+      }
+
+      .stage-switch button.active {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .personal-subtabs {
+        display: inline-flex;
+        gap: 6px;
+        margin-bottom: 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 5px;
+      }
+
+      .personal-subtabs button {
+        border: none;
+        background: transparent;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .personal-subtabs button.active {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .personal-subtabs .tab-count {
+        font-size: 0.75rem;
+        opacity: 0.85;
+        margin-right: 4px;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font-family: inherit;
+        font-size: 0.9rem;
+      }
+
+      button {
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        padding: 7px 12px;
+        border-radius: 10px;
+        transition: 0.15s ease;
+      }
+
+      button.primary {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+
+      button.gold {
+        background: #f8f1e4;
+        color: #6b4f1d;
+        border-color: #d8c29d;
+      }
+
+      button.small {
+        padding: 5px 10px;
+        font-size: 0.78rem;
+        border-radius: 8px;
+      }
+
+      button.danger {
+        color: var(--danger);
+        border-color: #e2c2c2;
+        background: #fdf6f6;
+      }
+
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .ganjoor-bar {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+        margin-bottom: 14px;
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .ganjoor-bar.open {
+        display: flex;
+      }
+
+      .ganjoor-controls {
+        display: grid;
+        grid-template-columns: 1.3fr 1.1fr 1.4fr auto;
+        gap: 8px;
+        align-items: center;
+      }
+
+      @media (max-width: 900px) {
+        .ganjoor-controls {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .poet-picker {
+        position: relative;
+      }
+
+      .poet-dropdown {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 0;
+        left: 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+        max-height: 260px;
+        overflow-y: auto;
+        z-index: 55;
+        display: none;
+      }
+
+      .poet-dropdown.open {
+        display: block;
+      }
+
+      .poet-option {
+        padding: 8px 12px;
+        font-size: 0.86rem;
+        cursor: pointer;
+        border-bottom: 1px solid var(--surface-2);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .poet-option:last-child {
+        border-bottom: none;
+      }
+
+      .poet-option:hover,
+      .poet-option.selected {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .ganjoor-subcontrols {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .ganjoor-status {
+        font-size: 0.82rem;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .stats-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px;
+        margin-bottom: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .stats-top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .stat-total-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .stat-pill {
+        background: var(--accent-soft);
+        color: var(--accent);
+        padding: 3px 11px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+
+      .stats-sources {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        border-top: 1px dashed var(--border);
+        padding-top: 8px;
+      }
+
+      .source-count-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        background: var(--surface-2);
+        border: 1px solid transparent;
+        color: var(--text);
+      }
+
+      .source-count-btn.active {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .source-count-num {
+        background: var(--surface);
+        padding: 0 6px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 700;
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr;
+        gap: 9px;
+        margin-bottom: 12px;
+      }
+
+      @media (max-width: 760px) {
+        .controls {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 9px 11px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+      }
+
+      .search-wrap {
+        position: relative;
+      }
+
+      .traits-toolbar {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+        margin-bottom: 16px;
+      }
+
+      .traits-header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .traits-header-left {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        align-items: center;
+      }
+
+      .match-badge {
+        background: var(--accent);
+        color: #fff;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+      }
+
+      .mode-toggle {
+        display: inline-flex;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        overflow: hidden;
+        background: var(--surface-2);
+      }
+
+      .mode-toggle button {
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        padding: 3px 9px;
+        font-size: 0.74rem;
+      }
+
+      .mode-toggle button.active {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .selected-traits-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .traits-drawer {
+        display: none;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--border);
+      }
+
+      .traits-drawer.open {
+        display: block;
+      }
+
+      .drawer-tabs {
+        display: inline-flex;
+        gap: 6px;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+      }
+
+      .drawer-tab.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+
+      .cat-accordion {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        margin-bottom: 7px;
+        overflow: hidden;
+        background: var(--surface);
+      }
+
+      .cat-accordion-btn {
+        width: 100%;
+        border: none;
+        border-radius: 0;
+        background: var(--surface-2);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+        font-weight: 700;
+        color: var(--accent);
+        font-size: 0.82rem;
+      }
+
+      .cat-accordion-body {
+        display: none;
+        padding: 9px 11px;
+      }
+
+      .cat-accordion.open .cat-accordion-body {
+        display: block;
+      }
+
+      .chips {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 9px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        background: var(--surface-2);
+        border: 1px solid transparent;
+        color: var(--text);
+      }
+
+      .chip.active {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .chip-num {
+        background: var(--surface);
+        color: var(--muted);
+        padding: 0 5px;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 700;
+      }
+
+      .chip.active .chip-num {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 14px;
+        scroll-margin-top: 24px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      .meta-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      .kind-badge {
+        background: var(--surface-2);
+        padding: 2px 9px;
+        border-radius: 999px;
+        color: var(--text);
+      }
+
+      .verse-wrap {
+        position: relative;
+        cursor: pointer;
+        border-radius: 10px;
+        padding: 4px 2px;
+      }
+
+      .verse-lines {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-family: "Noto Naskh Arabic", "Vazirmatn", serif;
+        font-size: 1.08rem;
+      }
+
+      .verse-line {
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-weight: 400;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+
+      .verse-num {
+        font-family: "Vazirmatn", system-ui, sans-serif;
+        font-size: 0.7rem;
+        color: var(--muted);
+        opacity: 0.75;
+        min-width: 22px;
+        user-select: none;
+        flex-shrink: 0;
+      }
+
+      .verse-line.hit .verse-num {
+        color: var(--accent);
+        opacity: 0.95;
+        font-weight: 600;
+      }
+
+      .dev-credit {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        margin-top: 6px;
+        font-size: 0.82rem;
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      .ig-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: #c13584;
+        text-decoration: none;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(193, 53, 132, 0.08);
+        border: 1px solid rgba(193, 53, 132, 0.22);
+        transition: 0.15s ease;
+        font-size: 0.76rem;
+      }
+
+      .ig-link:hover {
+        background: rgba(193, 53, 132, 0.16);
+        transform: translateY(-1px);
+      }
+
+      .verse-line.selectable {
+        cursor: pointer;
+        transition: background 0.12s ease, border-color 0.12s ease;
+      }
+
+      .verse-line.selectable:hover {
+        background: rgba(44, 74, 62, 0.07);
+      }
+
+      .verse-line.selected-line {
+        background: #fdf6e7 !important;
+        color: #5c4318 !important;
+        border-right: 3px solid #c9973e !important;
+        font-weight: 600;
+      }
+
+      .verse-line.hit.selected-line {
+        background: #f5edd4 !important;
+        color: #3d3515 !important;
+        border-right: 3px solid #c9973e !important;
+      }
+
+      .pick-check {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #2e8b57;
+        color: #fff;
+        font-size: 0.7rem;
+        font-weight: 700;
+        flex-shrink: 0;
+        margin-top: 4px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      }
+
+      .verse-selector-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-top: 6px;
+        border-top: 1px dashed var(--border);
+      }
+
+      .verse-line.beyt-sep {
+        border-bottom: 1px dashed rgba(223, 215, 200, 0.85);
+        padding-bottom: 6px;
+        margin-bottom: 2px;
+      }
+
+      .share-selector-box {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px;
+        margin-bottom: 12px;
+        max-height: 190px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .share-selector-toolbar {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 6px;
+        border-bottom: 1px dashed var(--border);
+      }
+
+      .share-check-row {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        font-family: "Noto Naskh Arabic", "Vazirmatn", serif;
+        font-size: 0.92rem;
+        cursor: pointer;
+      }
+
+      .share-check-row input {
+        width: auto;
+        margin-top: 5px;
+      }
+
+      .verse-line.hit {
+        font-weight: 700;
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-right: 3px solid var(--accent);
+      }
+
+      .verse-ellipsis {
+        font-size: 0.78rem;
+        color: var(--muted);
+        padding: 2px 6px 0;
+        font-family: "Vazirmatn", system-ui, sans-serif;
+      }
+
+      .verse-selector {
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 9px;
+      }
+
+      .verse-selector.open {
+        display: flex;
+      }
+
+      .verse-selector-toolbar {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        padding-bottom: 5px;
+        border-bottom: 1px dashed var(--border);
+      }
+
+      .verse-check-row {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        font-family: "Noto Naskh Arabic", "Vazirmatn", serif;
+        font-size: 0.96rem;
+        cursor: pointer;
+      }
+
+      .verse-check-row input {
+        width: auto;
+        margin-top: 6px;
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .tag-btn {
+        font-size: 0.76rem;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        border: 1px solid transparent;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .tag-btn.active {
+        background: var(--accent);
+        color: #fff;
+        font-weight: 600;
+      }
+
+      .source-box {
+        border-top: 1px dashed var(--border);
+        padding-top: 10px;
+        font-size: 0.8rem;
+        color: var(--muted);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .source-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .source-meta {
+        min-width: 0;
+        flex: 1 1 200px;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        line-height: 1.65;
+      }
+
+      .source-row-btns {
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+      }
+
+      .card-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .pagination-bar {
+        margin-top: 18px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 10px 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .page-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        align-items: center;
+      }
+
+      .page-btn.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+        font-weight: 700;
+      }
+
+      .floating-filter-bar {
+        position: fixed;
+        bottom: 16px;
+        right: 20px;
+        background: var(--surface);
+        border: 1px solid var(--accent);
+        border-radius: 999px;
+        padding: 7px 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+        display: none;
+        align-items: center;
+        gap: 8px;
+        z-index: 60;
+        font-size: 0.8rem;
+      }
+
+      .floating-filter-bar.show {
+        display: inline-flex;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 18, 15, 0.45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 80;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal {
+        width: 100%;
+        max-width: 640px;
+        background: var(--surface);
+        border-radius: var(--radius);
+        padding: 20px;
+        border: 1px solid var(--border);
+        max-height: 92vh;
+        overflow-y: auto;
+      }
+
+      .form-row {
+        margin-bottom: 13px;
+      }
+
+      .form-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      @media (max-width: 600px) {
+        .form-grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      label {
+        display: block;
+        font-size: 0.84rem;
+        margin-bottom: 4px;
+        color: var(--muted);
+      }
+
+      .quick-chips-box {
+        margin-top: 7px;
+        max-height: 110px;
+        overflow-y: auto;
+        padding: 6px;
+        background: var(--surface-2);
+        border-radius: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .quick-chip {
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+        cursor: pointer;
+      }
+
+      .quick-chip.selected {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+
+      .share-canvas-wrap {
+        background: #efeae0;
+        border-radius: 12px;
+        padding: 10px;
+        display: flex;
+        justify-content: center;
+        margin-bottom: 12px;
+        border: 1px solid var(--border);
+      }
+
+      #shareCanvas {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 14px;
+        flex-wrap: wrap;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 64px;
+        left: 20px;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 0.84rem;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: 0.2s ease;
+        pointer-events: none;
+        z-index: 100;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* نوار به‌روزرسانی در بالای صفحه */
+      .update-banner {
+        position: sticky;
+        top: 0;
+        z-index: 95;
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: linear-gradient(135deg, #213a30 0%, #2c4a3e 100%);
+        color: #fffdf9;
+        padding: 10px 18px;
+        border-bottom: 2px solid #c9a461;
+        box-shadow: 0 6px 20px rgba(33, 58, 48, 0.22);
+        font-size: 0.86rem;
+      }
+
+      .update-banner.show {
+        display: flex;
+      }
+
+      .update-banner-text {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+      }
+
+      .update-banner-badge {
+        background: #c9a461;
+        color: #1f1d1a;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+
+      .update-banner-actions {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .update-banner button.update-apply {
+        background: #c9a461;
+        color: #1f1d1a;
+        border-color: #c9a461;
+        font-weight: 700;
+      }
+
+      .update-banner button.update-dismiss {
+        background: transparent;
+        color: #efeae0;
+        border-color: rgba(239, 234, 224, 0.4);
+      }
+
+      /* متمایزتر کردن کارت‌های نتایج جست‌وجو (پردهٔ گنجور) و حالت باز شده */
+      .card {
+        box-shadow: 0 3px 12px rgba(31, 29, 26, 0.04);
+        transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+      }
+
+      .card.ganjoor-result-card {
+        background: linear-gradient(180deg, #fffdf9 0%, #fbf7ee 100%);
+        border: 1px solid #d5c7ad;
+        border-top: 4px solid #2c4a3e;
+        box-shadow: 0 6px 18px rgba(44, 74, 62, 0.07);
+      }
+
+      .card.ganjoor-result-card:hover {
+        border-color: #b08d57;
+        box-shadow: 0 10px 26px rgba(44, 74, 62, 0.11);
+      }
+
+      .card.is-expanded {
+        border-color: #2c4a3e;
+        box-shadow: 0 10px 28px rgba(44, 74, 62, 0.13);
+        background: #fffdf9;
+      }
+
+      .card.ganjoor-result-card.is-expanded {
+        border-top: 4px solid #b08d57;
+        border-color: #b08d57;
+      }
+
+      /* دکمه/ناحیهٔ اختصاصی انتخاب مصرع (فقط در حالت باز شده) */
+      .line-pick-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        min-width: 24px;
+        padding: 0;
+        border-radius: 7px;
+        border: 1.5px solid #c9beaa;
+        background: #fffdf9;
+        color: transparent;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        flex-shrink: 0;
+        margin-top: 2px;
+        transition: all 0.12s ease;
+      }
+
+      .line-pick-btn:hover {
+        border-color: #2e8b57;
+        background: #eef7f1;
+      }
+
+      .line-pick-btn.checked {
+        background: #2e8b57;
+        border-color: #2e8b57;
+        color: #fff;
+        box-shadow: 0 2px 5px rgba(46, 139, 87, 0.25);
+      }
+
+      .verse-line-text {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .verse-wrap {
+        border: 1px dashed transparent;
+        transition: background 0.12s ease, border-color 0.12s ease;
+      }
+
+      .verse-wrap:hover {
+        background: rgba(176, 141, 87, 0.045);
+        border-color: rgba(176, 141, 87, 0.25);
+      }
+
+    </style>
+  </head>
+  <body>
+    <div class="update-banner" id="updateBanner" role="status" aria-live="polite">
+      <div class="update-banner-text">
+        <span class="update-banner-badge">به‌روزرسانی</span>
+        <span id="updateBannerText">نسخهٔ جدید «اطلس معانی» آماده است.</span>
+      </div>
+      <div class="update-banner-actions">
+        <button type="button" class="small update-apply" id="applyUpdateBtn">آخرین نسخه را اعمال کنید</button>
+      </div>
+    </div>
+    <div class="container">
+      <header>
+        <div>
+          <h1>اطلس معانی</h1>
+          <p class="subtitle">جست‌وجوی موضوعی در عمیق‌ترین شعرها و مفاهیم انتخابی</p>
+          <div class="dev-credit">
+            <span>توسعه : حسین شیریان</span>
+            <a href="https://www.instagram.com/hossein_shirian?dmpr=cXBhZWM0bjAwYm80" target="_blank" rel="noopener noreferrer" class="ig-link" title="اینستاگرام حسین شیریان" aria-label="اینستاگرام حسین شیریان">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              <span>اینستاگرام</span>
+            </a>
+          </div>
+        </div>
+        <div class="actions">
+          <div class="stage-switch" role="tablist">
+            <button type="button" id="stagePersonalBtn" class="active">مخزن شخصی</button>
+            <button type="button" id="stageGanjoorBtn">پردهٔ گنجور</button>
+          </div>
+          <button class="primary" id="openAddBtn">+ ثبت شعر</button>
+          <button id="openAiSettingsBtn">تنظیمات AI</button>
+          <button id="importJsonBtn">ورودی JSON</button>
+          <button id="exportPersonalJsonBtn">خروجی مخزن شخصی</button>
+          <button id="exportGanjoorJsonBtn">خروجی گنجور</button>
+          <input id="importFileInput" type="file" accept="application/json,.json" style="display:none" />
+          <input id="importGanjoorFileInput" type="file" accept="application/json,.json" style="display:none" />
+        </div>
+      </header>
+
+      <!-- دو بخش مخزن شخصی: گزیده‌ها و شعر کامل -->
+      <div class="personal-subtabs" id="personalSubtabs">
+        <button type="button" id="subtabExcerptsBtn" class="active">
+          گزیده‌ها <span class="tab-count" id="countExcerpts">(۰)</span>
+        </button>
+        <button type="button" id="subtabFullBtn">
+          شعر کامل <span class="tab-count" id="countFull">(۰)</span>
+        </button>
+      </div>
+
+      <!-- نوار کنترل اختصاصی پردهٔ گنجور -->
+      <section class="ganjoor-bar" id="ganjoorBar">
+        <div class="ganjoor-controls">
+          <input id="ganjoorQueryInput" type="search" placeholder="واژه یا مصرع در گنجور..." />
+          <select id="ganjoorTraitSelect">
+            <option value="">مضمون (از نقشهٔ مضامین)</option>
+          </select>
+          <div class="poet-picker" id="poetPicker">
+            <input
+              id="ganjoorPoetSearchInput"
+              type="search"
+              autocomplete="off"
+              placeholder="جست‌وجو و انتخاب شاعر (همهٔ شاعران)..."
+            />
+            <div class="poet-dropdown" id="ganjoorPoetDropdown"></div>
+          </div>
+          <button type="button" class="primary" id="ganjoorSearchBtn">جست‌وجو</button>
+        </div>
+        <div class="ganjoor-subcontrols">
+          <button type="button" class="small" id="ganjoorRandomBtn">شعر تصادفی</button>
+          <button type="button" class="small" id="ganjoorImportJsonBtn">ورود JSON گنجور</button>
+          <button type="button" class="small danger" id="ganjoorClearCacheBtn">پاک کردن نمایش گنجور</button>
+        </div>
+        <div class="ganjoor-status">
+          <span id="ganjoorStatusText">هر جست‌وجو همهٔ نتایج را از گنجور می‌آورد و صفحه‌بندی در پایین قابل تغییر است.</span>
+        </div>
+      </section>
+
+      <section class="stats-panel">
+        <div class="stats-top">
+          <div class="stat-total-group" id="statsTotals"></div>
+          <div id="statsFilteredCount" class="muted-note" style="margin:0"></div>
+        </div>
+        <div class="stats-sources" id="statsSources"></div>
+      </section>
+
+      <section class="controls">
+        <div class="search-wrap">
+          <input id="searchInput" type="search" autocomplete="off" placeholder="جست‌وجو در متن، شاعر، نسخه یا مضمون..." />
+        </div>
+        <select id="sourceFilter">
+          <option value="">همهٔ منابع / پدیدآورندگان</option>
+        </select>
+        <select id="kindFilter">
+          <option value="">همهٔ انواع محتوا</option>
+        </select>
+      </section>
+
+      <!-- نقشهٔ مضامین منسجم -->
+      <section class="traits-toolbar">
+        <div class="traits-header">
+          <div class="traits-header-left">
+            <button type="button" id="toggleTraitsDrawerBtn">
+              نقشهٔ مضامین (<span id="totalTraitsCount">۰</span>) ▾
+            </button>
+            <span class="match-badge" id="traitMatchBadge">همهٔ شعرها</span>
+            <div class="mode-toggle" id="traitModeToggle">
+              <button type="button" data-mode="OR" class="active">یا</button>
+              <button type="button" data-mode="AND">و</button>
+            </div>
+          </div>
+          <button type="button" class="small danger" id="clearTraitsBtn" style="display:none">پاک کردن فیلتر</button>
+        </div>
+
+        <div class="selected-traits-bar" id="selectedTraitsBar"></div>
+
+        <div class="traits-drawer" id="traitsDrawer">
+          <div class="drawer-tabs" id="drawerTabs">
+            <button type="button" class="small drawer-tab active" data-tab="top">گزیده‌ها</button>
+            <button type="button" class="small drawer-tab" data-tab="categories">دسته‌ها</button>
+            <button type="button" class="small drawer-tab" data-tab="all">همه</button>
+          </div>
+          <input type="search" id="traitSearchInput" placeholder="جست‌وجوی سریع مضمون..." style="margin-bottom:9px" />
+          <div id="traitDrawerBody" style="max-height:240px;overflow-y:auto"></div>
+        </div>
+      </section>
+
+      <main class="grid" id="entriesGrid"></main>
+
+      <section class="pagination-bar" id="paginationBar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="muted-note" style="margin:0">نمایش در هر صفحه:</span>
+          <select id="pageSizeSelect" style="width:auto;padding:5px 9px">
+            <option value="10" selected>۱۰</option>
+            <option value="20">۲۰</option>
+            <option value="50">۵۰</option>
+            <option value="all">همه</option>
+          </select>
+          <span id="paginationInfo" class="muted-note" style="margin:0"></span>
+        </div>
+        <div class="page-buttons" id="pageButtons"></div>
+      </section>
+    </div>
+
+    <div class="floating-filter-bar" id="floatingFilterBar">
+      <span id="floatingFilterText"></span>
+      <button type="button" class="small" id="floatingScrollBtn">رفتن به شعرها</button>
+      <button type="button" class="small danger" id="floatingClearBtn">پاک</button>
+    </div>
+
+    <!-- مودال ثبت / ویرایش -->
+    <div class="modal-backdrop" id="addModal" aria-hidden="true">
+      <div class="modal">
+        <h2 id="modalTitle" style="margin:0 0 14px;font-size:1.2rem">ثبت محتوای جدید</h2>
+        <form id="entryForm">
+          <input type="hidden" id="editingId" />
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label>بخش در مخزن شخصی</label>
+              <select id="bucketInput">
+                <option value="excerpts">گزیده‌ها (تک‌بیت / دوبیتی / منتخب)</option>
+                <option value="full">شعر کامل</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>نوع محتوا</label>
+              <input id="kindInput" list="kindsDatalist" required />
+              <datalist id="kindsDatalist"></datalist>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label>منبع / شاعر (انتخاب از قبل یا تایپ جدید)</label>
+              <input id="sourceInput" list="sourcesDatalist" required />
+              <datalist id="sourcesDatalist"></datalist>
+            </div>
+            <div class="form-row">
+              <label>اثر و ارجاع (انتخاب از قبل یا تایپ جدید)</label>
+              <input id="editionInput" list="editionsDatalist" />
+              <datalist id="editionsDatalist"></datalist>
+            </div>
+          </div>
+          <div class="form-row">
+            <label>زاویهٔ دید / بافت (انتخاب از قبل یا تایپ جدید)</label>
+            <input id="stanceInput" list="stancesDatalist" />
+            <datalist id="stancesDatalist"></datalist>
+          </div>
+          <div class="form-row">
+            <label>متن شعر</label>
+            <textarea id="textInput" rows="6" required></textarea>
+          </div>
+          <div class="form-row">
+            <label>مضامین (با ویرگول جدا کنید یا از مضامین قبلی کلیک کنید)</label>
+            <input id="traitsInput" required />
+            <div class="quick-chips-box" id="modalTraitChips"></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="closeModalBtn">انصراف</button>
+            <button type="submit" class="primary" id="saveEntryBtn">ذخیره در مخزن شخصی</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- مودال اشتراک‌گذاری (متن و تصویر با تذهیب) -->
+    <div class="modal-backdrop" id="shareModal" aria-hidden="true">
+      <div class="modal">
+        <h2 style="margin:0 0 10px;font-size:1.2rem">اشتراک‌گذاری شعر</h2>
+        <div class="share-selector-box" id="shareSelectorBox">
+          <div class="share-selector-toolbar">
+            <span class="muted-note" style="margin:0;font-weight:600">انتخاب بیت/خط برای اشتراک:</span>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <button type="button" class="small" id="shareSelectAllBtn">همه</button>
+              <button type="button" class="small" id="shareSelectHitBtn">فقط بیت‌های منطبق</button>
+              <button type="button" class="small" id="shareSelectNoneBtn">پاک کردن</button>
+            </div>
+          </div>
+          <div id="shareLinesList" style="display:flex;flex-direction:column;gap:5px"></div>
+        </div>
+        <div class="share-canvas-wrap">
+          <canvas id="shareCanvas" width="1080" height="1080"></canvas>
+        </div>
+        <div class="modal-actions" style="justify-content:space-between">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" id="shareTextBtn">اشتراک متنی</button>
+            <button type="button" id="downloadImageBtn" class="gold">دانلود تصویر (PNG)</button>
+            <button type="button" id="shareImageBtn" class="primary">اشتراک تصویر</button>
+          </div>
+          <button type="button" id="closeShareModalBtn">بستن</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- مودال تنظیمات AI -->
+    <div class="modal-backdrop" id="aiModal" aria-hidden="true">
+      <div class="modal">
+        <h2 style="margin:0 0 10px;font-size:1.2rem">تنظیمات هوش مصنوعی</h2>
+        <div class="form-row">
+          <label>ارائه‌دهنده</label>
+          <select id="aiProvider">
+            <option value="gemini">Gemini</option>
+            <option value="openai">OpenAI</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>مدل</label>
+          <input id="aiModel" />
+        </div>
+        <div class="form-row">
+          <label>API Key</label>
+          <input id="aiKey" type="password" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="closeAiModalBtn">بستن</button>
+          <button type="button" class="primary" id="saveAiBtn">ذخیره</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const STORAGE_KEY = "atlas_e_maani_entries_v2";
+      const GANJOOR_STORAGE_KEY = "atlas_e_maani_ganjoor_v2";
+      const AI_STORAGE_KEY = "atlas_e_maani_ai_v1";
+      const GANJOOR_API_BASE = "https://api.ganjoor.net/api/ganjoor";
+      const DEFAULT_KINDS = ["شعر", "حکایت", "اندیشه", "آیه", "روایت"];
+
+      const TRAIT_CATEGORY_RULES = [
+        { name: "عرفان و معنویت", keywords: ["عشق", "مستی", "حیرت", "فنا", "وحدت", "سیر و سلوک", "راز و نیاز", "تسلیم", "صفات الهی"] },
+        { name: "طبیعت و کیهان", keywords: ["طبیعت", "گذر عمر", "ناپایداری", "تقدیر", "دریا", "کوه", "باد", "باران", "خورشید"] },
+        { name: "اخلاق و فضایل", keywords: ["اخلاق", "اخلاص", "تواضع", "بخشندگی", "صدق", "همدردی", "مهرورزی", "تلاش", "پند"] },
+        { name: "احوال و احساسات", keywords: ["درد", "رنج", "حسرت", "تنهایی", "خستگی", "رضایت", "رهایی"] },
+        { name: "نقد و حکمت", keywords: ["ریا", "ظلم", "طمع", "غفلت", "حکمت", "بصیرت", "آگاهی", "خودشناسی", "حقیقت"] }
+      ];
+
+      let activeView = "personal";
+      let activePersonalBucket = "excerpts"; // excerpts | full
+      let state = loadState();
+      let ganjoorState = loadGanjoorState();
+      let ganjoorPoets = [];
+      let selectedPoetId = "";
+      let expandedIds = new Set();
+      let selectorOpenIds = new Set();
+      let selectedVersesByEntry = new Map();
+      let selectedTraits = new Set();
+      let traitMatchMode = "OR";
+      let drawerTab = "top";
+      let openCategoryName = TRAIT_CATEGORY_RULES[0].name;
+      let currentPage = 1;
+      let pageSize = 10;
+      let aiConfig = loadAiConfig();
+      let currentSearchToken = 0;
+      let currentShareItem = null;
+      let shareSelectedIndices = new Set();
+
+      const el = (id) => document.getElementById(id);
+
+      function normalizePersianText(text) {
+        return String(text || "")
+          .replace(/[\u064B-\u065F\u0670]/g, "")
+          .replace(/\u200c/g, " ")
+          .replace(/[يی]/g, "ی")
+          .replace(/[كک]/g, "ک")
+          .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .toLowerCase();
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showToast(msg) {
+        const t = el("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2600);
+      }
+
+      function splitCommaList(v) {
+        return Array.isArray(v)
+          ? v.map((x) => String(x).trim()).filter(Boolean)
+          : String(v || "").split(/[،,]/).map((x) => x.trim()).filter(Boolean);
+      }
+
+      function dedupeTraits(list) {
+        const m = new Map();
+        for (const t of list) {
+          const k = normalizePersianText(t);
+          if (k && !m.has(k)) m.set(k, String(t).trim());
+        }
+        return [...m.values()].sort((a, b) => a.localeCompare(b, "fa"));
+      }
+
+      function categorizeTrait(label) {
+        const n = normalizePersianText(label);
+        for (const g of TRAIT_CATEGORY_RULES) {
+          if (g.keywords.some((kw) => n.includes(normalizePersianText(kw)))) return g.name;
+        }
+        return "سایر مضامین";
+      }
+
+      function getEntryBucket(entry) {
+        return entry?.bucket === "full" ? "full" : "excerpts";
+      }
+
+      function loadState() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          const entries = Array.isArray(raw?.entries) ? raw.entries : [];
+          return {
+            entries: entries.length
+              ? entries.map((e) => ({ ...e, bucket: getEntryBucket(e) }))
+              : [{
+                  id: "1",
+                  bucket: "excerpts",
+                  kind: "شعر",
+                  source: "مولانا",
+                  edition: "مثنوی معنوی",
+                  stance: "عرفان",
+                  traits: ["عشق", "رهایی"],
+                  text: "از محبت خارها گل می‌شود\nوز محبت سرکه‌ها مل می‌شود"
+                }]
+          };
+        } catch {
+          return { entries: [] };
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function loadGanjoorState() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(GANJOOR_STORAGE_KEY) || "null");
+          return { entries: Array.isArray(raw?.entries) ? raw.entries : [], totalCount: Number(raw?.totalCount || 0) };
+        } catch {
+          return { entries: [], totalCount: 0 };
+        }
+      }
+
+      function saveGanjoorState() {
+        localStorage.setItem(GANJOOR_STORAGE_KEY, JSON.stringify(ganjoorState));
+      }
+
+      function loadAiConfig() {
+        try {
+          return JSON.parse(localStorage.getItem(AI_STORAGE_KEY) || "{}") || { provider: "gemini", model: "gemini-2.5-flash-lite", apiKey: "" };
+        } catch {
+          return { provider: "gemini", model: "gemini-2.5-flash-lite", apiKey: "" };
+        }
+      }
+
+      function activeEntries() {
+        if (activeView === "ganjoor") return ganjoorState.entries;
+        return state.entries.filter((e) => getEntryBucket(e) === activePersonalBucket);
+      }
+
+      function updatePersonalTabCounts() {
+        const exc = state.entries.filter((e) => getEntryBucket(e) === "excerpts").length;
+        const full = state.entries.filter((e) => getEntryBucket(e) === "full").length;
+        el("countExcerpts").textContent = `(${exc.toLocaleString("fa-IR")})`;
+        el("countFull").textContent = `(${full.toLocaleString("fa-IR")})`;
+      }
+
+      function buildAllTraitsCatalog() {
+        const set = new Set();
+        for (const g of TRAIT_CATEGORY_RULES) g.keywords.forEach((k) => set.add(k));
+        for (const e of [...state.entries, ...ganjoorState.entries]) (e.traits || []).forEach((t) => set.add(t));
+        return dedupeTraits([...set]);
+      }
+
+      function buildTraitStats() {
+        const entries = activeEntries();
+        const map = new Map();
+        for (const t of buildAllTraitsCatalog()) {
+          map.set(normalizePersianText(t), { label: t, count: 0 });
+        }
+        for (const e of entries) {
+          const seen = new Set();
+          for (const t of e.traits || []) {
+            const k = normalizePersianText(t);
+            if (!k || seen.has(k)) continue;
+            seen.add(k);
+            if (!map.has(k)) map.set(k, { label: t, count: 0 });
+            map.get(k).count += 1;
+          }
+        }
+        return map;
+      }
+
+      function populateGanjoorTraitSelect() {
+        const stats = buildTraitStats();
+        const prev = el("ganjoorTraitSelect").value;
+        const grouped = new Map();
+        for (const [, info] of stats.entries()) {
+          const cat = categorizeTrait(info.label);
+          if (!grouped.has(cat)) grouped.set(cat, []);
+          grouped.get(cat).push(info.label);
+        }
+        let html = '<option value="">مضمون (از نقشهٔ مضامین)</option>';
+        for (const [cat, items] of grouped.entries()) {
+          items.sort((a, b) => a.localeCompare(b, "fa"));
+          html += `<optgroup label="${escapeHtml(cat)}">` +
+            items.map((x) => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join("") +
+            `</optgroup>`;
+        }
+        el("ganjoorTraitSelect").innerHTML = html;
+        if (prev) el("ganjoorTraitSelect").value = prev;
+      }
+
+      function populateModalSuggestions() {
+        const sources = [...new Set(state.entries.map((e) => e.source).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fa"));
+        const editions = [...new Set(state.entries.map((e) => e.edition).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fa"));
+        const stances = [...new Set(state.entries.map((e) => e.stance).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fa"));
+        const kinds = [...new Set([...DEFAULT_KINDS, ...state.entries.map((e) => e.kind).filter(Boolean)])].sort((a, b) => a.localeCompare(b, "fa"));
+
+        el("sourcesDatalist").innerHTML = sources.map((x) => `<option value="${escapeHtml(x)}">`).join("");
+        el("editionsDatalist").innerHTML = editions.map((x) => `<option value="${escapeHtml(x)}">`).join("");
+        el("stancesDatalist").innerHTML = stances.map((x) => `<option value="${escapeHtml(x)}">`).join("");
+        el("kindsDatalist").innerHTML = kinds.map((x) => `<option value="${escapeHtml(x)}">`).join("");
+        renderModalTraitChips();
+      }
+
+      function renderModalTraitChips() {
+        const allTraits = buildAllTraitsCatalog();
+        const currentSet = new Set(splitCommaList(el("traitsInput").value).map(normalizePersianText));
+        el("modalTraitChips").innerHTML = allTraits
+          .map((t) => {
+            const k = normalizePersianText(t);
+            return `<button type="button" class="quick-chip ${currentSet.has(k) ? "selected" : ""}" data-modal-trait="${escapeHtml(t)}">${escapeHtml(t)}</button>`;
+          })
+          .join("");
+        el("modalTraitChips").querySelectorAll("[data-modal-trait]").forEach((btn) => {
+          btn.onclick = () => {
+            const trait = btn.dataset.modalTrait;
+            const norm = normalizePersianText(trait);
+            const list = splitCommaList(el("traitsInput").value);
+            const idx = list.findIndex((x) => normalizePersianText(x) === norm);
+            if (idx >= 0) list.splice(idx, 1);
+            else list.push(trait);
+            el("traitsInput").value = dedupeTraits(list).join("، ");
+            renderModalTraitChips();
+          };
+        });
+      }
+
+      function renderPoetDropdown(filterText = "") {
+        const q = normalizePersianText(filterText);
+        const list = q
+          ? ganjoorPoets.filter((p) => normalizePersianText(p.name).includes(q))
+          : ganjoorPoets;
+        const dd = el("ganjoorPoetDropdown");
+        const allRow = `<div class="poet-option ${!selectedPoetId ? "selected" : ""}" data-poet-id="" data-poet-name="">
+          <span>همهٔ شاعران گنجور</span><span>${ganjoorPoets.length}</span>
+        </div>`;
+        const rows = list.slice(0, 120).map(
+          (p) => `<div class="poet-option ${String(p.id) === String(selectedPoetId) ? "selected" : ""}" data-poet-id="${escapeHtml(String(p.id))}" data-poet-name="${escapeHtml(String(p.name))}">
+            <span>${escapeHtml(String(p.name))}</span>
+          </div>`
+        );
+        dd.innerHTML = allRow + (rows.join("") || '<div class="poet-option">شاعری یافت نشد</div>');
+        dd.querySelectorAll(".poet-option").forEach((row) => {
+          row.addEventListener("click", () => {
+            selectedPoetId = row.dataset.poetId || "";
+            el("ganjoorPoetSearchInput").value = row.dataset.poetName || "";
+            dd.classList.remove("open");
+          });
+        });
+      }
+
+      async function loadGanjoorPoets() {
+        const statusEl = el("ganjoorStatusText");
+        try {
+          const res = await fetch(`${GANJOOR_API_BASE}/poets`, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!Array.isArray(data)) throw new Error("پاسخ لیست شاعران آرایه نیست");
+          ganjoorPoets = data
+            .filter((p) => p && p.name)
+            .sort((a, b) => String(a.name).localeCompare(String(b.name), "fa"));
+          renderPoetDropdown(el("ganjoorPoetSearchInput").value);
+          if (statusEl) statusEl.textContent = `لیست ${ganjoorPoets.length} شاعر گنجور آماده است.`;
+        } catch (err) {
+          if (statusEl) statusEl.textContent = `خطا در دریافت لیست شاعران (${err.message}).`;
+        }
+      }
+
+
+      /* جداسازی هوشمند عنوان/مقدمهٔ بخش از ابیات شعر در گنجور */
+      function isSectionPreambleLine(line, edition = "") {
+        const t = String(line || "").trim();
+        if (!t) return false;
+        // تطابق مستقیم با عنوان بخش/شعر
+        const normT = normalizePersianText(t);
+        const normEd = normalizePersianText(edition);
+        if (normEd && normT && (normT === normEd || (normT.length >= 25 && normEd.includes(normT)))) return true;
+        // الگوهای رایج سرآغاز/توضیح بخش در گنجور (با یا بدون خط تیره و دو نقطه)
+        if (/^(بخش|فصل|باب|دفتر|مقدمه|دیباچه|آغاز|انجام|تفسیر|شرح|بیان|قصه|حکایت|تتمه|تکمله)\s*([\d۰-۹IVX]+\s*[-–—:]|دعای|آن|این|در\s|کی\s|که\s|قول|حدیث|آیه)/i.test(t)) return true;
+        if (/^(در\s+(بیان|سبب|صفت|نعت|مدح|مذمت|شکایت|نصیحت|تفسیر|شرح|حکایت|معنی))/i.test(t)) return true;
+        // مصرع منفرد شعر کلاسیک معمولاً کوتاه‌تر از ۷۰ نویسه است؛ خطوط طولانی نثر/توضیح هستند
+        if (t.length > 70 && !t.includes("/")) return true;
+        return false;
+      }
+
+      function extractShortSectionLabel(title) {
+        const t = String(title || "").trim();
+        if (!t) return "";
+        const m = t.match(/^([^—–\-:]+?)(?:\s*[—–\-:]\s+|$)/);
+        if (m && m[1]) {
+          const s = m[1].trim();
+          if (s.length <= 36) return s;
+        }
+        const m2 = t.match(/^((?:بخش|فصل|باب|دفتر|غزل|رباعی|قصیده|مثنوی|قطعه|مسمط|ترجیع‌بند|ترکیب‌بند|شماره|حکایت)\s*(?:شماره\s*)?[\d۰-۹]+)/);
+        if (m2 && m2[1]) return m2[1].trim();
+        return t.length <= 36 ? t : "";
+      }
+
+      function formatGanjoorLocationFromFullTitle(fullTitle, fallbackPoet = "", fallbackEdition = "") {
+        const raw = String(fullTitle || "").trim();
+        if (raw && raw.includes("»")) {
+          const parts = raw.split("»").map((p) => p.trim()).filter(Boolean);
+          if (parts.length >= 2) {
+            const sectionTitle = parts[parts.length - 1];
+            const pathParts = parts.slice(0, -1);
+            return {
+              locationPath: pathParts.join(" . "),
+              sectionTitle,
+              shortSection: extractShortSectionLabel(sectionTitle)
+            };
+          }
+        }
+        const poet = String(fallbackPoet || "").trim();
+        const ed = String(fallbackEdition || "").trim();
+        return {
+          locationPath: poet,
+          sectionTitle: ed,
+          shortSection: extractShortSectionLabel(ed)
+        };
+      }
+
+      function splitPoemSections(entry) {
+        const rawLines = getLines(entry);
+        const isGanjoorLike = entry?.id?.startsWith("gj-") || Boolean(entry?.poemId) || (entry?.traits || []).includes("گنجور");
+        if (!isGanjoorLike || !rawLines.length) {
+          return { preamble: "", lines: rawLines };
+        }
+        let preambleParts = [];
+        let idx = 0;
+        const ed = entry?.edition || "";
+        const normEd = normalizePersianText(ed);
+        const normShort = normalizePersianText(extractShortSectionLabel(ed));
+        while (idx < rawLines.length) {
+          const curLine = rawLines[idx];
+          const normCur = normalizePersianText(curLine);
+          const isExactTitle = normEd && normCur && (normCur === normEd || (normCur.length >= 12 && normEd.includes(normCur)) || (normEd.length >= 12 && normCur.includes(normEd)));
+          const isShortPrefix = normShort && normShort.length >= 5 && normCur.startsWith(normShort) && (curLine.includes("-") || curLine.includes("–") || curLine.includes(":") || curLine.length > 35);
+          if (isExactTitle || isShortPrefix || isSectionPreambleLine(curLine, ed)) {
+            preambleParts.push(curLine);
+            idx++;
+          } else {
+            break;
+          }
+        }
+        const preamble = preambleParts.join(" — ").trim();
+        const lines = idx < rawLines.length ? rawLines.slice(idx) : rawLines;
+        return { preamble, lines };
+      }
+
+      function getShareCaptionLines(item) {
+        const loc = formatGanjoorLocationFromFullTitle(item?.fullTitle || "", item?.source, item?.edition);
+        const line1 = String(item?.locationPath || loc.locationPath || item?.source || "").trim();
+        const line2 = String(item?.shortSection || loc.shortSection || "").trim();
+        return { line1, line2 };
+      }
+
+      function cleanAuthorCaption(item) {
+        const { line1, line2 } = getShareCaptionLines(item);
+        if (line1 && line2) return `${line1}\n${line2}`;
+        return line1 || line2 || "";
+      }
+
+      function getLines(entry) {
+        const raw = entry.fullText || entry.text || "";
+        return raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      }
+
+      function getHitLineIndices(lines, queryTerm) {
+        const terms = [queryTerm, el("ganjoorTraitSelect").value, ...selectedTraits].map(normalizePersianText).filter(Boolean);
+        const hits = new Set();
+        lines.forEach((line, idx) => {
+          const n = normalizePersianText(line);
+          if (terms.some((t) => t.length >= 2 && n.includes(t))) hits.add(idx);
+        });
+        return hits;
+      }
+
+      function resolvePoetNameFromItem(item) {
+        if (item.poetName && String(item.poetName).trim()) return String(item.poetName).trim();
+        if (item.poet && typeof item.poet === "object" && item.poet.name) return String(item.poet.name).trim();
+        if (item.poet && typeof item.poet === "string" && item.poet.trim()) return item.poet.trim();
+        if (item.category?.poet?.name) return String(item.category.poet.name).trim();
+        if (item.poetId && ganjoorPoets.length) {
+          const found = ganjoorPoets.find((p) => String(p.id) === String(item.poetId));
+          if (found?.name) return String(found.name).trim();
+        }
+        if (item.fullUrl && ganjoorPoets.length) {
+          const slug = "/" + String(item.fullUrl).replace(/^\/+/, "").split("/")[0];
+          const found = ganjoorPoets.find((p) => p.fullUrl && String(p.fullUrl).toLowerCase() === slug.toLowerCase());
+          if (found?.name) return String(found.name).trim();
+        }
+        if (selectedPoetId && ganjoorPoets.length) {
+          const found = ganjoorPoets.find((p) => String(p.id) === String(selectedPoetId));
+          if (found?.name) return String(found.name).trim();
+        }
+        return "گنجور";
+      }
+
+      function mapGanjoorSearchItem(item, idx, term, trait) {
+        const fullText = String(item.plainText || item.excerpt || item.title || "").trim();
+        const traits = dedupeTraits([...(trait ? [trait] : []), "گنجور"]);
+        const poetName = resolvePoetNameFromItem(item);
+        const rawFullTitle = String(item.fullTitle || "").trim();
+        const poemTitle = String(item.poemTitle || item.title || "").trim();
+        const loc = formatGanjoorLocationFromFullTitle(rawFullTitle, poetName, poemTitle);
+        return {
+          id: `gj-${item.poemId || item.id || idx}-${idx}`,
+          poemId: item.poemId || item.id || null,
+          kind: "شعر",
+          source: poetName,
+          edition: loc.sectionTitle || poemTitle,
+          fullTitle: rawFullTitle,
+          locationPath: loc.locationPath || poetName,
+          shortSection: loc.shortSection,
+          stance: trait || "گنجور",
+          traits,
+          text: fullText,
+          fullText,
+          url: item.fullUrl ? `https://ganjoor.net${item.fullUrl}` : ""
+        };
+      }
+
+      async function enrichGanjoorMetadata(item) {
+        if (!item || !item.poemId) return item;
+        if (item._versesEnriched && item.locationPath && item.edition) return item;
+        try {
+          const res = await fetch(`${GANJOOR_API_BASE}/poem/${encodeURIComponent(item.poemId)}`, { cache: "no-store" });
+          if (!res.ok) return item;
+          const poem = await res.json();
+          const poetName = poem?.poet?.name || poem?.category?.poet?.name || "";
+          if (poetName) item.source = String(poetName).trim();
+          const rawFullTitle = String(poem?.fullTitle || "").trim();
+          const rawTitle = String(poem?.title || "").trim();
+          const loc = formatGanjoorLocationFromFullTitle(rawFullTitle, item.source, rawTitle || item.edition);
+          if (rawFullTitle) item.fullTitle = rawFullTitle;
+          if (loc.locationPath) item.locationPath = loc.locationPath;
+          if (loc.sectionTitle) item.edition = loc.sectionTitle;
+          if (loc.shortSection) item.shortSection = loc.shortSection;
+          if (!item.url && poem?.fullUrl) item.url = `https://ganjoor.net${poem.fullUrl}`;
+          if (Array.isArray(poem?.verses) && poem.verses.length) {
+            const cleanLines = poem.verses
+              .map((v) => String(v?.text || "").trim())
+              .filter(Boolean);
+            if (cleanLines.length) {
+              item.fullText = cleanLines.join("\n");
+              item.text = item.fullText;
+              item._versesEnriched = true;
+            }
+          }
+          saveGanjoorState();
+        } catch {}
+        return item;
+      }
+
+      async function searchGanjoor() {
+        const trait = el("ganjoorTraitSelect").value.trim();
+        const rawTerm = el("ganjoorQueryInput").value.trim();
+        const poetText = el("ganjoorPoetSearchInput").value.trim();
+        const term = rawTerm || trait;
+        const statusEl = el("ganjoorStatusText");
+
+        if (!term && !selectedPoetId && !poetText) {
+          showToast("واژه، مضمون یا شاعر را انتخاب کنید.");
+          return;
+        }
+
+        let effectivePoetId = selectedPoetId;
+        if (!effectivePoetId && poetText && ganjoorPoets.length) {
+          const normPoet = normalizePersianText(poetText);
+          const match = ganjoorPoets.find((p) => normalizePersianText(p.name).includes(normPoet));
+          if (match) effectivePoetId = String(match.id);
+        }
+
+        const myToken = ++currentSearchToken;
+        const batchSize = 100;
+        const maxPages = 50;
+        let page = 1;
+        let allItems = [];
+        const seenKeys = new Set();
+        let reportedTotal = 0;
+
+        expandedIds.clear();
+        selectorOpenIds.clear();
+        selectedVersesByEntry.clear();
+        ganjoorState.entries = [];
+        ganjoorState.totalCount = 0;
+        currentPage = 1;
+
+        if (statusEl) statusEl.textContent = "در حال دریافت همهٔ نتایج از گنجور...";
+
+        try {
+          while (page <= maxPages) {
+            if (myToken !== currentSearchToken) return;
+            const params = new URLSearchParams();
+            if (term) params.set("term", term);
+            if (effectivePoetId) params.set("poetId", effectivePoetId);
+            params.set("pageNumber", String(page));
+            params.set("pageSize", String(batchSize));
+
+            const res = await fetch(`${GANJOOR_API_BASE}/poems/search?${params.toString()}`, { cache: "no-store" });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const rawItems = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [];
+
+            if (typeof data?.totalCount === "number" && data.totalCount > reportedTotal) {
+              reportedTotal = data.totalCount;
+            }
+            if (!rawItems.length) break;
+
+            let addedThisPage = 0;
+            for (let i = 0; i < rawItems.length; i++) {
+              const mapped = mapGanjoorSearchItem(rawItems[i], allItems.length + i, rawTerm, trait);
+              if (!mapped.fullText && !mapped.edition) continue;
+              const dedupeKey = mapped.poemId ? `pid:${mapped.poemId}` : mapped.url || `${mapped.source}|${mapped.edition}|${mapped.fullText.slice(0, 60)}`;
+              if (seenKeys.has(dedupeKey)) continue;
+              seenKeys.add(dedupeKey);
+              allItems.push(mapped);
+              addedThisPage++;
+            }
+
+            ganjoorState.entries = allItems;
+            ganjoorState.totalCount = reportedTotal || allItems.length;
+            if (page === 1) renderAll();
+            else {
+              renderStats(allItems.length);
+              renderPagination(allItems.length);
+            }
+
+            if (statusEl) {
+              statusEl.textContent = `در حال دریافت نتایج... ${allItems.length.toLocaleString("fa-IR")} شعر گرفته شد${reportedTotal ? ` (کل: ${reportedTotal.toLocaleString("fa-IR")})` : ""}`;
+            }
+
+            if (rawItems.length < batchSize || addedThisPage === 0) break;
+            if (reportedTotal && allItems.length >= reportedTotal) break;
+            page += 1;
+          }
+
+          if (myToken !== currentSearchToken) return;
+          saveGanjoorState();
+
+          if (statusEl) {
+            statusEl.textContent = ganjoorState.entries.length
+              ? `همهٔ ${ganjoorState.entries.length.toLocaleString("fa-IR")} نتیجه دریافت شد.`
+              : "API گنجور نتیجه‌ای برنگرداند.";
+          }
+        } catch (err) {
+          if (myToken !== currentSearchToken) return;
+          saveGanjoorState();
+          renderAll();
+          if (statusEl) statusEl.textContent = `خطا در جست‌وجوی گنجور: ${err.message}`;
+          showToast("دریافت کامل نتایج با خطا متوقف شد.");
+        }
+      }
+
+      async function fetchRandomGanjoorPoem() {
+        const trait = el("ganjoorTraitSelect").value.trim();
+        const statusEl = el("ganjoorStatusText");
+        try {
+          const url = selectedPoetId
+            ? `${GANJOOR_API_BASE}/poem/random?poetId=${encodeURIComponent(selectedPoetId)}`
+            : `${GANJOOR_API_BASE}/poem/random`;
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const poem = await res.json();
+          const verses = Array.isArray(poem.verses) ? poem.verses : [];
+          const lines = [];
+          for (let i = 0; i < verses.length; i += 2) {
+            const a = String(verses[i]?.text || "").trim();
+            const b = String(verses[i + 1]?.text || "").trim();
+            if (a && b) lines.push(`${a}   /   ${b}`);
+            else if (a) lines.push(a);
+          }
+          const fullText = lines.join("\n") || String(poem.title || "");
+          ganjoorState.entries = [{
+            id: `gj-r-${poem.id || Date.now()}`,
+            kind: "شعر",
+            source: String(poem.poet?.name || "گنجور"),
+            edition: String(poem.title || ""),
+            stance: trait || "شعر تصادفی",
+            traits: dedupeTraits([...(trait ? [trait] : []), "گنجور"]),
+            text: fullText,
+            fullText,
+            url: poem.fullUrl ? `https://ganjoor.net${poem.fullUrl}` : ""
+          }];
+          expandedIds.clear();
+          saveGanjoorState();
+          currentPage = 1;
+          renderAll();
+          if (statusEl) statusEl.textContent = "شعر تصادفی جایگزین نمایش قبلی شد.";
+        } catch (err) {
+          if (statusEl) statusEl.textContent = `خطا در دریافت شعر تصادفی: ${err.message}`;
+        }
+      }
+
+      /* --------- رسم تصویر تذهیب‌دار برای اشتراک‌گذاری --------- */
+      function wrapTextLines(ctx, text, maxWidth) {
+        const paragraphs = String(text || "").split(/\r?\n/);
+        const lines = [];
+        for (const p of paragraphs) {
+          const trimmed = p.trim();
+          if (!trimmed) {
+            lines.push("");
+            continue;
+          }
+          const words = trimmed.split(/\s+/);
+          let current = "";
+          for (const w of words) {
+            const test = current ? `${current} ${w}` : w;
+            if (ctx.measureText(test).width > maxWidth && current) {
+              lines.push(current);
+              current = w;
+            } else {
+              current = test;
+            }
+          }
+          if (current) lines.push(current);
+        }
+        return lines;
+      }
+
+      function drawTazhibMotif(ctx, cx, cy, scale = 1, flip = false) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, flip ? -scale : scale);
+
+        // خط اصلی دوطرفه
+        ctx.strokeStyle = "#b08d57";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-360, 0);
+        ctx.lineTo(-90, 0);
+        ctx.moveTo(90, 0);
+        ctx.lineTo(360, 0);
+        ctx.stroke();
+
+        // ترنج میانی
+        ctx.fillStyle = "#2c4a3e";
+        ctx.strokeStyle = "#c9a461";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, -28);
+        ctx.bezierCurveTo(38, -24, 65, -8, 86, 0);
+        ctx.bezierCurveTo(65, 8, 38, 24, 0, 28);
+        ctx.bezierCurveTo(-38, 24, -65, 8, -86, 0);
+        ctx.bezierCurveTo(-65, -8, -38, -24, 0, -28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // گل مرکزی طلایی
+        ctx.fillStyle = "#e3c88b";
+        ctx.beginPath();
+        ctx.arc(0, 0, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#2c4a3e";
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // نقطه‌های تزیینی
+        ctx.fillStyle = "#b08d57";
+        [-38, 38, -110, 110].forEach((x) => {
+          ctx.beginPath();
+          ctx.arc(x, 0, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.restore();
+      }
+
+      function getShareText(item) {
+        const { lines } = splitPoemSections(item);
+        if (!lines.length) return item.fullText || item.text || "";
+        const picked = [...shareSelectedIndices].sort((a, b) => a - b).filter((i) => i >= 0 && i < lines.length);
+        if (picked.length) return picked.map((i) => lines[i]).join("\n");
+        return lines.join("\n");
+      }
+
+      function renderShareCanvas(item) {
+        const canvas = el("shareCanvas");
+        const ctx = canvas.getContext("2d");
+        const W = 1080;
+        const text = getShareText(item);
+
+        ctx.font = '500 38px "Noto Naskh Arabic", "Vazirmatn", serif';
+        const wrapped = wrapTextLines(ctx, text, 820).slice(0, 26);
+        const lineHeight = 68;
+        const textBlockH = Math.max(wrapped.length * lineHeight, 180);
+        const H = Math.max(920, textBlockH + 460);
+        canvas.width = W;
+        canvas.height = H;
+
+        // پس‌زمینه کاغذی
+        const grad = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, Math.max(W, H) * 0.7);
+        grad.addColorStop(0, "#fffdf9");
+        grad.addColorStop(1, "#efe7d6");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // قاب بیرونی و درونی
+        ctx.strokeStyle = "#b08d57";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(36, 36, W - 72, H - 72);
+
+        ctx.strokeStyle = "#2c4a3e";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(52, 52, W - 104, H - 104);
+
+        // تذهیب بالا و پایین
+        drawTazhibMotif(ctx, W / 2, 125, 1.05, false);
+        drawTazhibMotif(ctx, W / 2, H - 165, 1.05, true);
+
+        // متن شعر
+        ctx.direction = "rtl";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#1f1d1a";
+        ctx.font = '500 38px "Noto Naskh Arabic", "Vazirmatn", serif';
+
+        const startY = (H - textBlockH) / 2 - 18;
+        wrapped.forEach((line, i) => {
+          ctx.fillText(line, W / 2, startY + i * lineHeight + lineHeight / 2);
+        });
+
+        // نام شاعر، اثر و بخش در دو خط منظم
+        const { line1, line2 } = getShareCaptionLines(item);
+        ctx.fillStyle = "#2c4a3e";
+        ctx.font = '700 28px "Vazirmatn", sans-serif';
+        if (line1 && line2) {
+          ctx.fillText(line1, W / 2, H - 248);
+          ctx.font = '600 25px "Vazirmatn", sans-serif';
+          ctx.fillStyle = "#5c4318";
+          ctx.fillText(line2, W / 2, H - 210);
+        } else {
+          ctx.fillText(line1 || line2, W / 2, H - 230);
+        }
+
+        // نام سایت در پایین
+        ctx.fillStyle = "#8a6d3b";
+        ctx.font = '600 24px "Vazirmatn", sans-serif';
+        ctx.fillText("اطلس معانی — Atlas-e Maani", W / 2, H - 92);
+      }
+
+      function renderShareSelectorList(item) {
+        const { lines } = splitPoemSections(item);
+        const listEl = el("shareLinesList");
+        const hitQuery = el("ganjoorQueryInput").value.trim() || el("searchInput").value.trim();
+        const hits = getHitLineIndices(lines, hitQuery);
+
+        listEl.innerHTML = lines
+          .map((line, i) => {
+            const isFirstMisra = i % 2 === 0;
+            const beytNum = (Math.floor(i / 2) + 1).toLocaleString("fa-IR");
+            const numText = isFirstMisra ? beytNum : "";
+            return `<label class="share-check-row" style="${!isFirstMisra && i < lines.length - 1 ? "border-bottom:1px dashed rgba(223,215,200,0.8);padding-bottom:4px;" : ""}">
+              <input type="checkbox" data-share-idx="${i}" ${shareSelectedIndices.has(i) ? "checked" : ""} />
+              <span class="verse-num" style="margin-top:2px">${numText}</span>
+              <span style="${hits.has(i) ? "font-weight:700;color:var(--accent)" : ""}">${escapeHtml(line)}</span>
+            </label>`;
+          })
+          .join("");
+
+        listEl.querySelectorAll("[data-share-idx]").forEach((chk) => {
+          chk.onchange = () => {
+            const idx = Number(chk.dataset.shareIdx);
+            if (chk.checked) shareSelectedIndices.add(idx);
+            else shareSelectedIndices.delete(idx);
+            renderShareCanvas(item);
+          };
+        });
+      }
+
+      async function openShareModal(item) {
+        currentShareItem = item;
+        const { lines } = splitPoemSections(item);
+        const existing = selectedVersesByEntry.get(item.id);
+        if (existing && existing.size) {
+          shareSelectedIndices = new Set(existing);
+        } else {
+          shareSelectedIndices = new Set(lines.map((_, i) => i));
+        }
+        renderShareSelectorList(item);
+        renderShareCanvas(item);
+        el("shareModal").classList.add("open");
+        if (item.poemId && (!item.source || item.source === "گنجور" || !item.edition)) {
+          await enrichGanjoorMetadata(item);
+          if (currentShareItem === item) {
+            renderShareCanvas(item);
+            renderEntries();
+          }
+        }
+      }
+
+      function renderStats(filteredCount) {
+        const entries = activeEntries();
+        const title = activeView === "ganjoor"
+          ? "پردهٔ گنجور"
+          : activePersonalBucket === "full"
+            ? "مخزن شخصی · شعر کامل"
+            : "مخزن شخصی · گزیده‌ها";
+        el("statsTotals").innerHTML = `<span class="stat-pill">${title}: ${entries.length.toLocaleString("fa-IR")}</span>`;
+        el("statsFilteredCount").textContent = filteredCount === entries.length ? "" : `نمایش ${filteredCount.toLocaleString("fa-IR")} مورد`;
+
+        const srcMap = new Map();
+        for (const e of entries) srcMap.set(e.source || "نامشخص", (srcMap.get(e.source || "نامشخص") || 0) + 1);
+        const curSrc = el("sourceFilter").value;
+        el("statsSources").innerHTML = [...srcMap.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .map(([s, c]) => `<button type="button" class="source-count-btn ${curSrc === s ? "active" : ""}" data-src="${escapeHtml(s)}"><span>${escapeHtml(s)}</span><span class="source-count-num">${c}</span></button>`)
+          .join("");
+        el("statsSources").querySelectorAll("[data-src]").forEach((btn) => {
+          btn.onclick = () => {
+            el("sourceFilter").value = el("sourceFilter").value === btn.dataset.src ? "" : btn.dataset.src;
+            currentPage = 1;
+            renderEntries();
+          };
+        });
+      }
+
+      function renderTraitsDrawer(stats) {
+        const q = normalizePersianText(el("traitSearchInput").value);
+        const body = el("traitDrawerBody");
+        const items = [...stats.entries()]
+          .map(([key, val]) => ({ key, ...val }))
+          .filter((x) => !q || normalizePersianText(x.label).includes(q))
+          .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "fa"));
+
+        const chipHtml = (it) =>
+          `<button type="button" class="chip ${selectedTraits.has(it.key) ? "active" : ""}" data-trait-key="${escapeHtml(it.key)}">
+            <span>${escapeHtml(it.label)}</span><span class="chip-num">${it.count}</span>
+          </button>`;
+
+        if (drawerTab === "top") {
+          body.innerHTML = `<div class="chips">${items.slice(0, 24).map(chipHtml).join("")}</div>`;
+        } else if (drawerTab === "categories") {
+          const groups = new Map();
+          for (const g of TRAIT_CATEGORY_RULES) groups.set(g.name, []);
+          groups.set("سایر مضامین", []);
+          for (const it of items) {
+            const cat = categorizeTrait(it.label);
+            if (!groups.has(cat)) groups.set(cat, []);
+            groups.get(cat).push(it);
+          }
+          body.innerHTML = [...groups.entries()]
+            .filter(([, arr]) => arr.length)
+            .map(([cat, arr]) => {
+              const isOpen = openCategoryName === cat || Boolean(q);
+              return `<div class="cat-accordion ${isOpen ? "open" : ""}">
+                <button type="button" class="cat-accordion-btn" data-cat="${escapeHtml(cat)}"><span>${escapeHtml(cat)}</span><span>${arr.length}</span></button>
+                <div class="cat-accordion-body"><div class="chips">${arr.map(chipHtml).join("")}</div></div>
+              </div>`;
+            })
+            .join("");
+          body.querySelectorAll("[data-cat]").forEach((b) => {
+            b.onclick = () => {
+              openCategoryName = openCategoryName === b.dataset.cat ? "" : b.dataset.cat;
+              renderTraitsDrawer(stats);
+            };
+          });
+        } else {
+          body.innerHTML = `<div class="chips">${items.map(chipHtml).join("")}</div>`;
+        }
+
+        body.querySelectorAll("[data-trait-key]").forEach((b) => {
+          b.onclick = () => {
+            const k = b.dataset.traitKey;
+            if (selectedTraits.has(k)) selectedTraits.delete(k);
+            else selectedTraits.add(k);
+            currentPage = 1;
+            renderEntries();
+          };
+        });
+      }
+
+      function renderFilters() {
+        const entries = activeEntries();
+        const sources = [...new Set(entries.map((e) => e.source).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fa"));
+        const kinds = [...new Set([...DEFAULT_KINDS, ...entries.map((e) => e.kind).filter(Boolean)])].sort((a, b) => a.localeCompare(b, "fa"));
+        const curSrc = el("sourceFilter").value;
+        const curKind = el("kindFilter").value;
+        el("sourceFilter").innerHTML = '<option value="">همهٔ منابع / پدیدآورندگان</option>' + sources.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+        el("sourceFilter").value = sources.includes(curSrc) ? curSrc : "";
+        el("kindFilter").innerHTML = '<option value="">همهٔ انواع محتوا</option>' + kinds.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join("");
+        el("kindFilter").value = kinds.includes(curKind) ? curKind : "";
+      }
+
+      function renderPagination(totalFiltered) {
+        const bar = el("paginationBar");
+        if (!totalFiltered) {
+          bar.style.display = "none";
+          return;
+        }
+        bar.style.display = "flex";
+        const size = pageSize === "all" ? totalFiltered : pageSize;
+        const totalPages = Math.max(1, Math.ceil(totalFiltered / size));
+        currentPage = Math.min(currentPage, totalPages);
+        const start = (currentPage - 1) * size;
+        const end = Math.min(totalFiltered, start + size);
+
+        el("paginationInfo").textContent = `نمایش ${start + 1} تا ${end} از ${totalFiltered} مورد`;
+
+        let btns = `<button type="button" class="small page-btn" ${currentPage <= 1 ? "disabled" : ""} data-p="${currentPage - 1}">قبلی</button>`;
+        const maxVisible = 7;
+        let from = Math.max(1, currentPage - 3);
+        let to = Math.min(totalPages, from + maxVisible - 1);
+        from = Math.max(1, to - maxVisible + 1);
+        for (let p = from; p <= to; p++) {
+          btns += `<button type="button" class="small page-btn ${p === currentPage ? "active" : ""}" data-p="${p}">${p}</button>`;
+        }
+        btns += `<button type="button" class="small page-btn" ${currentPage >= totalPages ? "disabled" : ""} data-p="${currentPage + 1}">بعدی</button>`;
+        el("pageButtons").innerHTML = btns;
+        el("pageButtons").querySelectorAll("[data-p]").forEach((b) => {
+          b.onclick = () => {
+            currentPage = Number(b.dataset.p);
+            renderEntries();
+            el("entriesGrid").scrollIntoView({ behavior: "smooth", block: "start" });
+          };
+        });
+      }
+
+      function buildCollapsedPreviewLines(lines, hits) {
+        if (!hits || hits.size === 0) {
+          return {
+            indices: lines.slice(0, 2).map((_, i) => i),
+            hiddenCount: Math.max(0, lines.length - 2)
+          };
+        }
+        const sortedHits = [...hits].sort((a, b) => a - b);
+        const picked = new Set();
+        for (const hIdx of sortedHits) {
+          if (picked.size >= 4) break;
+          picked.add(hIdx);
+        }
+        const indices = [...picked].sort((a, b) => a - b);
+        return {
+          indices,
+          hiddenCount: Math.max(0, lines.length - indices.length)
+        };
+      }
+
+      function renderEntries() {
+        const entries = activeEntries();
+        const q = normalizePersianText(el("searchInput").value);
+        const src = el("sourceFilter").value;
+        const kind = el("kindFilter").value;
+        const chosen = [...selectedTraits];
+        const stats = buildTraitStats();
+
+        const filtered = entries.filter((e) => {
+          if (src && e.source !== src) return false;
+          if (kind && e.kind !== kind) return false;
+          if (chosen.length) {
+            const set = new Set((e.traits || []).map(normalizePersianText));
+            if (traitMatchMode === "AND" ? !chosen.every((k) => set.has(k)) : !chosen.some((k) => set.has(k))) return false;
+          }
+          if (!q) return true;
+          return normalizePersianText([e.text, e.fullText, e.source, e.edition, e.stance, ...(e.traits || [])].join(" ")).includes(q);
+        });
+
+        renderStats(filtered.length);
+        el("totalTraitsCount").textContent = stats.size.toLocaleString("fa-IR");
+        el("traitMatchBadge").textContent = chosen.length ? `${filtered.length} مرتبط` : `همهٔ شعرها (${entries.length})`;
+        el("clearTraitsBtn").style.display = chosen.length ? "inline-block" : "none";
+        el("selectedTraitsBar").innerHTML = chosen
+          .map((k) => `<button type="button" class="chip active" data-rem-trait="${escapeHtml(k)}">${escapeHtml(stats.get(k)?.label || k)} ✕</button>`)
+          .join("");
+        el("selectedTraitsBar").querySelectorAll("[data-rem-trait]").forEach((b) => {
+          b.onclick = () => {
+            selectedTraits.delete(b.dataset.remTrait);
+            currentPage = 1;
+            renderEntries();
+          };
+        });
+        el("floatingFilterBar").classList.toggle("show", chosen.length > 0);
+        el("floatingFilterText").textContent = `${chosen.length} مضمون · ${filtered.length} نتیجه`;
+        renderTraitsDrawer(stats);
+
+        if (!filtered.length) {
+          el("entriesGrid").innerHTML = `<div class="card"><p class="muted-note" style="margin:0">موردی یافت نشد.</p></div>`;
+          renderPagination(0);
+          return;
+        }
+
+        const size = pageSize === "all" ? filtered.length : pageSize;
+        const pageItems = filtered.slice((currentPage - 1) * size, currentPage * size);
+        const hitQuery = el("ganjoorQueryInput").value.trim() || el("searchInput").value.trim();
+
+        el("entriesGrid").innerHTML = pageItems
+          .map((e) => {
+            const { preamble, lines } = splitPoemSections(e);
+            const hits = getHitLineIndices(lines, hitQuery);
+            const isExpanded = expandedIds.has(e.id);
+            const canCollapse = lines.length > 2;
+            const isSelectorOpen = selectorOpenIds.has(e.id);
+            const pickedSet = selectedVersesByEntry.get(e.id) || new Set();
+
+            let linesHtml = "";
+            let moreHintHtml = "";
+
+            const isGanjoorCard = activeView === "ganjoor";
+            const isOpenForActions = isExpanded || !canCollapse;
+            const canSelectLines = isGanjoorCard && isOpenForActions;
+            const formatVerseLine = (line, i, showSep, forceNum = false) => {
+              const beytNum = (Math.floor(i / 2) + 1).toLocaleString("fa-IR");
+              const showNumber = isGanjoorCard && (i % 2 === 0 || forceNum);
+              const isPicked = pickedSet.has(i);
+              const numHtml = isGanjoorCard ? `<span class="verse-num">${showNumber ? beytNum : ""}</span>` : "";
+              const pickBtnHtml = canSelectLines
+                ? `<button type="button" class="line-pick-btn ${isPicked ? "checked" : ""}" data-line-select="${escapeHtml(e.id)}" data-line-idx="${i}" title="${isPicked ? "لغو انتخاب این مصرع" : "انتخاب این مصرع"}" aria-label="${isPicked ? "لغو انتخاب این مصرع" : "انتخاب این مصرع"}">✓</button>`
+                : "";
+              return `<div class="verse-line ${hits.has(i) ? "hit" : ""} ${isPicked ? "selected-line" : ""} ${showSep ? "beyt-sep" : ""}">${pickBtnHtml}${numHtml}<span class="verse-line-text">${escapeHtml(line)}</span></div>`;
+            };
+
+            if (isExpanded || !canCollapse) {
+              linesHtml = lines
+                .map((line, i) => formatVerseLine(line, i, isGanjoorCard && i % 2 === 1 && i < lines.length - 1, false))
+                .join("");
+            } else {
+              const preview = buildCollapsedPreviewLines(lines, hits);
+              linesHtml = preview.indices
+                .map((i, idx) => {
+                  const prevI = idx > 0 ? preview.indices[idx - 1] : -99;
+                  const sameBeytAsPrev = Math.floor(prevI / 2) === Math.floor(i / 2);
+                  return formatVerseLine(lines[i], i, isGanjoorCard && idx < preview.indices.length - 1, !sameBeytAsPrev);
+                })
+                .join("");
+              if (preview.hiddenCount > 0) {
+                moreHintHtml = `<div class="verse-ellipsis">... (${preview.hiddenCount.toLocaleString("fa-IR")} بیت/خط دیگر — برای دیدن کل شعر کلیک کنید)</div>`;
+              }
+            }
+
+            const selectorHtml = `
+              <div class="verse-selector-toolbar" style="border-bottom:none;padding-bottom:0;justify-content:space-between;align-items:center">
+                <span class="muted-note" style="margin:0;font-weight:600;color:var(--accent)">${pickedSet.size.toLocaleString("fa-IR")} مصرع انتخاب شده</span>
+                <div style="display:flex;gap:5px;flex-wrap:wrap">
+                  <button type="button" class="small" data-select-all="${escapeHtml(e.id)}">انتخاب کل شعر</button>
+                  <button type="button" class="small" data-select-none="${escapeHtml(e.id)}">پاک کردن</button>
+                  <button type="button" class="small danger" data-close-selector="${escapeHtml(e.id)}">بستن</button>
+                </div>
+              </div>
+            `;
+
+            const tagsHtml = (e.traits || [])
+              .map((t) => {
+                const k = normalizePersianText(t);
+                return `<button type="button" class="tag-btn ${selectedTraits.has(k) ? "active" : ""}" data-tag="${escapeHtml(k)}">${escapeHtml(t)}</button>`;
+              })
+              .join("");
+
+            const isGanjoor = activeView === "ganjoor";
+            const showGanjoorActions = isGanjoor && isOpenForActions;
+            const actionsHtml = isGanjoor
+              ? showGanjoorActions
+                ? `
+                  <button type="button" class="small" data-open-selector="${escapeHtml(e.id)}">${isSelectorOpen ? "بستن انتخاب بیت" : "انتخاب بیت‌ها"}</button>
+                  <button type="button" class="small primary" data-send-excerpt="${escapeHtml(e.id)}">ارسال به گزیده‌ها</button>
+                  <button type="button" class="small gold" data-send-full="${escapeHtml(e.id)}">ارسال به شعر کامل</button>
+                  ${e.url ? `<a class="small" href="${escapeHtml(e.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border:1px solid var(--border);padding:5px 10px;border-radius:8px;color:var(--text)">گنجور</a>` : ""}
+                `
+                : ""
+              : `
+                <button type="button" class="small" data-edit="${escapeHtml(e.id)}">ویرایش</button>
+                <button type="button" class="small danger" data-delete="${escapeHtml(e.id)}">حذف</button>
+              `;
+
+            const showCopyShare = !isGanjoor || isOpenForActions;
+
+            return `
+              <article class="card ${isGanjoor ? "ganjoor-result-card" : ""} ${isExpanded ? "is-expanded" : ""}">
+                <div class="meta-top">
+                  <span class="kind-badge">${escapeHtml(e.kind)}</span>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span>${escapeHtml(e.stance || "")}</span>
+                    ${canCollapse ? `<button type="button" class="small" data-toggle-expand="${escapeHtml(e.id)}" style="padding:2px 8px;font-size:0.72rem">${isExpanded ? "بستن" : "کل شعر"}</button>` : ""}
+                  </div>
+                </div>
+                <div class="verse-wrap" data-toggle-verse="${escapeHtml(e.id)}" title="${isExpanded ? "برای بستن روی متن بزنید — برای انتخاب مصرع از مربع کنار خط استفاده کنید" : "برای باز شدن کل شعر کلیک کنید"}">
+                  ${isExpanded && preamble ? `<div class="muted-note" style="margin:0 0 6px;padding:4px 8px;background:rgba(176,141,87,0.09);border-right:3px solid var(--gold);border-radius:6px;font-size:0.78rem;color:#5c4318">${escapeHtml(preamble)}</div>` : ""}
+                  <div class="verse-lines">${linesHtml}</div>
+                  ${moreHintHtml}
+                </div>
+                ${isOpenForActions ? `<div class="verse-selector ${isSelectorOpen ? "open" : ""}">${selectorHtml}</div>` : ""}
+                <div class="tags">${tagsHtml}</div>
+                <div class="source-box">
+                  <div class="source-row">
+                    <div class="source-meta">${
+                      isGanjoor
+                        ? `<div><strong>${escapeHtml(e.locationPath || e.source)}</strong></div>${e.edition ? `<div class="muted-note" style="margin:2px 0 0;font-size:0.78rem">${escapeHtml(e.edition)}</div>` : ""}`
+                        : `<strong>${escapeHtml(e.source)}</strong>${e.edition ? ` · <span>${escapeHtml(e.edition)}</span>` : ""}`
+                    }</div>
+                    ${showCopyShare ? `<div class="source-row-btns">
+                      <button type="button" class="small" data-copy="${escapeHtml(e.id)}">کپی</button>
+                      <button type="button" class="small gold" data-share="${escapeHtml(e.id)}">اشتراک‌گذاری</button>
+                    </div>` : ""}
+                  </div>
+                  ${actionsHtml ? `<div class="card-actions">${actionsHtml}</div>` : ""}
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        renderPagination(filtered.length);
+
+        el("entriesGrid").querySelectorAll("[data-line-select]").forEach((lineEl) => {
+          lineEl.onclick = (ev) => {
+            ev.stopPropagation();
+            const id = lineEl.dataset.lineSelect;
+            const idx = Number(lineEl.dataset.lineIdx);
+            if (!expandedIds.has(id)) {
+              expandedIds.add(id);
+              renderEntries();
+              return;
+            }
+            selectorOpenIds.add(id);
+            const set = selectedVersesByEntry.get(id) || new Set();
+            if (set.has(idx)) set.delete(idx);
+            else set.add(idx);
+            selectedVersesByEntry.set(id, set);
+            renderEntries();
+          };
+        });
+
+        el("entriesGrid").querySelectorAll("[data-close-selector]").forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.closeSelector;
+            selectorOpenIds.delete(id);
+            renderEntries();
+          };
+        });
+
+        const toggleCardExpand = async (id) => {
+          if (expandedIds.has(id)) {
+            expandedIds.delete(id);
+            renderEntries();
+            return;
+          }
+          expandedIds.add(id);
+          renderEntries();
+          if (activeView === "ganjoor") {
+            const item = ganjoorState.entries.find((x) => x.id === id);
+            if (item && item.poemId && !item._versesEnriched) {
+              await enrichGanjoorMetadata(item);
+              renderEntries();
+            }
+          }
+        };
+
+        el("entriesGrid").querySelectorAll("[data-toggle-expand]").forEach((btn) => {
+          btn.onclick = () => toggleCardExpand(btn.dataset.toggleExpand);
+        });
+
+        el("entriesGrid").querySelectorAll("[data-toggle-verse]").forEach((box) => {
+          box.onclick = (ev) => {
+            if (ev.target.closest("[data-line-select]")) return;
+            toggleCardExpand(box.dataset.toggleVerse);
+          };
+        });
+
+        el("entriesGrid").querySelectorAll("[data-tag]").forEach((btn) => {
+          btn.onclick = () => {
+            const k = btn.dataset.tag;
+            if (selectedTraits.has(k)) selectedTraits.delete(k);
+            else selectedTraits.add(k);
+            currentPage = 1;
+            renderEntries();
+          };
+        });
+
+        el("entriesGrid").querySelectorAll("[data-open-selector]").forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.openSelector;
+            if (selectorOpenIds.has(id)) selectorOpenIds.delete(id);
+            else selectorOpenIds.add(id);
+            renderEntries();
+          };
+        });
+
+        el("entriesGrid").querySelectorAll("[data-select-all]").forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.selectAll;
+            const item = ganjoorState.entries.find((x) => x.id === id);
+            if (!item) return;
+            const { lines } = splitPoemSections(item);
+            selectedVersesByEntry.set(id, new Set(lines.map((_, i) => i)));
+            renderEntries();
+          };
+        });
+
+        el("entriesGrid").querySelectorAll("[data-select-none]").forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.selectNone;
+            selectedVersesByEntry.set(id, new Set());
+            renderEntries();
+          };
+        });
+
+        el("entriesGrid").querySelectorAll("[data-pick-verse]").forEach((chk) => {
+          chk.onchange = () => {
+            const id = chk.dataset.pickVerse;
+            const idx = Number(chk.dataset.idx);
+            const set = selectedVersesByEntry.get(id) || new Set();
+            if (chk.checked) set.add(idx);
+            else set.delete(idx);
+            selectedVersesByEntry.set(id, set);
+          };
+        });
+
+        el("entriesGrid").querySelectorAll("[data-send-excerpt]").forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.sendExcerpt;
+            const item = ganjoorState.entries.find((x) => x.id === id);
+            if (!item) return;
+            const { lines } = splitPoemSections(item);
+            const picked = selectedVersesByEntry.get(id);
+            const chosenText = picked && picked.size
+              ? [...picked].sort((a, b) => a - b).map((i) => lines[i]).filter(Boolean).join("\n")
+              : item.fullText || item.text;
+            openModal({ ...item, id: "", bucket: "excerpts", text: chosenText });
+          };
+        });
+
+        el("entriesGrid").querySelectorAll("[data-send-full]").forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.sendFull;
+            const item = ganjoorState.entries.find((x) => x.id === id);
+            if (!item) return;
+            openModal({ ...item, id: "", bucket: "full", text: item.fullText || item.text });
+          };
+        });
+
+        el("entriesGrid").querySelectorAll("[data-copy]").forEach((btn) => {
+          btn.onclick = async () => {
+            const item = entries.find((x) => x.id === btn.dataset.copy);
+            if (!item) return;
+            if (item.poemId && (!item.source || item.source === "گنجور")) await enrichGanjoorMetadata(item);
+            const { lines } = splitPoemSections(item);
+            const picked = selectedVersesByEntry.get(item.id);
+            const textToCopy = picked && picked.size
+              ? [...picked].sort((a, b) => a - b).map((i) => lines[i]).filter(Boolean).join("\n")
+              : (item.fullText || item.text);
+            const authorMeta = item.edition ? `${item.source} (${item.edition})` : item.source;
+            await navigator.clipboard.writeText(`${textToCopy}\n— ${authorMeta}\nاطلس معانی`);
+            showToast(picked && picked.size ? "ابیات انتخاب‌شده کپی شدند." : "کپی شد.");
+          };
+        });
+
+        el("entriesGrid").querySelectorAll("[data-share]").forEach((btn) => {
+          btn.onclick = () => {
+            const item = entries.find((x) => x.id === btn.dataset.share);
+            if (item) openShareModal(item);
+          };
+        });
+
+        el("entriesGrid").querySelectorAll("[data-edit]").forEach((btn) => {
+          btn.onclick = () => {
+            const item = state.entries.find((x) => x.id === btn.dataset.edit);
+            if (item) openModal(item);
+          };
+        });
+
+        el("entriesGrid").querySelectorAll("[data-delete]").forEach((btn) => {
+          btn.onclick = () => {
+            state.entries = state.entries.filter((x) => x.id !== btn.dataset.delete);
+            saveState();
+            renderAll();
+            showToast("حذف شد.");
+          };
+        });
+      }
+
+      function openModal(entry = null) {
+        el("editingId").value = entry?.id || "";
+        el("bucketInput").value = entry?.bucket ? getEntryBucket(entry) : activePersonalBucket;
+        el("modalTitle").textContent = entry?.id
+          ? "ویرایش شعر"
+          : entry
+            ? entry.bucket === "full"
+              ? "افزودن به شعر کامل (مخزن شخصی)"
+              : "افزودن به گزیده‌ها (مخزن شخصی)"
+            : "ثبت شعر جدید";
+        el("kindInput").value = entry?.kind || "شعر";
+        el("sourceInput").value = entry?.source || "";
+        el("editionInput").value = entry?.edition || "";
+        el("stanceInput").value = entry?.stance || "";
+        el("textInput").value = entry?.text || "";
+        el("traitsInput").value = (entry?.traits || []).join("، ");
+        populateModalSuggestions();
+        el("addModal").classList.add("open");
+      }
+
+      function setActiveView(view) {
+        activeView = view;
+        currentPage = 1;
+        el("stagePersonalBtn").classList.toggle("active", view === "personal");
+        el("stageGanjoorBtn").classList.toggle("active", view === "ganjoor");
+        el("ganjoorBar").classList.toggle("open", view === "ganjoor");
+        el("personalSubtabs").style.display = view === "personal" ? "inline-flex" : "none";
+        if (view === "ganjoor") {
+          populateGanjoorTraitSelect();
+          if (!ganjoorPoets.length) loadGanjoorPoets();
+        }
+        renderAll();
+      }
+
+      function downloadJson(filename, payload) {
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function renderAll() {
+        updatePersonalTabCounts();
+        if (activeView === "ganjoor") populateGanjoorTraitSelect();
+        renderFilters();
+        renderEntries();
+      }
+
+      el("stagePersonalBtn").onclick = () => setActiveView("personal");
+      el("stageGanjoorBtn").onclick = () => setActiveView("ganjoor");
+
+      el("subtabExcerptsBtn").onclick = () => {
+        activePersonalBucket = "excerpts";
+        el("subtabExcerptsBtn").classList.add("active");
+        el("subtabFullBtn").classList.remove("active");
+        currentPage = 1;
+        renderAll();
+      };
+      el("subtabFullBtn").onclick = () => {
+        activePersonalBucket = "full";
+        el("subtabFullBtn").classList.add("active");
+        el("subtabExcerptsBtn").classList.remove("active");
+        currentPage = 1;
+        renderAll();
+      };
+
+      el("traitsInput").addEventListener("input", renderModalTraitChips);
+
+      el("ganjoorPoetSearchInput").addEventListener("focus", () => {
+        renderPoetDropdown(el("ganjoorPoetSearchInput").value);
+        el("ganjoorPoetDropdown").classList.add("open");
+      });
+      el("ganjoorPoetSearchInput").addEventListener("input", (ev) => {
+        selectedPoetId = "";
+        renderPoetDropdown(ev.target.value);
+        el("ganjoorPoetDropdown").classList.add("open");
+      });
+      document.addEventListener("click", (ev) => {
+        if (!ev.target.closest("#poetPicker")) el("ganjoorPoetDropdown").classList.remove("open");
+      });
+
+      el("ganjoorSearchBtn").onclick = () => searchGanjoor();
+      el("ganjoorRandomBtn").onclick = fetchRandomGanjoorPoem;
+      el("ganjoorClearCacheBtn").onclick = () => {
+        currentSearchToken++;
+        ganjoorState = { entries: [], totalCount: 0 };
+        saveGanjoorState();
+        renderAll();
+      };
+
+      el("pageSizeSelect").onchange = (ev) => {
+        pageSize = ev.target.value === "all" ? "all" : Number(ev.target.value);
+        currentPage = 1;
+        renderEntries();
+      };
+
+      el("toggleTraitsDrawerBtn").onclick = () => el("traitsDrawer").classList.toggle("open");
+      el("drawerTabs").querySelectorAll("[data-tab]").forEach((b) => {
+        b.onclick = () => {
+          drawerTab = b.dataset.tab;
+          el("drawerTabs").querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("active", x === b));
+          renderTraitsDrawer(buildTraitStats());
+        };
+      });
+      el("traitSearchInput").oninput = () => renderTraitsDrawer(buildTraitStats());
+      el("traitModeToggle").querySelectorAll("button").forEach((b) => {
+        b.onclick = () => {
+          traitMatchMode = b.dataset.mode;
+          el("traitModeToggle").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+          renderEntries();
+        };
+      });
+      el("clearTraitsBtn").onclick = el("floatingClearBtn").onclick = () => {
+        selectedTraits.clear();
+        renderEntries();
+      };
+      el("floatingScrollBtn").onclick = () => el("entriesGrid").scrollIntoView({ behavior: "smooth" });
+
+      el("searchInput").oninput = () => {
+        currentPage = 1;
+        renderEntries();
+      };
+      el("sourceFilter").onchange = el("kindFilter").onchange = () => {
+        currentPage = 1;
+        renderEntries();
+      };
+
+      el("openAddBtn").onclick = () => openModal(null);
+      el("closeModalBtn").onclick = () => el("addModal").classList.remove("open");
+      el("entryForm").onsubmit = (ev) => {
+        ev.preventDefault();
+        const editId = el("editingId").value;
+        const item = {
+          id: editId || String(Date.now()),
+          bucket: el("bucketInput").value === "full" ? "full" : "excerpts",
+          kind: el("kindInput").value.trim() || "شعر",
+          source: el("sourceInput").value.trim(),
+          edition: el("editionInput").value.trim(),
+          stance: el("stanceInput").value.trim(),
+          text: el("textInput").value.trim(),
+          traits: dedupeTraits(splitCommaList(el("traitsInput").value))
+        };
+        if (editId) {
+          const i = state.entries.findIndex((x) => x.id === editId);
+          if (i !== -1) state.entries[i] = item;
+        } else {
+          state.entries.unshift(item);
+        }
+        saveState();
+        el("addModal").classList.remove("open");
+        updatePersonalTabCounts();
+        if (activeView === "personal") renderAll();
+        showToast(item.bucket === "full" ? "در بخش «شعر کامل» ذخیره شد." : "در بخش «گزیده‌ها» ذخیره شد.");
+      };
+
+      /* اکشن‌های مودال اشتراک‌گذاری */
+      el("closeShareModalBtn").onclick = () => el("shareModal").classList.remove("open");
+      el("shareSelectAllBtn").onclick = () => {
+        if (!currentShareItem) return;
+        const { lines } = splitPoemSections(currentShareItem);
+        shareSelectedIndices = new Set(lines.map((_, i) => i));
+        renderShareSelectorList(currentShareItem);
+        renderShareCanvas(currentShareItem);
+      };
+      el("shareSelectHitBtn").onclick = () => {
+        if (!currentShareItem) return;
+        const { lines } = splitPoemSections(currentShareItem);
+        const hitQuery = el("ganjoorQueryInput").value.trim() || el("searchInput").value.trim();
+        const hits = getHitLineIndices(lines, hitQuery);
+        shareSelectedIndices = hits.size ? new Set(hits) : new Set(lines.slice(0, 1).map((_, i) => i));
+        renderShareSelectorList(currentShareItem);
+        renderShareCanvas(currentShareItem);
+      };
+      el("shareSelectNoneBtn").onclick = () => {
+        if (!currentShareItem) return;
+        shareSelectedIndices = new Set();
+        renderShareSelectorList(currentShareItem);
+        renderShareCanvas(currentShareItem);
+      };
+
+      el("shareTextBtn").onclick = async () => {
+        if (!currentShareItem) return;
+        const txt = `${getShareText(currentShareItem)}\n— ${currentShareItem.source}${currentShareItem.edition ? ` (${currentShareItem.edition})` : ""}\nاطلس معانی`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: "اطلس معانی", text: txt });
+            return;
+          } catch {}
+        }
+        await navigator.clipboard.writeText(txt);
+        showToast("متن برای اشتراک‌گذاری کپی شد.");
+      };
+      el("downloadImageBtn").onclick = () => {
+        const canvas = el("shareCanvas");
+        const a = document.createElement("a");
+        a.download = "atlas-e-maani-poem.png";
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+        showToast("تصویر دانلود شد.");
+      };
+      el("shareImageBtn").onclick = async () => {
+        const canvas = el("shareCanvas");
+        canvas.toBlob(async (blob) => {
+          if (!blob) return;
+          const file = new File([blob], "atlas-e-maani-poem.png", { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ files: [file], title: "اطلس معانی" });
+              return;
+            } catch {}
+          }
+          const a = document.createElement("a");
+          a.download = "atlas-e-maani-poem.png";
+          a.href = URL.createObjectURL(blob);
+          a.click();
+          showToast("مرورگر اشتراک مستقیم فایل را پشتیبانی نکرد؛ تصویر دانلود شد.");
+        }, "image/png");
+      };
+
+      el("exportPersonalJsonBtn").onclick = () => {
+        downloadJson("atlas-personal.json", { scope: "personal", entries: state.entries });
+        showToast("JSON مخزن شخصی دانلود شد.");
+      };
+      el("exportGanjoorJsonBtn").onclick = () => {
+        downloadJson("atlas-ganjoor.json", { scope: "ganjoor", entries: ganjoorState.entries });
+        showToast("JSON پردهٔ گنجور دانلود شد.");
+      };
+
+      el("importJsonBtn").onclick = () => el("importFileInput").click();
+      el("importFileInput").onchange = async (ev) => {
+        const f = ev.target.files?.[0];
+        if (!f) return;
+        const parsed = JSON.parse(await f.text());
+        const arr = (Array.isArray(parsed) ? parsed : parsed?.entries || []).map((e) => ({ ...e, bucket: getEntryBucket(e) }));
+        state.entries = [...arr, ...state.entries];
+        saveState();
+        renderAll();
+        showToast("ورودی مخزن شخصی انجام شد.");
+      };
+
+      el("ganjoorImportJsonBtn").onclick = () => el("importGanjoorFileInput").click();
+      el("importGanjoorFileInput").onchange = async (ev) => {
+        const f = ev.target.files?.[0];
+        if (!f) return;
+        const parsed = JSON.parse(await f.text());
+        const arr = Array.isArray(parsed) ? parsed : parsed?.entries || parsed?.items || [];
+        ganjoorState.entries = arr.map((it, i) => (it.fullText || it.text ? it : mapGanjoorSearchItem(it, i, "", "")));
+        saveGanjoorState();
+        setActiveView("ganjoor");
+        showToast("ورودی گنجور انجام شد.");
+      };
+
+      el("openAiSettingsBtn").onclick = () => {
+        el("aiProvider").value = aiConfig.provider || "gemini";
+        el("aiModel").value = aiConfig.model || "gemini-2.5-flash-lite";
+        el("aiKey").value = aiConfig.apiKey || "";
+        el("aiModal").classList.add("open");
+      };
+      el("closeAiModalBtn").onclick = () => el("aiModal").classList.remove("open");
+      el("saveAiBtn").onclick = () => {
+        aiConfig = { provider: el("aiProvider").value, model: el("aiModel").value.trim(), apiKey: el("aiKey").value.trim() };
+        localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(aiConfig));
+        el("aiModal").classList.remove("open");
+        showToast("ذخیره شد.");
+      };
+
+      /* بررسی نسخه و نمایش نوار به‌روزرسانی در بالای صفحه */
+      const APP_VERSION = "2026.12.26.5";
+      const VERSION_STORAGE_KEY = "atlas_e_maani_version";
+      function checkAppUpdate() {
+        const banner = el("updateBanner");
+        const applyBtn = el("applyUpdateBtn");
+        if (!banner || !applyBtn) return;
+
+        const savedVersion = localStorage.getItem(VERSION_STORAGE_KEY);
+        if (savedVersion !== APP_VERSION) {
+          el("updateBannerText").textContent = "نسخهٔ جدید «اطلس معانی» آماده است.";
+          banner.classList.add("show");
+        }
+
+        if (location.protocol === "http:" || location.protocol === "https:") {
+          fetch(location.href.split("#")[0], { method: "HEAD", cache: "no-store" })
+            .then((res) => {
+              const serverTag = res.headers.get("etag") || res.headers.get("last-modified");
+              const lastTagKey = "atlas_e_maani_server_tag";
+              const prevTag = localStorage.getItem(lastTagKey);
+              if (serverTag) {
+                if (prevTag && prevTag !== serverTag) {
+                  el("updateBannerText").textContent = "نسخهٔ جدید سایت منتشر شده است.";
+                  banner.classList.add("show");
+                }
+                localStorage.setItem(lastTagKey, serverTag);
+              }
+            })
+            .catch(() => {});
+        }
+
+        applyBtn.onclick = () => {
+          localStorage.setItem(VERSION_STORAGE_KEY, APP_VERSION);
+          banner.classList.remove("show");
+          if ("caches" in window) {
+            caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).finally(() => location.reload());
+          } else {
+            location.reload();
+          }
+        };
+      }
+
+      renderAll();
+      checkAppUpdate();
+    </script>
+  </body>
+</html>
