@@ -1,1 +1,44 @@
+name: get-epubs
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download
+        run: |
+          cat > get.py <<'PY'
+          import re,io,os,json,time,zipfile,urllib.request as u
+          from urllib.parse import urljoin,quote
+          def get(url):
+              for i in range(3):
+                  try: return u.urlopen(u.Request(url,headers={"User-Agent":"atlas-e-maani"}),timeout=90).read()
+                  except Exception as e: err=e; time.sleep(3)
+              raise err
+          base="https://epub.ganjoor.net/"
+          links=sorted(set(re.findall(r'href=["\']([^"\']+\.epub)["\']',get(base).decode("utf-8"))))
+          os.makedirs("epub",exist_ok=True); out=[]
+          for l in links:
+              try:
+                  data=get(quote(urljoin(base,l),safe=":/%")); z=zipfile.ZipFile(io.BytesIO(data))
+                  ncx=next(n for n in z.namelist() if n.endswith("ncx"))
+                  name=re.search(r"<docAuthor>\s*<text>(.*?)</text>",z.read(ncx).decode("utf-8-sig"),re.S).group(1).strip()
+                  f=l.split("/")[-1]; open("epub/"+f,"wb").write(data)
+                  out.append({"name":name,"file":f,"kb":len(data)//1024})
+              except Exception as e: print("skip",l,e)
+              time.sleep(0.3)
+          assert out,"nothing downloaded"
+          json.dump(out,open("epub/list.json","w"),ensure_ascii=False)
+          print(len(out))
+          PY
+          python get.py
+      - name: commit
+        run: |
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add epub
+          git commit -m "add epubs" || exit 0
+          git push
 
