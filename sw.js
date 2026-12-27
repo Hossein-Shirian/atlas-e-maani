@@ -1,5 +1,5 @@
-const C="atlas-v1";
-self.addEventListener("install",()=>self.skipWaiting());
+const C="atlas-v2";
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","offline.html"])));});
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 self.addEventListener("fetch",e=>{
   const r=e.request;
@@ -7,5 +7,5 @@ self.addEventListener("fetch",e=>{
   e.respondWith(fetch(r).then(res=>{
     if(res.ok){const copy=res.clone();caches.open(C).then(c=>c.put(r,copy));}
     return res;
-  }).catch(()=>caches.match(r)));
+  }).catch(()=>caches.match(r,{ignoreSearch:true})));
 });

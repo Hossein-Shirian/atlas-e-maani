@@ -1,0 +1,50 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>کتابخانهٔ آفلاین</title>
+<style>body{margin:0;padding:12px;background:#14213d;color:#f5ecd7;font:16px/2 Vazirmatn,Tahoma,sans-serif}a{color:#f1d488}input{width:100%;box-sizing:border-box;padding:10px;font:inherit}button{font:inherit;background:#d4af5a;color:#14213d;border:0;border-radius:8px;padding:2px 12px;margin-inline-start:6px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #ffffff22;padding:8px 0}pre{font:inherit;white-space:pre-wrap;text-align:center}</style></head><body>
+<a href="index.html">بازگشت به سایت</a>
+<h2>کتابخانهٔ آفلاین</h2><p id="st"></p><input id="q" placeholder="جست‌وجوی نام شاعر"><div id="list"></div>
+<script>
+const API="https://api.ganjoor.net/api/ganjoor",$=i=>document.getElementById(i);
+let db,poets=[],saved={},busy=false,stop=false;
+const done=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const store=(n,m="readonly")=>db.transaction(n,m).objectStore(n);
+async function get(u){for(let i=0;;i++){try{const r=await fetch(API+u);if(!r.ok)throw Error(r.status);return await r.json()}catch(e){if(i>=2)throw e;await new Promise(s=>setTimeout(s,1500*(i+1)))}}}
+function row(text,...btns){const d=document.createElement("div");d.className="row";const s=document.createElement("span");s.textContent=text;const g=document.createElement("span");for(const[t,f]of btns){const b=document.createElement("button");b.textContent=t;b.onclick=f;g.append(b)}d.append(s,g);$("list").append(d);return d}
+function render(){$("list").innerHTML="";$("q").hidden=false;const q=$("q").value.trim();
+  for(const p of [...poets].sort((a,b)=>!!saved[b.id]-!!saved[a.id])){if(q&&!p.name.includes(q))continue;const s=saved[p.id];
+    if(!s)row(p.name,["دانلود",()=>download(p)]);
+    else row(p.name+" ("+s.count.toLocaleString("fa-IR")+(s.full?" شعر)":" شعر، ناقص)"),["خواندن",()=>openPoet(p)],s.full?["حذف",()=>remove(p)]:["ادامه",()=>download(p)])}}
+async function download(p){
+  if(busy)return alert("یک دانلود در حال انجام است");busy=true;stop=false;
+  const st=$("st"),show=t=>{st.textContent=p.name+": "+t+" ";const b=document.createElement("button");b.textContent="توقف";b.onclick=()=>stop=true;st.append(b)};
+  let n=0;
+  try{navigator.storage?.persist?.();
+    const have=new Set(await done(store("poems").index("poet").getAllKeys(p.id)));n=have.size;
+    const root=(await get("/poet/"+p.id)).cat,queue=[root.id],ids=[];
+    while(queue.length&&!stop){show("خواندن فهرست… "+ids.length);const c=(await get("/cat/"+queue.shift()+"?poems=true")).cat;
+      for(const k of c.children||[])queue.push(k.id);for(const m of c.poems||[])ids.push({id:m.id,cat:c.title})}
+    const todo=ids.filter(x=>!have.has(x.id));
+    const work=async()=>{while(todo.length&&!stop){const x=todo.shift(),m=await get("/poem/"+x.id);
+      await done(store("poems","readwrite").put({id:x.id,poet:p.id,title:m.fullTitle||m.title,text:(m.verses||[]).map(v=>v.text).join("\n")}));
+      n++;show(n+" از "+ids.length)}};
+    await Promise.all([work(),work(),work()]);
+    st.textContent=stop?"متوقف شد":"دانلود "+p.name+" کامل شد";
+  }catch(e){stop=true;st.textContent="دانلود قطع شد؛ «ادامه» را بزنید."}
+  n=await done(store("poems").index("poet").count(p.id));
+  if(n){saved[p.id]={id:p.id,name:p.name,count:n,full:!stop};await done(store("poets","readwrite").put(saved[p.id]))}
+  busy=false;render()}
+async function remove(p){if(!confirm("آثار "+p.name+" حذف شود؟"))return;
+  for(const k of await done(store("poems").index("poet").getAllKeys(p.id)))await done(store("poems","readwrite").delete(k));
+  await done(store("poets","readwrite").delete(p.id));delete saved[p.id];render()}
+async function openPoet(p){const all=await done(store("poems").index("poet").getAll(p.id));$("q").hidden=true;
+  const view=(term,max)=>{$("list").innerHTML="";row(p.name,["فهرست شاعران",render],["جست‌وجو",()=>{const t=prompt("واژه یا عبارت:",term);if(t!==null)view(t.trim(),100)}]);
+    const found=all.filter(m=>!term||(m.title+m.text).includes(term));
+    for(const m of found.slice(0,max))row(m.title,["باز کن",()=>{$("list").innerHTML="";row(m.title,["بازگشت",()=>view(term,max)]);const t=document.createElement("pre");t.textContent=m.text;$("list").append(t);scrollTo(0,0)}]);
+    if(found.length>max)row("",["موارد بیشتر",()=>view(term,max+100)])};
+  view("",100)}
+$("q").oninput=render;
+(async()=>{const o=indexedDB.open("atlas-offline",1);o.onupgradeneeded=()=>{o.result.createObjectStore("poets",{keyPath:"id"});o.result.createObjectStore("poems",{keyPath:"id"}).createIndex("poet","poet")};db=await done(o);
+  for(const s of await done(store("poets").getAll()))saved[s.id]=s;
+  try{poets=await get("/poets");localStorage.setItem("atlas_poets",JSON.stringify(poets.map(p=>({id:p.id,name:p.name}))))}
+  catch(e){try{poets=JSON.parse(localStorage.getItem("atlas_poets"))||Object.values(saved)}catch(x){poets=Object.values(saved)}}
+  render()})();
+</script></body></html>
