@@ -49,8 +49,9 @@ const metas=async()=>{let m=await run("m","readonly",s=>s.getAll());const have=n
 const load=id=>run("p","readonly",s=>s.get(id));
 const del=async id=>{await run("p","readwrite",s=>s.delete(id));await run("m","readwrite",s=>s.delete(id));};
 const poetList=()=>{try{return JSON.parse(localStorage.getItem("atlas_poets"))||[]}catch{return[]}};
-const same=(p,x)=>x.fullUrl===p.slug||key(x.name)===key(p.name);
-const realId=p=>poetList().find(x=>same(p,x))?.id??p.id;
+const same=(c,x)=>{const n=key(c.name),url=c.slug||(c.file?"/"+c.file.replace(".epub",""):"");return (url&&x.fullUrl===url)||key(x.name)===n||key(x.nickname||"")===n};
+const match=(c,list)=>{const hit=list.find(x=>same(c,x));if(hit)return hit;const near=list.filter(x=>key(x.name).startsWith(key(c.name))&&x.name.startsWith(c.name+" "));return near.length===1?near[0]:undefined};
+const realId=p=>match(p,poetList())?.id??p.id;
 const json=x=>new Response(JSON.stringify(x),{headers:{"Content-Type":"application/json"}});
 const full=(m,p)=>({...m,poet:{id:realId(p),name:p.name},plainText:m.verses.join("\n"),verses:m.verses.map(text=>({text}))});
 const give=(m,p)=>{seen.set(m.id,full(m,p));return seen.get(m.id)};
@@ -61,7 +62,7 @@ const hid=n=>-[...key(n)].reduce((h,c)=>(h*31+c.charCodeAt(0))%1e9,7);
 async function grab(c){
   const r=await net("epub/"+c.file);if(!r.ok)throw Error("دانلود "+c.name+" انجام نشد");
   const p=await parse(await r.blob()),x=meta(p),m=await metas();
-  p.id=x.id=m.find(y=>key(y.name)===key(p.name))?.id??poetList().find(y=>same(x,y))?.id??-p.poems[0].id;
+  p.id=x.id=m.find(y=>key(y.name)===key(p.name))?.id??match(x,poetList())?.id??-p.poems[0].id;
   await run("p","readwrite",s=>s.put(p));await run("m","readwrite",s=>s.put(x));return x;
 }
 window.fetch=async(input,opt)=>{
@@ -71,7 +72,7 @@ window.fetch=async(input,opt)=>{
   let local=[];try{local=await metas()}catch{}
   if(path==="/poets"){
     let d;try{d=await loadPoets(opt)}catch{d=poetList()}
-    for(const c of[...local,...(await catalog()||[])])if(!d.some(x=>key(x.name)===key(c.name)||(c.slug&&x.fullUrl===c.slug)))d.push({id:hid(c.name),name:c.name,fullUrl:c.slug||""});
+    for(const c of[...local,...(await catalog()||[])])if(!match(c,d))d.push({id:hid(c.name),name:c.name,fullUrl:c.slug||""});
     return json(d);
   }
   const id=path.match(/^\/poem\/(\d+)$/)?.[1];
@@ -80,7 +81,7 @@ window.fetch=async(input,opt)=>{
   const pid=q.get("poetId"),any=!pid||pid==="0";
   let mine=any?local:local.filter(p=>[realId(p),p.id,hid(p.name)].map(String).includes(pid));
   if(!mine.length&&!any){
-    const name=poetList().find(x=>String(x.id)===pid)?.name,c=(await catalog()||[]).find(c=>String(hid(c.name))===pid||(name&&key(c.name)===key(name)));
+    const list=poetList(),c=(await catalog()||[]).find(c=>String(hid(c.name))===pid||String(match(c,list)?.id)===pid);
     if(c&&(+pid<0||!navigator.onLine))mine=[await grab(c)];
   }
   if(!mine.length){
@@ -126,7 +127,7 @@ addEventListener("DOMContentLoaded",()=>{
   let catalog=[],busy=false,stop=false,size=19;
   const screen=(t,onBack,list)=>{title.textContent=t;back.textContent=onBack?"بازگشت":"بستن";back.onclick=onBack||(()=>location.reload());find.hidden=all.hidden=msg.hidden=!list;main.textContent="";main.scrollTop=0};
   const row=(text,note,click,btn)=>{const r=el("div","","row"),s=el("span",text,"",click);if(note)s.append(el("small",note));r.append(s);if(btn)r.append(btn);main.append(r)};
-  const save=async file=>{const p=await parse(file),m=await metas(),x=meta(p);p.id=x.id=m.find(y=>key(y.name)===key(p.name))?.id??poetList().find(y=>same(x,y))?.id??-p.poems[0].id;await run("p","readwrite",s=>s.put(p));await run("m","readwrite",s=>s.put(x));};
+  const save=async file=>{const p=await parse(file),m=await metas(),x=meta(p);p.id=x.id=m.find(y=>key(y.name)===key(p.name))?.id??match(x,poetList())?.id??-p.poems[0].id;await run("p","readwrite",s=>s.put(p));await run("m","readwrite",s=>s.put(x));};
   const get=async c=>{const r=await fetch("epub/"+c.file);if(!r.ok)throw Error(r.status);await save(await r.blob())};
   async function home(){
     screen("محتوای آفلاین",null,true);
