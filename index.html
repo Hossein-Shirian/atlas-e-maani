@@ -1991,6 +1991,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
     </style>
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#14213d" />
+    <script src="offline.js"></script>
   </head>
   <body>
     <div class="update-banner" id="updateBanner" role="status" aria-live="polite">
@@ -5736,7 +5737,6 @@ el("ganjoorSearchBtn").onclick = () => searchGanjoor();
       try { if (localStorage.getItem("atlas_guide_closed")) el("guide").remove(); } catch {}
       el("guideClose")?.addEventListener("click", () => { el("guide").remove(); try { localStorage.setItem("atlas_guide_closed", "1"); } catch {} });
     </script>
-  <a href="offline.html" style="position:fixed;bottom:16px;left:16px;z-index:9999;background:#14213d;color:#f1d488;border:1px solid #d4af5a;border-radius:24px;padding:10px 16px;text-decoration:none">کتابخانهٔ آفلاین</a>
-<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+  <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
   </body>
 </html>
