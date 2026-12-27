@@ -105,11 +105,11 @@ window.fetch=async(input,opt)=>{
 function nav(){
   const anchor=document.getElementById("ganjoorSearchBtn");if(!anchor)return;
   let box=document.getElementById("atlasNav");
-  if(!box){box=document.createElement("span");box.id="atlasNav";anchor.after(box)}
+  if(!box){box=document.createElement("div");box.id="atlasNav";box.style.cssText="position:fixed;bottom:76px;left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:9997;direction:rtl";document.body.append(box)}
   box.textContent="";
   for(const[label,step,on]of[["۱۰۰ نتیجهٔ قبلی",-100,off>0],["۱۰۰ نتیجهٔ بعدی",100,more]]){
-    if(!on)continue;const b=document.createElement("button");b.type="button";b.textContent=label;
-    b.onclick=()=>{off+=step;more=false;paging=true;anchor.click();paging=false};box.append(" ",b);
+    if(!on)continue;const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="background:var(--accent,#2c4a3e);color:#fff;border:1px solid var(--gold,#b08d57);border-radius:24px;padding:10px 16px;font:inherit;box-shadow:0 6px 18px #0004";
+    b.onclick=()=>{off+=step;more=false;paging=true;anchor.click();paging=false};box.append(b);
   }
 }
 document.addEventListener("click",e=>{if(!paging&&e.target.closest?.("#ganjoorSearchBtn")){off=0;more=false;const b=document.getElementById("atlasNav");if(b)b.textContent=""}},true);
