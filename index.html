@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>اطلس معانی — جست‌وجوی موضوعی در عمیق‌ترین شعرها و مفاهیم انتخابی</title>
+    <title>اطلس معانی — جست‌وجوی عمیق و مفهومی در میراث فکری و معنوی</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -1137,7 +1137,7 @@
       }
 
 
-      /* انتخابگر گرافیکی چندتایی شاعران (بر اساس قرن) و مضامین در پردهٔ گنجور */
+      /* انتخابگر گرافیکی چندتایی نویسندگان/نویسنده/شاعران (بر اساس قرن) و مضامین در پردهٔ گنجور */
       .gj-picker-block {
         background: var(--bg);
         border: 1px solid var(--border);
@@ -2010,7 +2010,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
           <div class="hero-content">
             <div class="hero-title-group">
               <h1>اطلس معانی</h1>
-              <p class="subtitle">جست‌وجوی موضوعی در عمیق‌ترین شعرها و مفاهیم انتخابی گنجینهٔ ادبیات فارسی.</p>
+              <p class="subtitle">جست‌وجوی عمیق و مفهومی در میراث فکری و معنوی<br />(کاوشی در شعر، اندیشه، حکمت، عرفان و متون مقدس)</p>
               
             </div>
           </div>
@@ -2051,15 +2051,15 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
       </div>
 
       <!-- نوار کنترل یکپارچهٔ مخزن شخصی (مشابه پردهٔ گنجور) -->
-      <div class="guide" id="guide"><div>۱. شاعر یا مضمون را انتخاب کن ← ۲. در گنجور جست‌وجو کن ← ۳. شعر را در مخزن ذخیره کن.<br>برای از دست نرفتن شعرها، از «تنظیمات» خروجی JSON بگیر.</div><button type="button" class="small" id="guideClose" aria-label="بستن راهنما">✕</button></div>
+      <div class="guide" id="guide"><div>۱. نویسنده/شاعر یا مضمون را انتخاب کن ← ۲. در گنجینهٔ اطلس جست‌وجو کن ← ۳. متن را در مخزن ذخیره کن.<br>برای از دست نرفتن شعرها، از «تنظیمات» خروجی JSON بگیر.</div><button type="button" class="small" id="guideClose" aria-label="بستن راهنما">✕</button></div>
 <button type="button" class="filter-btn" id="filterBtn" aria-expanded="false">فیلتر و جست‌وجو ▾</button>
 <section class="personal-bar" id="personalBar">
-        <!-- انتخابگر گرافیکی چندتایی منابع / شاعران بر اساس قرن -->
+        <!-- انتخابگر گرافیکی چندتایی منابع / نویسندگان/نویسنده/شاعران بر اساس قرن -->
         <div class="gj-picker-block" id="psPoetPickerBlock">
           <div class="gj-picker-header">
             <div class="gj-picker-header-left">
               <button type="button" id="togglePsPoetsDrawerBtn">
-                انتخاب شاعران بر اساس قرن (<span id="psTotalPoetsCount">۰</span> شاعر) ▾
+                انتخاب نویسندگان/نویسنده/شاعران بر اساس قرن (<span id="psTotalPoetsCount">۰</span> نویسنده/شاعر) ▾
               </button>
               <span class="match-badge" id="psPoetMatchBadge" style="display:none"></span>
             </div>
@@ -2067,7 +2067,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
           </div>
           <div class="gj-selected-bar" id="psSelectedPoetsBar"></div>
           <div class="gj-drawer" id="psPoetsDrawer">
-            <input type="search" id="psPoetFilterInput" placeholder="جست‌وجوی سریع نام شاعر یا منبع..." style="margin-bottom:8px" />
+            <input type="search" id="psPoetFilterInput" placeholder="جست‌وجوی سریع نام نویسنده/شاعر یا منبع..." style="margin-bottom:8px" />
 <div class="century-pill-bar" id="psCenturyPillBar"></div>
             <div class="gj-drawer-body" id="psPoetsDrawerBody"></div>
           </div>
@@ -2091,9 +2091,9 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
           </div>
         </div>
 
-        <!-- شعر یا واژهٔ اختیاری -->
+        <!-- متن یا واژهٔ اختیاری -->
         <div class="gj-search-row">
-          <input id="personalQueryInput" type="search" placeholder="شعر یا واژهٔ اختیاری در مخزن شخصی (متن، شاعر، اثر، مضمون)..." />
+          <input id="personalQueryInput" type="search" placeholder="متن یا واژهٔ اختیاری در مخزن شخصی (متن، نویسنده/شاعر، اثر، مضمون)..." />
         </div>
 
         <!-- نوار فیلتر یکپارچهٔ نوع محتوا (ادغام‌شده در داخل نوار مخزن شخصی) -->
@@ -2119,7 +2119,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
       <section id="smart">
 <form id="smartForm"><input type="search" id="smartQ" aria-label="جست‌وجو در ادبیات فارسی" placeholder="کدام واژه، مضمون یا شعر را می‌جویید؟"><button class="primary">جست‌وجو</button></form>
 <div class="smart-hint">چند مورد را با کاما (،) جدا کنید</div>
-<div class="smart-picks"><button type="button" data-step="Trait">✨ مضمون‌های پیشنهادی</button><button type="button" data-step="Poet">🪶 انتخاب شاعر</button><button type="button" id="smartRandom">🎲 شعر تصادفی</button></div>
+<div class="smart-picks"><button type="button" data-step="Trait">✨ مضمون‌های پیشنهادی</button><button type="button" data-step="Poet">🪶 انتخاب نویسنده/شاعر</button><button type="button" id="smartRandom">🎲 شعر تصادفی</button></div>
 <div id="smartChips"></div>
 <div id="smartKinds"></div>
 <div id="smartStatus" role="status" aria-live="polite"></div>
@@ -2128,20 +2128,20 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
 </section>
 <div id="glass"><div class="glass-box" role="dialog" aria-modal="true" aria-labelledby="glassTitle"><div class="glass-head"><strong id="glassTitle"></strong><button type="button" id="glassClose" aria-label="بستن">✕</button></div><div id="glassBody"></div><div class="glass-foot"><button type="button" id="glassNext"></button><button type="button" class="primary" id="glassOk">تأیید</button></div></div></div>
 <section class="ganjoor-bar" id="ganjoorBar">
-        <!-- انتخابگر گرافیکی چندتایی شاعران بر اساس قرن زندگی -->
+        <!-- انتخابگر گرافیکی چندتایی نویسندگان/نویسنده/شاعران بر اساس قرن زندگی -->
         <div class="gj-picker-block" id="gjPoetPickerBlock">
           <div class="gj-picker-header">
             <div class="gj-picker-header-left">
               <button type="button" id="toggleGjPoetsDrawerBtn">
-                انتخاب شاعران بر اساس قرن (<span id="gjTotalPoetsCount">۰</span> شاعر) ▾
+                انتخاب نویسندگان/نویسنده/شاعران بر اساس قرن (<span id="gjTotalPoetsCount">۰</span> نویسنده/شاعر) ▾
               </button>
               <span class="match-badge" id="gjPoetMatchBadge" style="display:none"></span>
             </div>
-            <button type="button" class="small danger" id="clearGjPoetsBtn" style="display:none">پاک کردن شاعران</button>
+            <button type="button" class="small danger" id="clearGjPoetsBtn" style="display:none">پاک کردن نویسندگان/نویسنده/شاعران</button>
           </div>
           <div class="gj-selected-bar" id="gjSelectedPoetsBar"></div>
           <div class="gj-drawer" id="gjPoetsDrawer">
-            <input type="search" id="gjPoetFilterInput" placeholder="جست‌وجوی سریع نام شاعر..." style="margin-bottom:8px" />
+            <input type="search" id="gjPoetFilterInput" placeholder="جست‌وجوی سریع نام نویسنده/شاعر..." style="margin-bottom:8px" />
 <div class="century-pill-bar" id="gjCenturyPillBar"></div>
             <div class="gj-drawer-body" id="gjPoetsDrawerBody"></div>
           </div>
@@ -2165,22 +2165,22 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
           </div>
         </div>
 
-        <!-- شعر یا واژهٔ اختیاری -->
+        <!-- متن یا واژهٔ اختیاری -->
         <div class="gj-search-row">
-          <input id="ganjoorQueryInput" type="search" placeholder="شعر یا واژهٔ اختیاری در گنجور (مثلاً: حیرت یا بیتی از غزل)..." />
+          <input id="ganjoorQueryInput" type="search" placeholder="متن یا واژهٔ اختیاری در گنجور (مثلاً: حیرت یا بیتی از غزل)..." />
         </div>
 
-        <!-- نوار اقدام جست‌وجو دقیقاً پس از انتخاب شاعر، مضمون و واژهٔ اختیاری -->
+        <!-- نوار اقدام جست‌وجو دقیقاً پس از انتخاب نویسنده/شاعر، مضمون و واژهٔ اختیاری -->
         <div class="gj-search-action-bar">
           <div class="gj-search-action-summary" id="gjSelectionSummary">
-            همهٔ شاعران · بدون مضمون · بدون واژهٔ اختیاری
+            کل گنجینهٔ اطلس · بدون مضمون · بدون واژهٔ اختیاری
           </div>
           <div class="gj-search-action-buttons">
             <div class="mode-toggle" id="ganjoorTraitModeToggle" title="نحوهٔ ترکیب چند مضمون در جست‌وجو">
               <button type="button" data-mode="OR">یا</button>
               <button type="button" data-mode="AND" class="active">و</button>
             </div>
-            <button type="button" class="primary" id="ganjoorSearchBtn">جست‌وجو در گنجور</button>
+            <button type="button" class="primary" id="ganjoorSearchBtn">جست‌وجو در گنجینهٔ اطلس</button>
             <button type="button" class="small" id="ganjoorResetAllBtn">پاک کردن همه</button>
           </div>
         </div>
@@ -2194,7 +2194,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
           <button type="button" class="small danger" id="ganjoorClearCacheBtn">پاک کردن نمایش گنجور</button>
         </div>
         <div class="ganjoor-status">
-          <span id="ganjoorStatusText">شاعر، مضمون یا واژهٔ اختیاری را انتخاب کنید و دکمهٔ «جست‌وجو در گنجور» را بزنید.</span>
+          <span id="ganjoorStatusText">نویسنده/شاعر، مضمون یا واژهٔ اختیاری را انتخاب کنید و دکمهٔ «جست‌وجو در گنجینهٔ اطلس» را بزنید.</span>
           <span class="gj-search-progress" id="ganjoorProgressText"></span>
         </div>
       </section>
@@ -2209,7 +2209,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
 
       <section class="controls">
         <div class="search-wrap">
-          <input id="searchInput" type="search" autocomplete="off" placeholder="جست‌وجو در متن، شاعر، نسخه یا مضمون..." />
+          <input id="searchInput" type="search" autocomplete="off" placeholder="جست‌وجو در متن، نویسنده/شاعر، نسخه یا مضمون..." />
         </div>
         <select id="sourceFilter">
           <option value="">همهٔ منابع / پدیدآورندگان</option>
@@ -2276,7 +2276,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
                   <span>اینستاگرام</span>
                 </a>
               </div></footer>
-<div class="help-back" id="helpBack"><div class="help-box" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="help-head"><strong id="helpTitle">راهنمای سایت</strong><button type="button" id="helpClose" aria-label="بستن">✕</button></div><section class="help-group"><h3>دو مسیر جست‌وجو</h3><div class="help-item"><strong>پردهٔ گنجور (بخش اصلی)</strong><br>به کل مخزن ادبیات فارسی سایت گنجور متصل است. با ابزارهای آن، مضمون مورد نیازتان را جست‌وجو کنید.</div><div class="help-item"><strong>مخزن شخصی</strong><br>جای شعرهای دلخواهی که در طول زندگی جمع کرده‌اید.</div></section><section class="help-group"><h3>جست‌وجو در گنجور</h3><div class="help-item"><strong>انتخاب و جست‌وجو</strong><br>شاعر، مضمون یا واژه را انتخاب کنید.</div><div class="help-item"><strong>شعر تصادفی</strong><br>یک شعر اتفاقی از گنجور ببینید.</div></section><section class="help-group"><h3>ساختن مخزن شخصی</h3><div class="help-item"><strong>انتقال از گنجور</strong><br>بیت‌های دلخواه یا شعر کامل را انتخاب و به مخزن ارسال کنید.</div><div class="help-item"><strong>ثبت دستی</strong><br>با «ثبت شعر» متن خود را اضافه کنید.</div><div class="help-item"><strong>پیشنهاد مضمون با هوش مصنوعی</strong><br>هنگام ثبت شعر، با کلید API خودتان.</div></section><section class="help-group"><h3>استفاده از شعرها</h3><div class="help-item"><strong>فیلتر و مرور</strong><br>شعرهای ذخیره‌شده را بر اساس شاعر، مضمون و نوع پیدا کنید.</div><div class="help-item"><strong>کپی و اشتراک‌گذاری</strong><br>متن یا تصویر شعر را بفرستید.</div><div class="help-item"><strong>ساخت کتاب</strong><br>از مخزن خود خروجی PDF، Word یا متن بگیرید.</div></section><section class="help-group help-warn"><h3>⚠️ مهم: نگهداری و پشتیبان‌گیری</h3><div class="help-item"><strong>خروجی و ورودی JSON</strong><br>شعرها در مرورگر شما ذخیره می‌شوند. از «تنظیمات» مرتب خروجی JSON بگیرید تا از دست نروند.</div></section></div></div>
+<div class="help-back" id="helpBack"><div class="help-box" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="help-head"><strong id="helpTitle">راهنمای سایت</strong><button type="button" id="helpClose" aria-label="بستن">✕</button></div><section class="help-group"><h3>دو مسیر جست‌وجو</h3><div class="help-item"><strong>پردهٔ گنجور (بخش اصلی)</strong><br>به کل مخزن ادبیات فارسی سایت گنجور متصل است. با ابزارهای آن، مضمون مورد نیازتان را جست‌وجو کنید.</div><div class="help-item"><strong>مخزن شخصی</strong><br>جای شعرهای دلخواهی که در طول زندگی جمع کرده‌اید.</div></section><section class="help-group"><h3>جست‌وجو در گنجینهٔ اطلس</h3><div class="help-item"><strong>انتخاب و جست‌وجو</strong><br>نویسنده/شاعر، مضمون یا واژه را انتخاب کنید.</div><div class="help-item"><strong>شعر تصادفی</strong><br>یک شعر اتفاقی از گنجور ببینید.</div></section><section class="help-group"><h3>ساختن مخزن شخصی</h3><div class="help-item"><strong>انتقال از گنجور</strong><br>بیت‌های دلخواه یا شعر کامل را انتخاب و به مخزن ارسال کنید.</div><div class="help-item"><strong>ثبت دستی</strong><br>با «ثبت شعر» متن خود را اضافه کنید.</div><div class="help-item"><strong>پیشنهاد مضمون با هوش مصنوعی</strong><br>هنگام ثبت شعر، با کلید API خودتان.</div></section><section class="help-group"><h3>استفاده از شعرها</h3><div class="help-item"><strong>فیلتر و مرور</strong><br>متن‌های ذخیره‌شده را بر اساس نویسنده/شاعر، مضمون و نوع پیدا کنید.</div><div class="help-item"><strong>کپی و اشتراک‌گذاری</strong><br>متن یا تصویر شعر را بفرستید.</div><div class="help-item"><strong>ساخت کتاب</strong><br>از مخزن خود خروجی PDF، Word یا متن بگیرید.</div></section><section class="help-group help-warn"><h3>⚠️ مهم: نگهداری و پشتیبان‌گیری</h3><div class="help-item"><strong>خروجی و ورودی JSON</strong><br>شعرها در مرورگر شما ذخیره می‌شوند. از «تنظیمات» مرتب خروجی JSON بگیرید تا از دست نروند.</div></section></div></div>
 <div class="floating-filter-bar" id="floatingFilterBar">
       <span id="floatingFilterText"></span>
       <button type="button" class="small" id="floatingScrollBtn">رفتن به شعرها</button>
@@ -2310,7 +2310,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
           </div>
           <div class="form-grid-2">
             <div class="form-row">
-              <label>منبع / شاعر (انتخاب از قبل یا تایپ جدید)</label>
+              <label>منبع / نویسنده/شاعر (انتخاب از قبل یا تایپ جدید)</label>
               <div class="suggest-picker" id="sourcePicker">
                 <div class="suggest-input-wrap">
                   <input id="sourceInput" autocomplete="off" required />
@@ -2469,7 +2469,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
             <div class="form-row" style="margin-bottom:6px">
               <label>دسته‌بندی فصل‌ها</label>
               <select id="bookGroupMode">
-                <option value="source">بر اساس شاعر / منبع</option>
+                <option value="source">بر اساس نویسنده/شاعر / منبع</option>
                 <option value="trait">بر اساس مضمون اصلی</option>
                 <option value="none">بدون فصل‌بندی (ترتیب انتخاب)</option>
               </select>
@@ -2569,7 +2569,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
         }
       ];
 
-      // نگاشت قرن زندگی شاعران بر اساس صفحهٔ اصلی گنجور (ganjoor.net)
+      // نگاشت قرن زندگی نویسندگان/نویسنده/شاعران بر اساس صفحهٔ اصلی گنجور (ganjoor.net)
       const GANJOOR_CENTURY_ORDER = [
         "قرن سوم",
         "قرن چهارم",
@@ -2583,7 +2583,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
         "قرن دوازدهم",
         "قرن سیزدهم",
         "قرن چهاردهم",
-        "سایر شاعران"
+        "سایر نویسندگان"
       ];
 
       const GANJOOR_POET_CENTURY_LIST = [
@@ -2607,13 +2607,13 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
       let ganjoorState = loadGanjoorState();
       let ganjoorPoets = [];
       let selectedPoetId = "";
-      let selectedPoetIds = new Set(); // انتخاب چندتایی شاعران در پردهٔ گنجور
+      let selectedPoetIds = new Set(); // انتخاب چندتایی نویسندگان/نویسنده/شاعران در پردهٔ گنجور
       let selectedGanjoorTraits = new Set(); // انتخاب چندتایی مضامین در پردهٔ گنجور
       let ganjoorTraitSearchMode = "AND"; // OR | AND
       let gjSelectedCenturyTab = "ALL"; // ALL | قرن سوم ...
       let gjOpenPoetCentury = "قرن هفتم";
       let gjOpenTraitCategory = TRAIT_CATEGORY_RULES[0].name;
-      let selectedPersonalSources = new Set(); // انتخاب چندتایی منابع/شاعران در مخزن شخصی
+      let selectedPersonalSources = new Set(); // انتخاب چندتایی منابع/نویسندگان/نویسنده/شاعران در مخزن شخصی
       let selectedPersonalKinds = new Set(); // انتخاب چندتایی نوع محتوا در مخزن شخصی
       let psSelectedCenturyTab = "ALL";
       let psOpenPoetCentury = "قرن هفتم";
@@ -2986,7 +2986,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
       }
 
       function getPoetCentury(poet) {
-        if (!poet) return "سایر شاعران";
+        if (!poet) return "سایر نویسندگان";
         const normName = normalizePersianText(poet.name || "");
         const normNick = normalizePersianText(poet.nickname || "");
         for (const group of GANJOOR_POET_CENTURY_LIST) {
@@ -2997,7 +2997,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
             if (nc.length >= 4 && (normName.includes(nc) || (normNick && normNick.includes(nc)))) return group.century;
           }
         }
-        return "سایر شاعران";
+        return "سایر نویسندگان";
       }
 
       function getPoetCenturyRank(centuryName) {
@@ -3012,7 +3012,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
         const pCount = selectedPoetIds.size;
         const tCount = selectedGanjoorTraits.size;
         const qVal = (el("ganjoorQueryInput")?.value || "").trim();
-        const pText = pCount ? `${toFaNum(pCount)} شاعر` : "همهٔ شاعران";
+        const pText = pCount ? `${toFaNum(pCount)} نویسنده/شاعر` : "کل گنجینهٔ اطلس";
         const tText = tCount ? `${toFaNum(tCount)} مضمون (${ganjoorTraitSearchMode === "AND" ? "و" : "یا"})` : "بدون مضمون";
         const qText = qVal ? `واژه: «${qVal}»` : "بدون واژهٔ اختیاری";
         sumEl.textContent = `${pText} · ${tText} · ${qText}`;
@@ -3023,7 +3023,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
         const badge = el("gjPoetMatchBadge");
         const clearBtn = el("clearGjPoetsBtn");
         const bar = el("gjSelectedPoetsBar");
-        if (badge) { badge.style.display = count ? "inline-block" : "none"; badge.textContent = count ? `${count.toLocaleString("fa-IR")} شاعر انتخاب‌شده` : ""; }
+        if (badge) { badge.style.display = count ? "inline-block" : "none"; badge.textContent = count ? `${count.toLocaleString("fa-IR")} نویسنده/شاعر انتخاب‌شده` : ""; }
         if (clearBtn) clearBtn.style.display = count ? "inline-block" : "none";
         updateGjSelectionSummary();
         if (bar) {
@@ -3115,7 +3115,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
           </div>`;
         }
 
-        body.innerHTML = htmlOut || '<div class="muted-note" style="margin:6px">شاعری با این نام یافت نشد.</div>';
+        body.innerHTML = htmlOut || '<div class="muted-note" style="margin:6px">نویسنده یا نویسنده/شاعری با این نام یافت نشد.</div>';
 
         body.querySelectorAll("[data-gj-poet-cat]").forEach((btn) => {
           btn.onclick = () => {
@@ -3233,7 +3233,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
           const res = await fetch(`${GANJOOR_API_BASE}/poets`, { cache: "no-store" });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
-          if (!Array.isArray(data)) throw new Error("پاسخ لیست شاعران آرایه نیست");
+          if (!Array.isArray(data)) throw new Error("پاسخ لیست نویسندگان/نویسنده/شاعران آرایه نیست");
           ganjoorPoets = data
             .filter((p) => p && p.name)
             .map((p) => ({ ...p, _century: getPoetCentury(p) }))
@@ -3244,9 +3244,9 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
             });
           updateGjPoetsSelectionUI();
           renderGjPoetsDrawer();
-          if (statusEl) statusEl.textContent = `لیست ${ganjoorPoets.length.toLocaleString("fa-IR")} شاعر گنجور بر اساس قرن زندگی آماده است.`;
+          if (statusEl) statusEl.textContent = `لیست ${ganjoorPoets.length.toLocaleString("fa-IR")} نویسنده/شاعر گنجور بر اساس قرن زندگی آماده است.`;
         } catch (err) {
-          if (statusEl) statusEl.textContent = `خطا در دریافت لیست شاعران (${err.message}).`;
+          if (statusEl) statusEl.textContent = `خطا در دریافت لیست نویسندگان/نویسنده/شاعران (${err.message}).`;
         }
       }
 
@@ -3490,7 +3490,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
         const progressEl = el("ganjoorProgressText");
 
         if (!rawTerm && !traitsList.length && !poetIdsList.length) {
-          showToast("حداقل یک واژه، یک مضمون یا یک شاعر را انتخاب کنید.");
+          showToast("حداقل یک واژه، یک مضمون یا یک نویسنده/شاعر را انتخاب کنید.");
           return;
         }
 
@@ -3604,7 +3604,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
           if (statusEl) {
             statusEl.textContent = finalItems.length
               ? `مجموعاً ${finalItems.length.toLocaleString("fa-IR")} شعر یکتا دریافت شد.`
-              : "نتیجه‌ای با این ترکیب شاعر و مضمون یافت نشد.";
+              : "نتیجه‌ای با این ترکیب نویسنده/شاعر و مضمون یافت نشد.";
           }
         } catch (err) {
           if (myToken !== currentSearchToken) return;
@@ -3788,7 +3788,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
           ctx.fillText(line, W / 2, startY + i * lineHeight + lineHeight / 2);
         });
 
-        // نام شاعر، اثر و بخش در دو خط منظم
+        // نام نویسنده/شاعر، اثر و بخش در دو خط منظم
         const { line1, line2 } = getShareCaptionLines(item);
         ctx.fillStyle = "#2c4a3e";
         ctx.font = '700 28px "Vazirmatn", sans-serif';
@@ -4509,7 +4509,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
           </div>`;
         }
 
-        body.innerHTML = htmlOut || '<div class="muted-note" style="margin:6px">منبع یا شاعری با این نام یافت نشد.</div>';
+        body.innerHTML = htmlOut || '<div class="muted-note" style="margin:6px">منبع یا نویسنده یا نویسنده/شاعری با این نام یافت نشد.</div>';
         body.querySelectorAll("[data-ps-poet-cat]").forEach((btn) => {
           btn.onclick = () => {
             const cat = btn.dataset.psPoetCat;
@@ -5594,7 +5594,7 @@ el("ganjoorSearchBtn").onclick = () => searchGanjoor();
       el("personalSearchBtn")?.addEventListener("click", () => setTimeout(() => {
         if (el("entriesGrid").querySelector("article:not(:has(> p))")) closeFilters();
       }, 0));
-      // هنگام تایپ نام شاعر، جست‌وجو در همهٔ قرن‌ها
+      // هنگام تایپ نام نویسنده/شاعر، جست‌وجو در همهٔ قرن‌ها
       document.addEventListener("input", (ev) => {
         if (!ev.target.value.trim()) return;
         if (ev.target.id === "gjPoetFilterInput") gjSelectedCenturyTab = "ALL";
@@ -5628,7 +5628,7 @@ el("ganjoorSearchBtn").onclick = () => searchGanjoor();
         el("smartChips").innerHTML = words().map((w) => chip("w", w, w)).join("") +
           [...c.traits].map((v) => chip("t", v, v)).join("") +
           [...c.poets].map((v) => chip("p", v, "🪶 " + c.poetName(v))).join("");
-        if (pending) el("glassOk").textContent = c.poets.size ? "جست‌وجو" : "جست‌وجو در همهٔ شاعران";
+        if (pending) el("glassOk").textContent = c.poets.size ? "جست‌وجو" : "جست‌وجو در گنجینهٔ اطلس";
       };
       el("smartChips").onclick = (ev) => {
         const b = ev.target.closest("button");
@@ -5655,10 +5655,10 @@ el("ganjoorSearchBtn").onclick = () => searchGanjoor();
         homes.set(block, mark);
         el("glassBody").append(block);
         if (!el(`${p}${name}sDrawer`).classList.contains("open")) el(`toggle${P}${name}sDrawerBtn`).click();
-        el("glassTitle").textContent = name === "Trait" ? "مضمون‌ها" : forSearch ? "حالا شاعر را انتخاب کنید" : "شاعران";
+        el("glassTitle").textContent = name === "Trait" ? "مضمون‌ها" : forSearch ? "حالا نویسنده/شاعر را انتخاب کنید" : "نویسندگان/نویسنده/شاعران";
         el("glassNext").textContent = name === "Trait" ? "" : "→ مضمون‌ها";
         el("glassNext").hidden = name === "Trait";
-        el("glassOk").textContent = name === "Trait" ? "تأیید و انتخاب شاعر" : "تأیید";
+        el("glassOk").textContent = name === "Trait" ? "تأیید و انتخاب نویسنده/شاعر" : "تأیید";
         renderChips();
         glass.classList.add("open");
       };

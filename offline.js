@@ -88,28 +88,28 @@ addEventListener("DOMContentLoaded",()=>{
 .of header{display:flex;justify-content:space-between;align-items:center;gap:8px}.of h2{color:var(--accent,#2c4a3e);margin:0;font:1.3rem Gulzar,serif;line-height:2}.of input{padding:10px;border-radius:12px;border:1px solid var(--gold,#b08d57);font:inherit;margin:8px 0}
 .of main{overflow:auto;flex:1}.of .row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surface,#fffdf9);border:1px solid var(--border,#dfd7c8);border-radius:14px;padding:12px;margin:6px 0}.of .row span{flex:1}.of small{color:var(--muted,#665f55);margin-inline-start:8px}
 .of button{background:var(--accent,#2c4a3e);color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit}.of button.del{background:none;color:var(--danger,#8b2e2e)}.of .poem{font-family:'Noto Naskh Arabic',serif;text-align:center;line-height:2.2}.of .poem p{margin:0}.of .poem p:nth-child(even){margin-bottom:14px}`);
-  const open=el("button","📚 شاعران آفلاین","of-open"),box=el("div","","of");box.hidden=true;
+  const open=el("button","📚 محتوای آفلاین","of-open"),box=el("div","","of");box.hidden=true;
   const head=el("header"),title=el("h2"),back=el("button"),find=el("input"),all=el("button","دانلود همه"),msg=el("small"),main=el("main");
-  find.type="search";head.append(title,back);box.append(head,find,all,msg,main);
+  find.type="search";find.placeholder="نام نویسنده/شاعر";head.append(title,back);box.append(head,find,all,msg,main);
   let catalog=[],busy=false,stop=false,size=19;
   const screen=(t,onBack,list)=>{title.textContent=t;back.textContent=onBack?"بازگشت":"بستن";back.onclick=onBack||(()=>location.reload());find.hidden=all.hidden=msg.hidden=!list;main.textContent="";main.scrollTop=0};
   const row=(text,note,click,btn)=>{const r=el("div","","row"),s=el("span",text,"",click);if(note)s.append(el("small",note));r.append(s);if(btn)r.append(btn);main.append(r)};
   const save=async file=>{const p=await parse(file),m=await metas(),x=meta(p);p.id=x.id=m.find(y=>key(y.name)===key(p.name))?.id??poetList().find(y=>same(x,y))?.id??-p.poems[0].id;await run("p","readwrite",s=>s.put(p));await run("m","readwrite",s=>s.put(x));memo={}};
   const get=async c=>{const r=await fetch("epub/"+c.file);if(!r.ok)throw Error(r.status);await save(await r.blob())};
   async function home(){
-    screen("شاعران آفلاین",null,true);
+    screen("محتوای آفلاین",null,true);
     const have=await metas(),got=c=>have.find(p=>key(p.name)===key(c.name)),term=key(find.value);
     const pos=c=>{const i=rank.indexOf(key(c.name));return i<0?1e4:i};
     const items=[...catalog,...have.filter(p=>!catalog.some(c=>key(c.name)===key(p.name)))].sort((a,b)=>pos(a)-pos(b)||a.name.localeCompare(b.name,"fa"));
     for(const c of items){if(!key(c.name).includes(term))continue;const p=got(c);
       const b=p?el("button","حذف","del",async()=>{if(confirm("حذف "+c.name+"؟")){await del(p.id);home()}}):el("button","دانلود","",async()=>{b.disabled=true;b.textContent="…";try{await get(c)}catch{msg.textContent="دانلود "+c.name+" انجام نشد."}if(!main.contains(b))return;home()});
-      row(c.name,p?fa(p.count)+" شعر":fa(c.kb)+" کیلوبایت",p&&(()=>read(p)),b)}
+      row(c.name,p?fa(p.count)+" متن":fa(c.kb)+" کیلوبایت",p&&(()=>read(p)),b)}
   }
   all.onclick=async()=>{
     if(busy){stop=true;return}
     const have=new Set((await metas()).map(p=>key(p.name))),todo=catalog.filter(c=>!have.has(key(c.name)));
     if(!todo.length){msg.textContent="همه دانلود شده‌اند.";return}
-    if(!confirm(fa(todo.length)+" شاعر، حدود "+fa(Math.ceil(todo.reduce((s,c)=>s+c.kb,0)/1024))+" مگابایت دانلود شود؟"))return;
+    if(!confirm(fa(todo.length)+" اثر، حدود "+fa(Math.ceil(todo.reduce((s,c)=>s+c.kb,0)/1024))+" مگابایت دانلود شود؟"))return;
     busy=true;stop=false;all.textContent="توقف";let n=0,bad=0;
     for(const c of todo){if(stop)break;msg.textContent=fa(++n)+" از "+fa(todo.length)+": "+c.name;try{await get(c)}catch{bad++}}
     busy=false;all.textContent="دانلود همه";msg.textContent=(stop?"متوقف شد.":"تمام شد.")+(bad?" "+fa(bad)+" مورد ناموفق؛ دوباره بزنید.":"");if(!find.hidden)home();
