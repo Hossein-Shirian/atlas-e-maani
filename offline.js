@@ -1,6 +1,6 @@
 (()=>{
 const API="https://api.ganjoor.net/api/ganjoor",net=globalThis.fetch.bind(globalThis);
-const norm=s=>String(s).replace(/[\u064B-\u065F\u0670\u0654]/g,"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[أإ]/g,"ا").replace(/ۀ/g,"ه").replace(/[\u200c\s]+/g," ").trim();
+const norm=s=>String(s).replace(/[\u064B-\u065F\u0670\u0654\u0640\u06D6-\u06ED]/g,"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[أإٱ]/g,"ا").replace(/ۀ/g,"ه").replace(/[\u200c\s]+/g," ").trim();
 const ent=s=>s.replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&amp;/g,"&").trim();
 
 async function unzip(file){
@@ -37,7 +37,7 @@ async function parse(file){
 }
 if(typeof document==="undefined"){globalThis.parseEpub=parse;return;}
 
-let dbp,memo={},seen=new Map();
+let dbp,seen=new Map();
 const ORDER=`حافظ|سعدی|مولانا|فردوسی|خیام|عطار|نظامی|ناصرخسرو|سنایی|پروین اعتصامی|شهریار|بیدل دهلوی|صائب|سهراب سپهری|فروغ فرخزاد|نیما یوشیج|احمد شاملو|ایرج میرزا|باباطاهر|عین‌القضات همدانی|خاقانی|انوری|عبید زاکانی|ابوسعید ابوالخیر|عراقی|اقبال لاهوری|ملک‌الشعرا بهار|فریدون مشیری|مهدی اخوان ثالث|رهی معیری|سیمین بهبهانی|سیاوش کسرایی|پرویز ناتل خانلری|محمدرضا شفیعی کدکنی|جامی|خواجه عبدالله انصاری|غزالی|ابوالفضل بیهقی|امیرخسرو دهلوی|خواجوی کرمانی|رودکی|منوچهری|فرخی سیستانی|مسعود سعد سلمان|ظهیر فاریابی|وحشی بافقی|محتشم کاشانی|عارف قزوینی|شیخ بهایی|شیخ محمود شبستری|شاه نعمت‌الله ولی|باباافضل کاشانی|حکیم سبزواری|فیض کاشانی|فخرالدین اسعد گرگانی|سلمان ساوجی|قطران تبریزی|کمال خجندی|ابوالفرج رونی|عنصری|اسدی توسی|دقیقی|هجویری|خواجه نصیرالدین طوسی|نظامی عروضی|نصرالله منشی|عنصرالمعالی|نظام قاری|نجم‌الدین رازی|میرداماد|قائم مقام فراهانی|میرزا آقاخان کرمانی|صادق هدایت|بدیع‌الزمان فروزانفر|صادق سرمد|فرخی یزدی|میرزاده عشقی|یغمای جندقی|وحیدالزمان قزوینی|هاتف اصفهانی|فروغی بسطامی|فتحعلی‌شاه|آذر بیگدلی|قاسم انوار|نسیمی|فضولی|نظیری نیشابوری|کلیم|عرفی|طالب آملی|غالب دهلوی|غنی کشمیری|نادر نادرپور|خلیل‌الله خلیلی|امیرعلیشیر نوایی|شاه اسماعیل صفوی (خطایی)|حزین لاهیجی|صوفی محمد هروی|اوحدی مراغه‌ای|کمال‌الدین اسماعیل|مجیرالدین بیلقانی|جمال‌الدین عبدالرزاق|اثیر اخسیکتی|ادیب الممالک|ادیب صابر|ازرقی هروی|عثمان مختاری|سوزنی سمرقندی|وطواط|ابن یمین|هلالی جغتایی|همام تبریزی|اوحدالدین کرمانی|شمس مغربی|قاآنی|صفی علیشاه|ملا احمد نراقی|عمعق بخاری|عیوقی|سراج قمری|سید حسن غزنوی|سیف فرغانی|ناصر بخارایی|ظهیری سمرقندی|فلکی شروانی|فصیحی هروی|رضی‌الدین آرتیمانی|عمان سامانی|وحدت کرمانشاهی|شیون فومنی|پژمان بختیاری|محمدعلی بهمنی|حمید مصدق|فاضل نظری|رضاقلی خان هدایت|دولتشاه سمرقندی|جنید شیرازی|جهان ملک خاتون|مهستی گنجوی`;
 const key=s=>norm(s).replace(/[ \-ءٔ]/g,"");
 const rank=ORDER.split("|").map(key);
@@ -47,7 +47,7 @@ const meta=p=>({id:p.id,name:p.name,slug:"/"+(p.poems[0].fullUrl.split("/")[1]||
 const metas=async()=>{let m=await run("m","readonly",s=>s.getAll());const have=new Set(m.map(x=>x.id));
   for(const k of await run("p","readonly",s=>s.getAllKeys()))if(!have.has(k)){const x=meta(await run("p","readonly",s=>s.get(k)));await run("m","readwrite",s=>s.put(x));m.push(x)}return m};
 const load=id=>run("p","readonly",s=>s.get(id));
-const del=async id=>{await run("p","readwrite",s=>s.delete(id));await run("m","readwrite",s=>s.delete(id));memo={}};
+const del=async id=>{await run("p","readwrite",s=>s.delete(id));await run("m","readwrite",s=>s.delete(id));};
 const poetList=()=>{try{return JSON.parse(localStorage.getItem("atlas_poets"))||[]}catch{return[]}};
 const same=(p,x)=>x.fullUrl===p.slug||key(x.name)===key(p.name);
 const realId=p=>poetList().find(x=>same(p,x))?.id??p.id;
@@ -55,31 +55,64 @@ const json=x=>new Response(JSON.stringify(x),{headers:{"Content-Type":"applicati
 const full=(m,p)=>({...m,poet:{id:realId(p),name:p.name},plainText:m.verses.join("\n"),verses:m.verses.map(text=>({text}))});
 const give=(m,p)=>{seen.set(m.id,full(m,p));return seen.get(m.id)};
 async function loadPoets(opt){const r=await net(API+"/poets",opt);if(!r.ok)throw Error(r.status);const d=await r.json();localStorage.setItem("atlas_poets",JSON.stringify(d));return d}
+let cat,off=0,more=false,paging=false;
+const catalog=async()=>cat||=await net("epub/list.json").then(r=>r.ok?r.json():undefined).catch(()=>undefined);
+const hid=n=>-[...key(n)].reduce((h,c)=>(h*31+c.charCodeAt(0))%1e9,7);
+async function grab(c){
+  const r=await net("epub/"+c.file);if(!r.ok)throw Error("دانلود "+c.name+" انجام نشد");
+  const p=await parse(await r.blob()),x=meta(p),m=await metas();
+  p.id=x.id=m.find(y=>key(y.name)===key(p.name))?.id??poetList().find(y=>same(x,y))?.id??-p.poems[0].id;
+  await run("p","readwrite",s=>s.put(p));await run("m","readwrite",s=>s.put(x));return x;
+}
 window.fetch=async(input,opt)=>{
   const url=String(input?.url||input);
   if(!url.startsWith(API))return net(input,opt);
   const u=new URL(url),path=u.pathname.replace("/api/ganjoor",""),q=u.searchParams;
   let local=[];try{local=await metas()}catch{}
   if(path==="/poets"){
-    try{return json(await loadPoets(opt))}
-    catch(e){const d=poetList();for(const p of local)if(!d.some(x=>same(p,x)))d.push({id:p.id,name:p.name,fullUrl:p.slug});if(d.length)return json(d);throw e}
+    let d;try{d=await loadPoets(opt)}catch{d=poetList()}
+    for(const c of[...local,...(await catalog()||[])])if(!d.some(x=>key(x.name)===key(c.name)||(c.slug&&x.fullUrl===c.slug)))d.push({id:hid(c.name),name:c.name,fullUrl:c.slug||""});
+    return json(d);
   }
   const id=path.match(/^\/poem\/(\d+)$/)?.[1];
   if(id)return seen.has(+id)?json(seen.get(+id)):net(input,opt);
+  if(path!=="/poems/search"&&path!=="/poem/random")return net(input,opt);
   const pid=q.get("poetId"),any=!pid||pid==="0";
-  const mine=any?local:local.filter(p=>String(realId(p))===pid||String(p.id)===pid);
-  const search=async()=>{
-    const term=norm(q.get("term")||""),k=term+"|"+pid;
-    if(!memo[k]){const words=term.split(" "),hits=[];for(const x of mine){const p=await load(x.id);for(const m of p.poems){const t=norm(m.verses.join(" ")+" "+m.title);if(hits.length<1000&&words.every(w=>t.includes(w)))hits.push([m,x])}}memo={[k]:hits}}
-    const size=+q.get("pageSize")||20,from=((+q.get("pageNumber")||1)-1)*size;
-    return json(memo[k].slice(from,from+size).map(([m,p])=>give(m,p)));
-  };
-  const random=async()=>{const x=mine[Math.random()*mine.length|0],p=await load(x.id);return json(give(p.poems[Math.random()*p.poems.length|0],x))};
-  const h=path==="/poems/search"?search:path==="/poem/random"?random:null;
-  if(!h||!mine.length)return net(input,opt);
-  if(!any||!navigator.onLine)return h();
-  try{return await net(input,{...opt,signal:AbortSignal.timeout(8000)})}catch{return h()}
+  let mine=any?local:local.filter(p=>[realId(p),p.id,hid(p.name)].map(String).includes(pid));
+  if(!mine.length&&!any){
+    const name=poetList().find(x=>String(x.id)===pid)?.name,c=(await catalog()||[]).find(c=>String(hid(c.name))===pid||(name&&key(c.name)===key(name)));
+    if(c&&(+pid<0||!navigator.onLine))mine=[await grab(c)];
+  }
+  if(!mine.length){
+    if(!navigator.onLine)throw Error("این محتوا هنوز دانلود نشده است");
+    if(path==="/poem/random")return net(input,opt);
+    q.set("pageNumber",+q.get("pageNumber")+off/100);
+    const r=await net(u.href,opt);if(r.ok){const d=await r.clone().json();if((d.items||d).length>=100)more=true;nav()}return r;
+  }
+  if(path==="/poem/random"){const x=mine[Math.random()*mine.length|0],p=await load(x.id);return json(give(p.poems[Math.random()*p.poems.length|0],x))}
+  const words=norm(q.get("term")||"").split(" "),size=+q.get("pageSize")||100,from=off+((+q.get("pageNumber")||1)-1)*size,hits=[],status=document.getElementById("ganjoorStatusText");
+  let n=0;
+  for(const x of mine){
+    if(hits.length>from+size)break;
+    if(status)status.textContent="جست‌وجو در محتوای آفلاین: "+(++n)+" از "+mine.length;
+    const p=await load(x.id);
+    for(const m of p.poems){const t=norm(m.verses.join(" ")+" "+m.title);if(words.every(w=>t.includes(w))){hits.push([m,x]);if(hits.length>from+size)break}}
+  }
+  if(hits.length>from+size)more=true;
+  nav();
+  return json(hits.slice(from,from+size).map(([m,p])=>give(m,p)));
 };
+function nav(){
+  const anchor=document.getElementById("ganjoorSearchBtn");if(!anchor)return;
+  let box=document.getElementById("atlasNav");
+  if(!box){box=document.createElement("span");box.id="atlasNav";anchor.after(box)}
+  box.textContent="";
+  for(const[label,step,on]of[["۱۰۰ نتیجهٔ قبلی",-100,off>0],["۱۰۰ نتیجهٔ بعدی",100,more]]){
+    if(!on)continue;const b=document.createElement("button");b.type="button";b.textContent=label;
+    b.onclick=()=>{off+=step;more=false;paging=true;anchor.click();paging=false};box.append(" ",b);
+  }
+}
+document.addEventListener("click",e=>{if(!paging&&e.target.closest?.("#ganjoorSearchBtn")){off=0;more=false;const b=document.getElementById("atlasNav");if(b)b.textContent=""}},true);
 addEventListener("DOMContentLoaded",()=>{
   const el=(tag,text,cls,click)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;if(click)e.onclick=click;return e};
   const fa=n=>n.toLocaleString("fa-IR");
@@ -94,7 +127,7 @@ addEventListener("DOMContentLoaded",()=>{
   let catalog=[],busy=false,stop=false,size=19;
   const screen=(t,onBack,list)=>{title.textContent=t;back.textContent=onBack?"بازگشت":"بستن";back.onclick=onBack||(()=>location.reload());find.hidden=all.hidden=msg.hidden=!list;main.textContent="";main.scrollTop=0};
   const row=(text,note,click,btn)=>{const r=el("div","","row"),s=el("span",text,"",click);if(note)s.append(el("small",note));r.append(s);if(btn)r.append(btn);main.append(r)};
-  const save=async file=>{const p=await parse(file),m=await metas(),x=meta(p);p.id=x.id=m.find(y=>key(y.name)===key(p.name))?.id??poetList().find(y=>same(x,y))?.id??-p.poems[0].id;await run("p","readwrite",s=>s.put(p));await run("m","readwrite",s=>s.put(x));memo={}};
+  const save=async file=>{const p=await parse(file),m=await metas(),x=meta(p);p.id=x.id=m.find(y=>key(y.name)===key(p.name))?.id??poetList().find(y=>same(x,y))?.id??-p.poems[0].id;await run("p","readwrite",s=>s.put(p));await run("m","readwrite",s=>s.put(x));};
   const get=async c=>{const r=await fetch("epub/"+c.file);if(!r.ok)throw Error(r.status);await save(await r.blob())};
   async function home(){
     screen("محتوای آفلاین",null,true);
