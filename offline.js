@@ -128,6 +128,7 @@ window.fetch=async(input,opt)=>{
   });
 };
 function search(){more=false;paging=true;document.getElementById("ganjoorSearchBtn").click();paging=false}
+const place=name=>{const k=key(name);let i=rank.indexOf(k);if(i<0)i=rank.findIndex((r,j)=>name.startsWith(ORDER.split("|")[j]+" "));return i<0?1e4:i};
 function draw(){
   const anchor=document.getElementById("ganjoorSearchBtn"),after=document.querySelector(".stats-panel")||anchor;if(!after)return;
   let box=document.getElementById("atlasNav");
@@ -139,7 +140,7 @@ function draw(){
   const tabs=document.createElement("div");tabs.id="atlasTabs";tabs.style.cssText="display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;border-bottom:2px solid var(--accent,#2c4a3e)";
   const pick=name=>()=>{only=name;off=0;search()};
   tabs.append(make("همه",!only,pick("")));
-  for(const[name,ids]of[...facets].sort((a,b)=>b[1].size-a[1].size))tabs.append(make(name+" ("+(ids.size>200?"+۲۰۰":ids.size.toLocaleString("fa-IR"))+")",only===name,pick(name)));
+  for(const[name,ids]of[...facets].sort((a,b)=>place(a[0])-place(b[0])||a[0].localeCompare(b[0],"fa")))tabs.append(make(name+" ("+(ids.size>200?"+۲۰۰":ids.size.toLocaleString("fa-IR"))+")",only===name,pick(name)));
   box.append(tabs);tabs.scrollLeft=keep;
   const note=[source,progress||(partial?"دسته‌ها بر پایهٔ ۲۰۰ نتیجهٔ اول":"")].filter(Boolean).join(" · ");
   if(note){const n=document.createElement("small");n.textContent=note;box.append(n)}
@@ -221,6 +222,8 @@ addEventListener("DOMContentLoaded",()=>{
     try{catalog=await(await fetch("epub/list.json")).json();msg.textContent=""}catch{msg.textContent="فهرست دانلود در دسترس نیست."}
     loadPoets().catch(()=>{});home()};
   document.head.append(css);document.body.append(box);(document.querySelector(".hero-toolbar-right")||document.body).append(open);
+  const add=[...document.querySelectorAll("button")].find(b=>b!==open&&/ثبت (شعر|متن)/.test(b.textContent));
+  if(add){open.className=add.className;add.after(open)}
   const canvas=document.getElementById("shareCanvas");
   if(canvas){const sw=el("div");sw.style.cssText="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0";
     const set=c=>{window.atlasBg=c;window.atlasRedraw?.()};
