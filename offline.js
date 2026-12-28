@@ -56,7 +56,7 @@ const json=x=>new Response(JSON.stringify(x),{headers:{"Content-Type":"applicati
 const full=(m,p)=>({...m,poet:{id:realId(p),name:p.name},plainText:m.verses.join("\n"),verses:m.verses.map(text=>({text}))});
 const give=(m,p)=>{seen.set(m.id,full(m,p));return seen.get(m.id)};
 async function loadPoets(opt){const r=await net(API+"/poets",opt);if(!r.ok)throw Error(r.status);const d=await r.json();localStorage.setItem("atlas_poets",JSON.stringify(d));return d}
-let cat,off=0,more=false,paging=false,only=0,facets=new Map();
+let cat,off=0,more=false,paging=false,only="",facets=new Map();
 const catalog=async()=>cat||=await net("epub/list.json").then(r=>r.ok?r.json():undefined).catch(()=>undefined);
 const hid=n=>-[...key(n)].reduce((h,c)=>(h*31+c.charCodeAt(0))%1e9,7);
 async function grab(c){
@@ -84,26 +84,32 @@ window.fetch=async(input,opt)=>{
     const list=poetList(),c=(await catalog()||[]).find(c=>String(hid(c.name))===pid||String(match(c,list)?.id)===pid);
     if(c&&(+pid<0||!navigator.onLine))mine=[await grab(c)];
   }
-  if(!mine.length){
-    if(!navigator.onLine)throw Error("این محتوا هنوز دانلود نشده است");
-    if(path==="/poem/random")return net(input,opt);
-    q.set("pageNumber",+q.get("pageNumber")+off/200);
-    const r=await net(u.href,opt);if(r.ok){const d=await r.clone().json();if((d.items||d).length>=200)more=true;nav()}return r;
-  }
-  if(path==="/poem/random"){const x=mine[Math.random()*mine.length|0],p=await load(x.id);return json(give(p.poems[Math.random()*p.poems.length|0],x))}
-  const squeeze=t=>norm(t).replace(/ /g,""),parts=(q.get("term")||"").split(/[،,]+/).map(squeeze),from=off+((+q.get("pageNumber")||1)-1)*200,hits=[],status=document.getElementById("ganjoorStatusText");
-  let n=0,total=0;
+  if(!mine.length&&!navigator.onLine)throw Error("این محتوا هنوز دانلود نشده است");
+  if(path==="/poem/random"){if(!mine.length)return net(input,opt);const x=mine[Math.random()*mine.length|0],p=await load(x.id);return json(give(p.poems[Math.random()*p.poems.length|0],x))}
+  const squeeze=t=>norm(t).replace(/ /g,""),parts=(q.get("term")||"").split(/[،,]+/).map(squeeze),from=off+((+q.get("pageNumber")||1)-1)*200,status=document.getElementById("ganjoorStatusText");
+  const found=new Map(),say=t=>{if(status)status.textContent=t};
+  let n=0;
   for(const x of mine){
-    if(status)status.textContent="جست‌وجو در محتوای آفلاین: "+(++n)+" از "+mine.length;
+    say("جست‌وجو در محتوای آفلاین: "+(++n)+" از "+mine.length);
     const p=await load(x.id);
-    for(const m of p.poems){const t=squeeze(m.verses.join(" ")+" "+m.title);if(!parts.every(w=>t.includes(w)))continue;
-      let f=facets.get(x.id);if(!f)facets.set(x.id,f={name:x.name,ids:new Set()});f.ids.add(m.id);
-      if(only&&x.id!==only)continue;
-      if(total>=from&&hits.length<200)hits.push([m,x]);total++}
+    for(const m of p.poems){const t=squeeze(m.verses.join(" ")+" "+m.title);if(parts.every(w=>t.includes(w)))found.set(m.id,[x.name,()=>give(m,x)])}
   }
-  if(total>from+200)more=true;
+  if(navigator.onLine&&(any||!mine.length)){
+    const size=100;
+    try{for(let page=1;page<=20;page++){
+      say("دریافت از گنجور: "+found.size+" مورد");
+      q.set("pageNumber",page);q.set("pageSize",size);
+      const r=await net(u.href,opt);if(!r.ok){if(page===1&&!found.size)return r;break}
+      const d=await r.json(),items=d.items||d;
+      for(const it of items){const id=it.id??it.poemId;if(found.has(id))continue;const name=String(it.fullTitle||it.poet?.name||"سایر").split(" » ")[0];found.set(id,[name,()=>it])}
+      if(items.length<size)break;
+    }}catch(e){if(!found.size)throw e}
+  }
+  const hits=[];
+  for(const[id,[name,make]]of found){let f=facets.get(name);if(!f)facets.set(name,f=new Set());f.add(id);if(!only||name===only)hits.push(make)}
+  if(hits.length>from+200)more=true;
   nav();
-  return json(hits.map(([m,p])=>give(m,p)));
+  return json(hits.slice(from,from+200).map(make=>make()));
 };
 function nav(){
   const anchor=document.getElementById("ganjoorSearchBtn");if(!anchor)return;
@@ -111,12 +117,12 @@ function nav(){
   if(!box){box=document.createElement("div");box.id="atlasNav";box.style.cssText="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0;direction:rtl;max-height:30vh;overflow:auto";(anchor.closest(".gj-search-action-bar")||anchor).after(box)}
   box.textContent="";
   const add=(label,fn,on)=>{const b=document.createElement("button");b.type="button";b.className="small";b.textContent=label;if(on)b.style.cssText="background:var(--accent,#2c4a3e);color:#fff";b.onclick=()=>{fn();more=false;paging=true;anchor.click();paging=false};box.append(b)};
-  if(facets.size>1){add("همه",()=>{only=0;off=0},!only);
-    for(const[id,f]of[...facets].sort((a,b)=>b[1].ids.size-a[1].ids.size))add(f.name+" ("+f.ids.size.toLocaleString("fa-IR")+")",()=>{only=id;off=0},only===id)}
+  if(facets.size){add("همه",()=>{only="";off=0},!only);
+    for(const[name,ids]of[...facets].sort((a,b)=>b[1].size-a[1].size))add(name+" ("+ids.size.toLocaleString("fa-IR")+")",()=>{only=name;off=0},only===name)}
   if(off>0)add("→ ۲۰۰ مورد قبلی",()=>{off-=200});
   if(more)add("۲۰۰ مورد بعدی ←",()=>{off+=200});
 }
-document.addEventListener("click",e=>{if(e.target.closest?.("#ganjoorSearchBtn"))facets=new Map();if(!paging&&e.target.closest?.("#ganjoorSearchBtn")){off=0;only=0;more=false;const b=document.getElementById("atlasNav");if(b)b.textContent=""}},true);
+document.addEventListener("click",e=>{if(e.target.closest?.("#ganjoorSearchBtn"))facets=new Map();if(!paging&&e.target.closest?.("#ganjoorSearchBtn")){off=0;only="";more=false;const b=document.getElementById("atlasNav");if(b)b.textContent=""}},true);
 addEventListener("DOMContentLoaded",()=>{
   const el=(tag,text,cls,click)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;if(click)e.onclick=click;return e};
   const fa=n=>n.toLocaleString("fa-IR");
