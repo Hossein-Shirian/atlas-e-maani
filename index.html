@@ -1991,8 +1991,8 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
     </style>
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#14213d" />
-    <script src="offline.js?v=15"></script>
-    <script src="music.js?v=9"></script>
+    <script src="offline.js?v=16"></script>
+    <script src="music.js?v=10"></script>
   <style>.atlas-foot{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;width:100%;overflow-x:auto}.atlas-foot>*{flex:0 0 auto;flex-wrap:nowrap}.atlas-foot .ganjoor-badge-row{flex-wrap:nowrap}.atlas-foot button,.atlas-foot span{white-space:nowrap;font-size:12px;padding:4px 8px;min-height:0}</style>
   </head>
   <body>
@@ -3134,7 +3134,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
 
         let htmlOut = "";
         for (const c of centuriesToShow) {
-          let list = (grouped.get(c) || []).slice();
+          let list = (grouped.get(c) || []).slice().sort((a, b) => window.atlasRank(a.name) - window.atlasRank(b.name));
           if (q) {
             list = list.filter((p) => normalizePersianText(p.name).includes(q) || normalizePersianText(p.nickname || "").includes(q));
           }
@@ -4544,7 +4544,7 @@ ${showCopyShare ? `<div class="source-row-btns">
         const centuriesToShow = psSelectedCenturyTab === "ALL" ? GANJOOR_CENTURY_ORDER : [psSelectedCenturyTab];
         let htmlOut = "";
         for (const c of centuriesToShow) {
-          let list = (grouped.get(c) || []).slice();
+          let list = (grouped.get(c) || []).slice().sort((a, b) => window.atlasRank(a) - window.atlasRank(b));
           if (q) list = list.filter((s) => normalizePersianText(s).includes(q));
           if (!list.length) continue;
           const isOpen = Boolean(q) || psSelectedCenturyTab !== "ALL" || psOpenPoetCentury === c;

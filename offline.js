@@ -100,13 +100,15 @@ async function grab(c){
   p.id=x.id=m.find(y=>key(y.name)===key(p.name))?.id??match(x,poetList())?.id??-p.poems[0].id;
   await run("p","readwrite",s=>s.put(p));await run("m","readwrite",s=>s.put(x));return x;
 }
+const rankOf=n=>{const i=rank.indexOf(key(n));return i<0?1e4:i};
+window.atlasRank=rankOf;window.atlasLib={metas,load,grab,catalog,key,refresh:loadPoets};
 window.fetch=async(input,opt)=>{
   const url=String(input?.url||input);
   if(!url.startsWith(API))return net(input,opt);
   const u=new URL(url),path=u.pathname.replace("/api/ganjoor",""),q=u.searchParams;
   let local=[];try{local=await metas()}catch{}
   if(path==="/poets"){
-    let d;try{d=await loadPoets(opt)}catch{d=poetList()}
+    let d=poetList();if(!d.length)try{d=await loadPoets(opt)}catch{}
     for(const c of[...local,...(await catalog()||[])])if(!match(c,d))d.push({id:hid(c.name),name:c.name,fullUrl:c.slug||""});
     return json(d);
   }
@@ -311,19 +313,21 @@ addEventListener("DOMContentLoaded",()=>{
   }
   const rnd=[...document.querySelectorAll("button")].find(b=>b.textContent.includes("تصادفی"));
   if(rnd){const b=rnd.cloneNode();b.removeAttribute("id");b.textContent="📖 فال حافظ";b.onclick=fal;rnd.after(b)}
-  let armed=false,ask;
-  const arm=()=>{if(armed)return;armed=true;history.pushState({atlas:1},"")};
-  addEventListener("pointerup",()=>{if(!ask)arm()},true);
+  let ask;
+  // دو پلهٔ محافظ؛ فقط هنگام لمس کاربر ساخته می‌شوند (کروم پلهٔ بدون لمس را نادیده می‌گیرد)
+  const arm=()=>{for(let n=history.state?.atlas||0;n<2;n++)history.pushState({atlas:n+1},"")};
+  addEventListener("click",()=>{if(!ask?.isConnected)arm()},true);
   addEventListener("popstate",()=>{
-    if(!armed)return;armed=false;
-    const playing=document.querySelector(".gm-view:not(.min)");if(playing){playing.querySelector(".gm-minimize").click();arm();return}
-    const v=document.querySelector(".atlas-favs");if(v){v.remove();arm();return}
+    const playing=document.querySelector(".gm-view:not(.min)");if(playing){playing.querySelector(".gm-minimize").click();return}
+    const sheets=[...document.querySelectorAll(".atlas-favs")],v=document.querySelector(".atlas-favs.gm-top")||sheets.at(-1);
+    if(v){const b=v.querySelector("header button");b?b.click():v.remove();return}
     const f=document.querySelector(".fal"),o=document.querySelector(".of:not([hidden])");
-    if(f){f.remove();arm();return}
-    if(o){o.querySelector("header button").click();arm();return}
+    if(f){f.remove();return}
+    if(o){o.querySelector("header button").click();return}
+    if(ask?.isConnected)return;
     ask=el("div","ex");const card=el("div"),stay=el("button","","می‌مانم");
     card.append(el("p","","می‌خواهید خارج شوید؟"),el("p","","برای خروج، دکمهٔ بازگشت را دوباره بزنید."),stay);
-    stay.onclick=()=>{ask.remove();ask=null;arm()};ask.append(card);document.body.append(ask);
+    stay.onclick=()=>{ask.remove();arm()};ask.append(card);document.body.append(ask);
   });
 });
 })();
