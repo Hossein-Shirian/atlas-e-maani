@@ -815,6 +815,6 @@ body.has-mini{padding-bottom:74px}body.has-mini .gm-up,body.has-mini [aria-label
     (document.querySelector(".hero-toolbar-right")||document.body).append(b);
         const fav=[...document.querySelectorAll("button")].find(x=>x.textContent.includes("علاقه‌مندی"));
     const mine=el("button","","🎧 خوانش‌های من",myList);mine.type="button";const top=document.querySelector(".hero-toolbar-right"),ref=top?.querySelector("button");
-    if(top){const g=el("div","gm-home");for(const x of[w,b,mine]){x.className=ref?.className||"";x.style.fontWeight="700";g.append(x)}(top.closest(".hero-toolbar")||top).after(g)}else w.after(mine);
+    if(top){const g=el("div","gm-home");for(const x of[b,mine]){x.className=ref?.className||"";x.style.fontWeight="700";g.append(x)}(top.closest(".hero-toolbar")||top).after(g)}else b.after(mine);
   });
 })();

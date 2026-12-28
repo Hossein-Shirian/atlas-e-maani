@@ -220,8 +220,8 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
 .of-return{display:none;position:fixed;top:calc(8px + env(safe-area-inset-top,0px));inset-inline-start:8px;z-index:170;border-radius:999px}body.lib-search .of-return{display:block}`;
   document.head.append(sc);
   const leave=()=>{document.body.classList.remove("lib-search");window.atlasOpenLib()};
-  const ret=el("button","→ فهرست شاعران","of-return");ret.type="button";ret.onclick=leave;document.body.append(ret);
-  const searchBox=id=>{const b=el("button","کدام شاعر، واژه، مضمون یا شعر را می‌جویید؟","of-search");b.type="button";b.onclick=()=>{
+  const ret=el("button","→ بازگشت","of-return");ret.type="button";ret.onclick=leave;document.body.append(ret);
+  const searchBox=id=>{const b=el("button",id!=null?"واژه، مضمون یا شعر در آثار این شاعر":"شعر، واژه، مضمون","of-search");b.type="button";b.onclick=()=>{
     const from=b.getBoundingClientRect();box.hidden=true;document.body.classList.add("lib-search");
     document.getElementById("smartReset")?.click();
     if(id!=null)window.atlasPickPoet?.(String(id));
@@ -231,7 +231,9 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
     smart.animate?.([{transform:`translateY(${from.top-to.top}px)`,opacity:.4},{transform:"none",opacity:1}],{duration:550,easing:"cubic-bezier(.2,.8,.2,1)"});
     document.getElementById("smartQ")?.focus({preventScroll:true});
   };return b};
+  let direct=false;
   async function home(){
+    if(direct){box.hidden=true;document.body.classList.remove("lib-search");window.atlasHome?.();return}
     screen("✒️ شاعران و کتابخانه",null,true);
     main.append(searchBox());
     const have=await metas(),got=c=>have.find(p=>key(p.name)===key(c.name)),term=key(find.value),poets=poetList();
@@ -297,7 +299,8 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
     };
     folder([]);
   }
-  find.oninput=()=>{page=0;home()};window.atlasOpenLib=()=>open.click();open.style.display="none";
+  find.oninput=()=>{page=0;home()};window.atlasOpenLib=()=>{direct=false;open.click()};
+  window.atlasOpenPoet=async c=>{const find1=async()=>(await metas()).find(p=>key(p.name)===key(c.name));const p=await find1()||await window.atlasLib.grab(c);direct=true;box.hidden=false;find.hidden=all.hidden=msg.hidden=true;await read(p)};open.style.display="none";
   open.onclick=async()=>{box.hidden=false;navigator.storage?.persist?.();
     try{catalog=await(await fetch("epub/list.json")).json();msg.textContent=""}catch{msg.textContent="فهرست دانلود در دسترس نیست."}
     loadPoets().catch(()=>{});home()};
