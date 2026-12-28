@@ -1,4 +1,32 @@
 (()=>{
+  if(typeof document==="undefined")return;
+  const read=()=>{try{return JSON.parse(localStorage.getItem("atlas_favorites"))||[]}catch{return[]}};
+  const id=t=>String(t).replace(/[\u064B-\u065F\u0670\s\u200c\/]/g,"").slice(0,60);
+  const has=d=>read().some(f=>f.id===id(d.text));
+  const toggle=d=>{const l=read(),k=id(d.text),i=l.findIndex(f=>f.id===k);if(i<0)l.unshift({id:k,title:d.title,text:d.text});else l.splice(i,1);try{localStorage.setItem("atlas_favorites",JSON.stringify(l))}catch{alert("حافظه پر است؛ ذخیره نشد.")}return i<0};
+  const paint=(b,on)=>{b.textContent=on?"♥ پسندیده":"♡ پسند";b.style.color=on?"var(--danger,#8b2e2e)":""};
+  const bind=(b,data,before)=>{paint(b,has(data()));b.onclick=async()=>{try{await before?.()}catch{}paint(b,toggle(data()))}};
+  const copy=d=>navigator.clipboard.writeText(d.title+"\n\n"+d.text).then(()=>alert("کپی شد"),()=>alert("کپی نشد"));
+  const share=d=>navigator.share?navigator.share({text:d.title+"\n\n"+d.text}).catch(()=>{}):copy(d);
+  const tools=(d,extra)=>{
+    const row=document.createElement("div");row.style.cssText="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0";
+    const add=(label,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="font:inherit;border-radius:18px;padding:6px 14px;border:1px solid #b08d57;background:#fffdf9;color:#2c4a3e";b.onclick=fn;row.append(b);return b};
+    bind(add(""),()=>d);add("کپی",()=>copy(d));add("ارسال متن",()=>share(d));
+    if(window.atlasShareModal)add("ارسال تصویر",()=>{const m=document.getElementById("shareModal");if(m)m.style.zIndex=10001;window.atlasShareModal({id:"x"+id(d.text),kind:"شعر",source:d.title,edition:"",text:d.text,fullText:d.text,traits:[]})});
+    extra?.(add,row);return row;
+  };
+  const list=()=>{
+    const box=document.createElement("div");box.className="atlas-favs";box.style.cssText="position:fixed;inset:0;z-index:9998;overflow:auto;direction:rtl;padding:14px;background:var(--bg,#f6f3ec);color:var(--text,#1f1d1a)";
+    const draw=()=>{box.textContent="";const x=document.createElement("button");x.className="small";x.textContent="بستن";x.onclick=()=>box.remove();const h=document.createElement("h2");h.textContent="♥ علاقه‌مندی‌ها";box.append(x,h);
+      const all=read();if(!all.length)box.append("هنوز چیزی پسند نکرده‌اید.");
+      for(const f of all){const d=document.createElement("details"),t=document.createElement("summary"),p=document.createElement("div");d.style.cssText="background:var(--surface,#fffdf9);border:1px solid var(--border,#dfd7c8);border-radius:14px;padding:12px;margin:8px 0";t.textContent=f.title+" — "+f.text.split("\n")[0].slice(0,40);p.style.cssText="white-space:pre-wrap;text-align:center;line-height:2.2";p.textContent=f.text;
+        d.append(t,p,tools(f,(add)=>add("حذف از فهرست",()=>{toggle(f);draw()})));box.append(d)}};
+    draw();document.body.append(box);
+  };
+  const merge=l=>{if(!Array.isArray(l))return;const all=read(),have=new Set(all.map(f=>f.id));for(const f of l)if(typeof f?.text==="string"){const k=id(f.text);if(!have.has(k)){have.add(k);all.push({id:k,title:String(f.title||""),text:f.text})}}try{localStorage.setItem("atlas_favorites",JSON.stringify(all))}catch{alert("حافظه پر است؛ پسندها وارد نشدند.")}};
+  window.atlasFav={bind,tools,list,all:read,merge};
+})();
+(()=>{
 const API="https://api.ganjoor.net/api/ganjoor",net=globalThis.fetch.bind(globalThis);
 const norm=s=>String(s).replace(/[\u064B-\u065F\u0670\u0654\u0640\u06D6-\u06ED]/g,"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[أإٱ]/g,"ا").replace(/ۀ/g,"ه").replace(/[\u200c\s]+/g," ").trim();
 const ent=s=>s.replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&amp;/g,"&").trim();
@@ -219,7 +247,7 @@ addEventListener("DOMContentLoaded",()=>{
       let x0,y0;
       t.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
       t.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*2)go(dx>0?1:-1)};
-      t.style.minHeight="100%";main.append(t);box.querySelector(".bar")?.remove();box.append(bar);
+      t.style.minHeight="100%";main.append(window.atlasFav.tools({title:m.fullTitle,text:m.verses.join("\n")}),t);box.querySelector(".bar")?.remove();box.append(bar);
     };
     folder([]);
   }
@@ -230,6 +258,8 @@ addEventListener("DOMContentLoaded",()=>{
   document.head.append(css);document.body.append(box);(document.querySelector(".hero-toolbar-right")||document.body).append(open);
   const add=[...document.querySelectorAll("button")].find(b=>b!==open&&/ثبت (شعر|متن)/.test(b.textContent));
   if(add){open.className=add.className;open.textContent="+ محتوای آفلاین";add.after(open);const c=getComputedStyle(add);for(const p of["padding","borderRadius","border","background","color","font","height","minHeight","boxShadow"])open.style[p]=c[p]}
+  const favBtn=el("button","♥ علاقه‌مندی‌ها",add?add.className:"",()=>window.atlasFav.list());
+  if(add){for(const p of["padding","borderRadius","border","background","color","font","height","minHeight","boxShadow"])favBtn.style[p]=open.style[p];open.after(favBtn)}else document.body.append(favBtn);
   const up=el("button","↑","",()=>scrollTo({top:0,behavior:"smooth"}));up.setAttribute("aria-label","بازگشت به بالا");up.hidden=true;
   up.style.cssText="position:fixed;bottom:20px;right:16px;z-index:9996;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:var(--accent,#2c4a3e);color:#fff;border:1px solid var(--gold,#b08d57);font-size:22px";
   document.body.append(up);addEventListener("scroll",()=>{up.hidden=scrollY<600},{passive:true});
@@ -266,7 +296,7 @@ addEventListener("DOMContentLoaded",()=>{
     book.onpointerup=async()=>{if(start===null||done)return;start=null;if(!moved)return;done=true;mark.classList.add("open");hint.textContent="…";
       try{const list=await ghazals(),r=crypto.getRandomValues(new Uint32Array(1))[0],p=list[r%list.length];
         setTimeout(()=>{if(!box.isConnected)return;const sheet=el("div","sheet");sheet.append(el("h3","",p.title));for(const v of p.verses)sheet.append(el("div","",v));
-          const again=el("button","","فال دوباره");again.onclick=()=>{box.remove();fal()};book.replaceWith(sheet);hint.remove();sub.replaceWith(again)},700);
+          const again=el("button","","فال دوباره");again.onclick=()=>{box.remove();fal()};sheet.prepend(window.atlasFav.tools({title:"فال حافظ · "+p.title,text:p.verses.join("\n")}));book.replaceWith(sheet);hint.remove();sub.replaceWith(again)},700);
       }catch(e){done=false;mark.classList.remove("open");hint.textContent="نیت کنید";sub.textContent="برای اولین فال به اینترنت نیاز است."}};
     box.append(close,book,hint,sub);document.body.append(box);
   }
@@ -277,6 +307,7 @@ addEventListener("DOMContentLoaded",()=>{
   addEventListener("pointerup",()=>{if(!ask)arm()},true);
   addEventListener("popstate",()=>{
     if(!armed)return;armed=false;
+    const v=document.querySelector(".atlas-favs");if(v){v.remove();arm();return}
     const f=document.querySelector(".fal"),o=document.querySelector(".of:not([hidden])");
     if(f){f.remove();arm();return}
     if(o){o.querySelector("header button").click();arm();return}
