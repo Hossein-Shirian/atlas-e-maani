@@ -198,6 +198,9 @@
     box.append(el("p","gm-now",at?"این شعر: "+at+" — نوار پخش را به همین زمان ببرید.":current.info),frame);
     if(!embed)box.append(el("small","","برای بزرگ و کوچک کردن با دو انگشت، «تنظیم قاب» را بزنید."));
     box.append(out);
+    {const card=el("div","gm-card"),row=(k,v)=>v&&card.append(el("p","",k+": "+v)),first=el("p","","");
+      row("برنامه",current.info);row("دستگاه / آواز",[...modes(current.info)].join("، "));row("شعر",mine?.title);card.append(first);box.append(card);
+      if(mine)verses(mine).then(l=>{if(l[0])first.textContent="مطلع شعر: "+l[0]}).catch(()=>{})}
     if(mine){const now=block(mine,"📜 "+mine.title,true);now.classList.add("gm-card");box.append(now)}
     if(archiveOf(url)==="golha")box.append(parts);
     upButton(box);
@@ -306,7 +309,7 @@
         }
       }catch{bad++}
     }
-    say(want.size?"✅ متن "+fa(all.length-want.size)+" شعر از "+fa(all.length)+" آماده‌ی آفلاین است"+(bad?" (دریافت "+fa(bad)+" کتاب ناموفق بود؛ دوباره وارد شوید)":"؛ بقیه در کتاب‌های مخزن نبود"):"✅ متن همه‌ی شعرها آماده‌ی آفلاین است");
+    say(want.size?"✅ متن "+fa(all.length-want.size)+" شعر از "+fa(all.length)+" آماده‌ی آفلاین است"+(bad?" (دریافت "+fa(bad)+" کتاب ناموفق بود؛ دوباره وارد شوید)":"؛ بقیه در کتاب‌های مخزن نبود"):"✅ متن شعرهای این فهرست روی گوشی ذخیره شد و بدون اینترنت هم خوانده می‌شود");
   }
   function recitations(){
     const box=el("div"),find=el("input"),panel=el("div"),tabs=el("div"),msg=el("p"),body=el("div");
@@ -383,7 +386,19 @@
     next.onclick=()=>mark(at);
     const jump=n=>()=>{audio.currentTime=Math.max(0,audio.currentTime+n)};
     bar.append(next,rec,time,el("button","","✏️ ویرایش",()=>{editing=!editing;paint()}),el("button","","۵ ثانیه عقب",jump(-5)),el("button","","۵ ثانیه جلو",jump(5)));
-    box.append(el("strong","",name),audio,msg,el("small","","هنگام ضبط، در آغاز هر مصرع دکمهٔ «شروع مصرع» یا خود آن مصرع را بزنید."),poem,el("p","","یا انتخاب فایل ضبط‌شده از گوشی (بعد «زمان‌بندی» را بزنید):"),pick,del,bar);
+    const save3=el("button","","⬇ ذخیرهٔ MP3 در گوشی",async()=>{
+      if(!data){msg.textContent="اول خوانش را ضبط یا انتخاب کنید.";return}
+      msg.textContent="در حال ساخت MP3…";
+      try{if(!window.lamejs)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="lame.min.js";s.onload=ok;s.onerror=no;document.head.append(s)});
+        const ctx=new AudioContext({sampleRate:44100}),buf=await ctx.decodeAudioData(await data.blob.arrayBuffer());ctx.close();
+        const n=buf.length,pcm=new Int16Array(n),ch=[...Array(buf.numberOfChannels)].map((_,i)=>buf.getChannelData(i));
+        for(let i=0;i<n;i++){let v=0;for(const c of ch)v+=c[i];pcm[i]=Math.max(-1,Math.min(1,v/ch.length))*32767}
+        const enc=new lamejs.Mp3Encoder(1,buf.sampleRate,128),out=[];
+        for(let i=0;i<n;i+=1152){const d=enc.encodeBuffer(pcm.subarray(i,i+1152));if(d.length)out.push(d);if(i%(1152*200)===0)await new Promise(r=>setTimeout(r))}
+        out.push(enc.flush());
+        const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(out,{type:"audio/mpeg"}));a.download=name.replace(/[\\/:*?"<>|»]+/g," ").trim().slice(0,80)+".mp3";document.body.append(a);a.click();a.remove();
+        msg.textContent="فایل MP3 در پوشهٔ دانلودها (Download) ذخیره شد."}catch{msg.textContent="ساخت MP3 انجام نشد."}});
+    box.append(save3,el("strong","",name),audio,msg,el("small","","هنگام ضبط، در آغاز هر مصرع دکمهٔ «شروع مصرع» یا خود آن مصرع را بزنید."),poem,el("p","","یا انتخاب فایل ضبط‌شده از گوشی (بعد «زمان‌بندی» را بزنید):"),pick,del,bar);
     const show=async()=>{const v=await voice("readonly",s=>s.get(key));data=v instanceof Blob?{blob:v}:v;audio.hidden=del.hidden=time.hidden=!data;if(audio.src)URL.revokeObjectURL(audio.src);if(data)audio.src=URL.createObjectURL(data.blob);else audio.removeAttribute("src");shown=data?.lines||lines;paint();label()};
     const put=async v=>{await voice("readwrite",s=>s.put({...v,name},key));navigator.storage?.persist?.();msg.textContent="ذخیره شد.";await show()};
     const save=async v=>{try{if(data&&!confirm("خوانش قبلی جایگزین شود؟"))return;await put(v)}catch{msg.textContent="ذخیره نشد؛ شاید حافظه پر است."}};

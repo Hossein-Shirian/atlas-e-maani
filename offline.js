@@ -367,9 +367,11 @@ addEventListener("DOMContentLoaded",()=>{
     if(o){o.querySelector("header button").click();return}
     if(window.atlasBack?.()){arm();return}
     if(ask?.isConnected)return;
-    ask=el("div","ex");const card=el("div"),say=el("p","آیا می‌خواهید خارج شوید؟"),yes=el("button","بله، خروج"),stay=el("button","خیر، می‌مانم");
-    yes.onclick=()=>{leaving=true;const n=history.state?.atlas||0;if(n)history.go(-n);say.textContent="برای بستن، یک بار دیگر دکمهٔ بازگشت گوشی را بزنید.";yes.remove();setTimeout(()=>{ask.remove();leaving=false},4000)};
-    stay.onclick=()=>{ask.remove();arm()};card.append(say,yes,stay);ask.append(card);document.body.append(ask);
+    ask=el("div","ex");const card=el("div"),say=el("p","","برای بستن، یک بار دیگر دکمهٔ بازگشت گوشی را بزنید."),stay=el("button","","می‌مانم");
+    stay.style.cssText="display:inline-block;white-space:nowrap;min-width:140px;min-height:46px;line-height:1.8;letter-spacing:normal;font-size:16px;background:#2c4a3e;color:#fff";
+    const done=()=>{clearTimeout(timer);ask.remove();leaving=false;arm()},timer=setTimeout(done,4000);stay.onclick=done;
+    card.append(say,stay);ask.append(card);document.body.append(ask);
+    const n=history.state?.atlas||0;if(n){leaving=true;history.go(-n)}
   });
 });
 })();
