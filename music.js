@@ -396,7 +396,8 @@
   }
   const tools=(path,name,lines)=>{const row=el("div","gm-extra"),key=keyOf(path,lines);
     row.append(el("button","","🎙 خوانش من",()=>myVoice(key,name,lines)),el("button","","📝 یادداشت",()=>noteBox(key,name,lines)));
-    if(path)row.append(el("button","","🎧 خوانش‌ها",()=>poemRecitations(path,name,row)));return row};
+    if(path){const d=el("details","gm-card gm-rec");d.append(el("summary","","🎧 خوانش‌ها"));d.ontoggle=()=>{if(d.open&&!d.dataset.done){d.dataset.done=1;poemRecitations(path,name,d)}};row.append(d)}return row};
+  window.atlasSave=save;window.atlasPoemTools=(url,name,lines)=>tools(url?poemPath(url):"",name,lines);
 
   // شاعران و نویسندگان؛ پاسخ‌ها برای استفادهٔ بدون اینترنت نگه داشته می‌شوند
   const cached=async u=>{let d=await kvGet("c:"+u);if(d)return d;d=await getJson(API+u);kvPut("c:"+u,d).catch(()=>{});return d};
@@ -416,18 +417,19 @@
       load(list,async alive=>{
         const all=await getJson(API+"/poets"),have=new Set((await L.metas()).map(x=>L.key(x.name))),files=new Map((await L.catalog()||[]).map(c=>[L.key(c.name),c]));
         if(!alive())return;
-        const card=p=>{const k=L.key(p.name),c=el("div","gm-poet");c.append(el("button","gm-name",p.name,()=>poetPage(p)));
+        const card=p=>{const k=L.key(p.name),c=el("div","gm-poet");if(p.imageUrl){const i=el("img","gm-face");i.loading="lazy";i.alt="";i.src=new URL(p.imageUrl,API).href;i.onclick=()=>poetPage(p);i.onerror=()=>i.remove();c.append(i)}c.append(el("button","gm-name",p.name,()=>poetPage(p)));
           if(have.has(k))c.append(el("span","gm-ok","✓ ذخیره"));
           else if(files.has(k)){const b=el("button","gm-dl","⬇ ذخیره",async()=>{b.disabled=true;b.textContent="…";try{await L.grab(files.get(k));have.add(k);b.replaceWith(el("span","gm-ok","✓ ذخیره"))}catch{b.disabled=false;b.textContent="⬇ دوباره"}});c.append(b)}
           return c};
-        const grid=set=>{const g=el("div","gm-"+(pref("atlas_view")||"list"));for(const p of set)g.append(card(p));return g};
-        const open=new Set();
+        const grid=set=>{const g=el("div","gm-"+(pref("atlas_view2")||"tiles"));for(const p of set)g.append(card(p));return g};
+        const open=new Set();let setOpen=false;
+        const renew=el("button","","↻ به‌روزرسانی فهرست",async()=>{renew.disabled=true;try{await L.refresh();home()}catch{msg.textContent="به‌روزرسانی نشد؛ اینترنت را بررسی کنید."}});
         const draw=()=>{
-          const sort=pref("atlas_sort")||"imp",view=pref("atlas_view")||"list";bar.textContent="";
-          const opt=(k,v,cur,t)=>bar.append(el("button",cur===v?"on":"",t,()=>{pref(k,v);draw()}));
+          const sort=pref("atlas_sort")||"imp",view=pref("atlas_view2")||"tiles";bar.textContent="";const set_=el("details","gm-card gm-set");set_.open=setOpen;set_.ontoggle=()=>setOpen=set_.open;set_.append(el("summary","","⚙ تنظیمات"));
+          const opt=(k,v,cur,t)=>set_.append(el("button",cur===v?"on":"",t,()=>{pref(k,v);draw()}));
           opt("atlas_sort","imp",sort,"⭐ اهمیت");opt("atlas_sort","cen",sort,"🕰 قرن");
-          opt("atlas_view","list",view,"☰ لیست");opt("atlas_view","tiles",view,"▦ مربعی");opt("atlas_view","small",view,"⠿ فشرده");
-          bar.append(find);list.textContent="";
+          opt("atlas_view2","list",view,"☰ لیست");opt("atlas_view2","tiles",view,"▦ مربعی");opt("atlas_view2","small",view,"⠿ فشرده");
+          set_.append(renew);bar.append(find,set_);list.textContent="";
           const set=all.filter(p=>norm(p.name).includes(norm(find.value))).sort((a,b)=>window.atlasRank(a.name)-window.atlasRank(b.name)||a.name.localeCompare(b.name,"fa"));
           if(sort==="imp"){list.append(grid(set));return}
           const groups=new Map();for(const p of set){const c=window.atlasCentury?.(p.name)||"سایر";if(!groups.has(c))groups.set(c,[]);groups.get(c).push(p)}
@@ -435,7 +437,6 @@
           for(const[c,g]of[...groups].sort((a,b)=>no(a[0])-no(b[0]))){const d=el("details","gm-card");d.open=!!find.value||open.has(c);d.ontoggle=()=>d.open?open.add(c):open.delete(c);d.append(el("summary","",c+" ("+fa(g.length)+")"),grid(g));list.append(d)}
         };
         find.oninput=()=>{draw();find.focus()};draw();
-        bar.after(el("button","","↻ به‌روزرسانی فهرست",async e=>{e.target.disabled=true;try{await L.refresh();home()}catch{msg.textContent="به‌روزرسانی نشد؛ اینترنت را بررسی کنید."}}));
       });
     }
     // آثار ذخیره‌شده، بدون اینترنت
@@ -485,24 +486,24 @@
     home();
   }
 
-  async function poemRecitations(path,name,after){
-    if(after.nextElementSibling?.classList.contains("gm-drop")){after.nextElementSibling.remove();return}
-    const box=el("div","gm-drop gm-card"),audio=el("audio"),msg=el("p","","در حال دریافت…");audio.controls=true;audio.hidden=true;box.append(msg,audio);after.after(box);
+  async function poemRecitations(path,name,box){
+    const msg=el("p","","در حال دریافت…");box.append(msg);
     const saved=(await Promise.all((await run("kv","readonly",s=>s.getAllKeys())).filter(k=>String(k).startsWith("dl:")).map(kvGet))).filter(x=>x.path===path);
-    let list=((await kvGet("recits"))?.items||[]).filter(x=>poemPath(x.url)===path);
-    try{const r=(await getJson(API+"/poem?url="+encodeURIComponent(path)+"&catInfo=false&rhymes=false&recitations=true&images=false&songs=false&comments=false&navigation=false")).recitations||[];
-      if(r.length)list=r.map(x=>({id:x.id,artist:x.audioArtist,mp3:x.mp3Url}))}catch{}
+    let list=await kvGet("rl:"+path)||((await kvGet("recits"))?.items||[]).filter(x=>poemPath(x.url)===path);
+    try{if(!await kvGet("rl:"+path)){const r=(await getJson(API+"/poem?url="+encodeURIComponent(path)+"&catInfo=false&rhymes=false&recitations=true&images=false&songs=false&comments=false&navigation=false")).recitations||[];
+      if(r.length){list=r.map(x=>({id:x.id,artist:x.audioArtist,mp3:x.mp3Url}));await kvPut("rl:"+path,list)}}}catch{}
     for(const x of saved)if(!list.some(y=>y.id===x.id))list.push(x);
-    msg.textContent=list.length?"":"خوانشی پیدا نشد.";
+    msg.textContent=list.length?"":"خوانشی دریافت نشد.";if(!list.length)delete box.dataset.done;
     for(const x of list){
       const row=el("div","gm-track"),own=saved.find(y=>y.id===x.id),url=String(x.mp3||"").replace(/^http:/i,"https:");let blob=own?.blob;
       const dl=el("button","",blob?"✓ ذخیره":"⬇ ذخیره",async()=>{dl.disabled=true;dl.textContent="…";
         try{const r=await fetch(url);if(!r.ok)throw 0;blob=await r.blob();await kvPut("dl:"+x.id,{id:x.id,path,title:name,artist:x.artist,blob});dl.textContent="✓ ذخیره"}
         catch{dl.textContent="ذخیره نشد";dl.disabled=false}});
       dl.disabled=!!blob;
-      row.append(el("span","",x.artist),el("button","gm-play","▶",()=>{audio.hidden=false;if(audio.src.startsWith("blob:"))URL.revokeObjectURL(audio.src);audio.src=blob?URL.createObjectURL(blob):url;audio.play()}),dl);box.append(row);
+      row.append(el("span","",x.artist),el("button","gm-play","▶",()=>recite({id:x.id,artist:x.artist,title:name,url:path,mp3:blob?URL.createObjectURL(blob):url})),dl);box.append(row);
     }
   }
+
   // همهٔ خوانش‌های ضبط‌شده و ذخیره‌شده
   async function myList(){
     const box=sheet("🎧 خوانش‌های من"),keys=await voice("readonly",s=>s.getAllKeys());
@@ -755,7 +756,7 @@
   addEventListener("DOMContentLoaded",()=>{
     const grid=document.getElementById("entriesGrid");
     if(grid){const each=()=>{extras(grid);link(grid)};new MutationObserver(each).observe(grid,{childList:true});each()}
-    document.head.append(el("style","",`.gm .gm-off{display:none}.gm-view{z-index:10001!important}
+    document.head.append(el("style","",`.gm-home{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;width:100%}.gm-home button{margin:0;min-height:46px}.gm-face{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;cursor:pointer}.gm-set{flex:1 1 100%}.gm-set button{margin:3px}.gm-extra{flex-wrap:wrap}.gm-rec{flex:1 1 100%}.gm button.gm-item{display:block;width:100%;text-align:right;margin:8px 0;padding:13px 16px;border-radius:14px;border:1px solid var(--border,#dfd7c8);border-right:4px solid var(--gold,#b08d57);background:var(--surface,#fffdf9);color:var(--text,#1f1d1a);line-height:1.9;box-shadow:0 2px 8px #0001}.gm-view audio{position:sticky;top:0;z-index:3;width:100%;flex-shrink:0}.gm .gm-off{display:none}.gm-view{z-index:10001!important}
 .gm .gm-mini{display:none}.gm header .gm-actions{display:flex;gap:6px}.gm .gm-embed{width:100%;height:360px;flex:0 0 auto;border:0;border-radius:12px}.gm audio{width:100%;flex:0 0 auto}
 .gm.gm-view.min{top:auto;bottom:8px;left:8px;right:8px;height:58px;overflow:hidden;padding:8px;border:2px solid var(--gold);border-radius:16px;box-shadow:0 8px 24px #0005}
 .gm-view.min>:not(.gm-mini){position:absolute!important;left:-9999px;width:360px}
@@ -783,6 +784,7 @@ body.has-mini{padding-bottom:74px}body.has-mini .gm-up,body.has-mini [aria-label
     (document.querySelector(".hero-toolbar-right")||document.body).append(b);
     const w=el("button","","✒️ شاعران/نویسندگان",poets);w.type="button";w.style.fontWeight="700";b.after(w);
     const fav=[...document.querySelectorAll("button")].find(x=>x.textContent.includes("علاقه‌مندی"));
-    const mine=el("button","","🎧 خوانش‌های من",myList);mine.type="button";(fav?.parentElement||w).after(mine);
+    const mine=el("button","","🎧 خوانش‌های من",myList);mine.type="button";const top=document.querySelector(".hero-toolbar-right"),ref=top?.querySelector("button");
+    if(top){const g=el("div","gm-home");for(const x of[w,b,mine]){x.className=ref?.className||"";x.style.fontWeight="700";g.append(x)}(top.closest(".hero-toolbar")||top).after(g)}else w.after(mine);
   });
 })();

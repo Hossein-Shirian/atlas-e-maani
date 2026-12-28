@@ -13,7 +13,7 @@
     const add=(label,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="font:inherit;border-radius:18px;padding:6px 14px;border:1px solid #b08d57;background:#fffdf9;color:#2c4a3e";b.onclick=fn;row.append(b);return b};
     bind(add(""),()=>d);add("کپی",()=>copy(d));add("ارسال متن",()=>share(d));
     if(window.atlasShareModal)add("ارسال تصویر",()=>{const m=document.getElementById("shareModal");if(m)m.style.zIndex=10001;window.atlasShareModal({id:"x"+id(d.text),kind:"شعر",source:d.title,edition:"",text:d.text,fullText:d.text,traits:[]})});
-    extra?.(add,row);return row;
+    if(extra)extra(add,row);else if(window.atlasSave)add("➕ مخزن",()=>window.atlasSave({title:d.title},d.text,"full"));return row;
   };
   const list=()=>{
     const box=document.createElement("div");box.className="atlas-favs";box.style.cssText="position:fixed;inset:0;z-index:9998;overflow:auto;direction:rtl;padding:14px;background:var(--bg,#f6f3ec);color:var(--text,#1f1d1a)";
@@ -73,7 +73,7 @@ async function parse(file){
 if(typeof document==="undefined"){globalThis.parseEpub=parse;return;}
 
 let dbp,seen=new Map();
-const ORDER=`حافظ|سعدی|مولانا|فردوسی|خیام|عطار|نظامی|ناصرخسرو|سنایی|پروین اعتصامی|شهریار|بیدل دهلوی|صائب|سهراب سپهری|فروغ فرخزاد|نیما یوشیج|احمد شاملو|ایرج میرزا|باباطاهر|عین‌القضات همدانی|خاقانی|انوری|عبید زاکانی|ابوسعید ابوالخیر|عراقی|اقبال لاهوری|ملک‌الشعرا بهار|فریدون مشیری|مهدی اخوان ثالث|رهی معیری|سیمین بهبهانی|سیاوش کسرایی|پرویز ناتل خانلری|محمدرضا شفیعی کدکنی|جامی|خواجه عبدالله انصاری|غزالی|ابوالفضل بیهقی|امیرخسرو دهلوی|خواجوی کرمانی|رودکی|منوچهری|فرخی سیستانی|مسعود سعد سلمان|ظهیر فاریابی|وحشی بافقی|محتشم کاشانی|عارف قزوینی|شیخ بهایی|شیخ محمود شبستری|شاه نعمت‌الله ولی|باباافضل کاشانی|حکیم سبزواری|فیض کاشانی|فخرالدین اسعد گرگانی|سلمان ساوجی|قطران تبریزی|کمال خجندی|ابوالفرج رونی|عنصری|اسدی توسی|دقیقی|هجویری|خواجه نصیرالدین طوسی|نظامی عروضی|نصرالله منشی|عنصرالمعالی|نظام قاری|نجم‌الدین رازی|میرداماد|قائم مقام فراهانی|میرزا آقاخان کرمانی|صادق هدایت|بدیع‌الزمان فروزانفر|صادق سرمد|فرخی یزدی|میرزاده عشقی|یغمای جندقی|وحیدالزمان قزوینی|هاتف اصفهانی|فروغی بسطامی|فتحعلی‌شاه|آذر بیگدلی|قاسم انوار|نسیمی|فضولی|نظیری نیشابوری|کلیم|عرفی|طالب آملی|غالب دهلوی|غنی کشمیری|نادر نادرپور|خلیل‌الله خلیلی|امیرعلیشیر نوایی|شاه اسماعیل صفوی (خطایی)|حزین لاهیجی|صوفی محمد هروی|اوحدی مراغه‌ای|کمال‌الدین اسماعیل|مجیرالدین بیلقانی|جمال‌الدین عبدالرزاق|اثیر اخسیکتی|ادیب الممالک|ادیب صابر|ازرقی هروی|عثمان مختاری|سوزنی سمرقندی|وطواط|ابن یمین|هلالی جغتایی|همام تبریزی|اوحدالدین کرمانی|شمس مغربی|قاآنی|صفی علیشاه|ملا احمد نراقی|عمعق بخاری|عیوقی|سراج قمری|سید حسن غزنوی|سیف فرغانی|ناصر بخارایی|ظهیری سمرقندی|فلکی شروانی|فصیحی هروی|رضی‌الدین آرتیمانی|عمان سامانی|وحدت کرمانشاهی|شیون فومنی|پژمان بختیاری|محمدعلی بهمنی|حمید مصدق|فاضل نظری|رضاقلی خان هدایت|دولتشاه سمرقندی|جنید شیرازی|جهان ملک خاتون|مهستی گنجوی`;
+const ORDER=`حافظ|سعدی|مولانا|فردوسی|خیام|عطار|نظامی|ناصر خسرو|سنایی|پروین اعتصامی|شهریار|بیدل دهلوی|صائب تبریزی|سهراب سپهری|فروغ فرخزاد|نیما یوشیج|احمد شاملو|ایرج میرزا|باباطاهر|عین‌القضات همدانی|خاقانی|انوری|عبید زاکانی|ابوسعید ابوالخیر|عراقی|ناصرخسرو|اقبال لاهوری|ملک‌الشعرا بهار|فریدون مشیری|مهدی اخوان ثالث|رهی معیری|سیمین بهبهانی|سیاوش کسرایی|پرویز ناتل خانلری|محمدرضا شفیعی کدکنی|جامی|خواجه عبدالله انصاری|غزالی|بیهقی|امیرخسرو دهلوی|خواجوی کرمانی|رودکی|منوچهری|فرخی سیستانی|مسعود سعد سلمان|ظهیر فاریابی|وحشی بافقی|محتشم کاشانی|عارف قزوینی|شیخ بهایی|شیخ محمود شبستری|شاه نعمت‌الله ولی|باباافضل کاشانی|حکیم سبزواری|فیض کاشانی|فخرالدین اسعد گرگانی|سلمان ساوجی|قطران تبریزی|کمال خجندی|ابوالفرج رونی|عنصری|اسدی توسی|دقیقی|هجویری|خواجه نصیرالدین طوسی|نظامی عروضی|نصرالله منشی|عنصرالمعالی|نظامی قاری|نجم‌الدین رازی|میرداماد|قائم‌مقام فراهانی|میرزا آقاخان کرمانی|صادق هدایت|بدیع‌الزمان فروزانفر|صادق سرمد|فرخی یزدی|میرزاده عشقی|یغمای جندقی|وحیدالزمان قزوینی|هاتف اصفهانی|فروغی بسطامی|فتحعلی‌شاه|آذر بیگدلی|قاسم انوار|نسیمی|فضولی|نظیری نیشابوری|کلیم|عرفی|طالب آملی|غالب دهلوی|غنی کشمیری|نادر نادرپور|خلیل‌الله خلیلی|امیرعلیشیر نوایی|شاه اسماعیل صفوی|حزین لاهیجی|صائب|صوفی محمد هروی|اوحدی مراغه‌ای|کمال‌الدین اسماعیل|مجیرالدین بیلقانی|جمال‌الدین عبدالرزاق|اثیر اخسیکتی|ادیب الممالک|ادیب صابر|ازرقی هروی|عثمان مختاری|سوزنی سمرقندی|وطواط|ابن یمین|هلالی جغتایی|همام تبریزی|اوحدالدین کرمانی|شمس مغربی|قاآنی|صفی علیشاه|ملا احمد نراقی|عمعق بخاری|عیوقی|سراج قمری|سید حسن غزنوی|سیف فرغانی|ناصر بخارایی|ظهیری سمرقندی|فلکی شروانی|فصیحی هروی|رضی‌الدین آرتیمانی|عمان سامانی|وحدت کرمانشاهی|شیون فومنی|پژمان بختیاری|محمدعلی بهمنی|حمید مصدق|فاضل نظری|رضاقلی‌خان هدایت|دولتشاه سمرقندی|جنید شیرازی|جهان ملک خاتون|مهستی گنجوی|عایشه مقریه|جویای تبریزی|خیالی بخارایی|طغرای مشهدی|طغرل احراری|سلیم تهرانی|رفیق اصفهانی|مشتاق اصفهانی|سحاب اصفهانی|طبیب اصفهانی|نشاط اصفهانی|صفای اصفهانی|صفایی جندقی|صغیر اصفهانی|غروی اصفهانی|محیط قمی|حکیم نزاری|مجد همگر|مجذوب تبریزی|قصاب کاشانی|وفایی شوشتری|وفایی مهابادی|عبداللطیف بیرجندی|آیتی بیرجندی|اشراق بیرجندی|باقر فداغی لارستانی|امیر پازواری|فایز|ساغر کنگاوری|شاطر عباس صبوحی|کارو|کاوه سوخک لاری|کوهی|صابر همدانی|صامت بروجردی|شاکر بخارایی|رونقی بخارایی|سپهری بخارایی|نوعی خبوشانی|یوسف خوسفی|ابن حسام خوسفی|ابن عماد|محمد بن منور|محمد بن مخلد سگزی|محمد وصیف سگزی|محمود وراق هروی|حمیدالدین بلخی|شهید بلخی|ابوالمؤید بلخی|ابوسلیک گرگانی|ابوحفص سغدی|ابوطیب مصعبی|ابوالحسن فراهانی|ابوالحسین خارجی|ابوالعلاء شوشتری|ابواسحاق جویباری|بسام کرد|بلعمی|حنظله بادغیسی|فیروز مشرقی|لبیبی|کسایی|مسعودی مروزی|ایرانشان|سراینده فرامرزنامه|سعدالدین وراوینی|محمد کوسج|داوود ملک‌زاده|احمد برمکی|احمد پروین|بلند اقبال|بهرام سالکی|سبحان گنجی|شیوا فرازمند|سید حامد احمدی|سید حمیدرضا برقعی|محمدحسن بارق شفیعی|مصطفی مجیدی|علی اشتری|عمادی شهریاری|عماد خراسانی|مهدی سهیلی|کامبیز صدیقی کسمایی|میلی|نجمه زارع|افسر کرمانی|افسرالملوک عاملی|آشفته شیرازی|ترکی شیرازی|ترکی کشی|جلال عضد|حاجب شیرازی|حیدر شیرازی|حسین خوارزمی|خالد نقشبندی|شاهدی|صانع بلخی|عبدالرحیم حائری|عبدالقهار عاصی|عبدالواسع جبلی|عبادی مروزی|عبدالقادر گیلانی|روح عطار|سلیمی جرونی|سعیدا|سلطان باهو|رشحه|فرالاوی|فنودی|فیاض لاهیجی|ناصر بجه‌ای|نورس دماوندی|نعیم فراشری|نورعلیشاه|واعظ قزوینی|واقف لاهوری|طخاری|مرادی`;
 const key=s=>norm(s).replace(/[ \-ءٔ]/g,"");
 const rank=ORDER.split("|").map(key);
 const db=()=>dbp||=new Promise((ok,no)=>{const o=indexedDB.open("atlas-epub",2);o.onupgradeneeded=()=>{for(const s of["p","m"])if(!o.result.objectStoreNames.contains(s))o.result.createObjectStore(s,{keyPath:"id"})};o.onsuccess=()=>ok(o.result);o.onerror=()=>no(o.error)});
@@ -256,7 +256,7 @@ addEventListener("DOMContentLoaded",()=>{
       let x0,y0;
       t.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
       t.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*2)go(dx>0?1:-1)};
-      t.style.minHeight="100%";main.append(window.atlasFav.tools({title:m.fullTitle,text:m.verses.join("\n")}),t);box.querySelector(".bar")?.remove();box.append(bar);
+      t.style.minHeight="100%";main.append(window.atlasFav.tools({title:m.fullTitle,text:m.verses.join("\n")}),window.atlasPoemTools?.(m.fullUrl,m.fullTitle,m.verses)||"",t);box.querySelector(".bar")?.remove();box.append(bar);
     };
     folder([]);
   }
@@ -307,7 +307,7 @@ addEventListener("DOMContentLoaded",()=>{
     book.onpointerup=async()=>{if(start===null||done)return;start=null;if(!moved)return;done=true;mark.classList.add("open");hint.textContent="…";
       try{const list=await ghazals(),r=crypto.getRandomValues(new Uint32Array(1))[0],p=list[r%list.length];
         setTimeout(()=>{if(!box.isConnected)return;const sheet=el("div","sheet");sheet.append(el("h3","",p.title));for(const v of p.verses)sheet.append(el("div","",v));
-          const again=el("button","","فال دوباره");again.onclick=()=>{box.remove();fal()};sheet.prepend(window.atlasFav.tools({title:"فال حافظ · "+p.title,text:p.verses.join("\n")}));book.replaceWith(sheet);hint.remove();sub.replaceWith(again)},700);
+          const again=el("button","","فال دوباره");again.onclick=()=>{box.remove();fal()};sheet.prepend(window.atlasFav.tools({title:"فال حافظ · "+p.title,text:p.verses.join("\n")}),window.atlasPoemTools?.(p.fullUrl,p.title,p.verses)||"");book.replaceWith(sheet);hint.remove();sub.replaceWith(again)},700);
       }catch(e){done=false;mark.classList.remove("open");hint.textContent="نیت کنید";sub.textContent="برای اولین فال به اینترنت نیاز است."}};
     box.append(close,book,hint,sub);document.body.append(box);
   }
@@ -315,9 +315,10 @@ addEventListener("DOMContentLoaded",()=>{
   if(rnd){const b=rnd.cloneNode();b.removeAttribute("id");b.textContent="📖 فال حافظ";b.onclick=fal;rnd.after(b)}
   let ask;
   // دو پلهٔ محافظ؛ فقط هنگام لمس کاربر ساخته می‌شوند (کروم پلهٔ بدون لمس را نادیده می‌گیرد)
-  const arm=()=>{for(let n=history.state?.atlas||0;n<2;n++)history.pushState({atlas:n+1},"")};
+  const arm=()=>{for(let n=history.state?.atlas||0;n<3;n++)history.pushState({atlas:n+1},"")};
   addEventListener("click",()=>{if(!ask?.isConnected)arm()},true);
-  addEventListener("popstate",()=>{
+  let leaving=false;addEventListener("popstate",()=>{
+    if(leaving)return;
     const playing=document.querySelector(".gm-view:not(.min)");if(playing){playing.querySelector(".gm-minimize").click();return}
     const sheets=[...document.querySelectorAll(".atlas-favs")],v=document.querySelector(".atlas-favs.gm-top")||sheets.at(-1);
     if(v){const b=v.querySelector("header button");b?b.click():v.remove();return}
@@ -325,9 +326,9 @@ addEventListener("DOMContentLoaded",()=>{
     if(f){f.remove();return}
     if(o){o.querySelector("header button").click();return}
     if(ask?.isConnected)return;
-    ask=el("div","ex");const card=el("div"),stay=el("button","","می‌مانم");
-    card.append(el("p","","می‌خواهید خارج شوید؟"),el("p","","برای خروج، دکمهٔ بازگشت را دوباره بزنید."),stay);
-    stay.onclick=()=>{ask.remove();arm()};ask.append(card);document.body.append(ask);
+    ask=el("div","ex");const card=el("div"),say=el("p","آیا می‌خواهید خارج شوید؟"),yes=el("button","بله، خروج"),stay=el("button","خیر، می‌مانم");
+    yes.onclick=()=>{leaving=true;const n=history.state?.atlas||0;if(n)history.go(-n);say.textContent="برای بستن، یک بار دیگر دکمهٔ بازگشت گوشی را بزنید.";yes.remove();setTimeout(()=>{ask.remove();leaving=false},4000)};
+    stay.onclick=()=>{ask.remove();arm()};card.append(say,yes,stay);ask.append(card);document.body.append(ask);
   });
 });
 })();
