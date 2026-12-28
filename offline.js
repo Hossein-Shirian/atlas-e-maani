@@ -56,7 +56,7 @@ const json=x=>new Response(JSON.stringify(x),{headers:{"Content-Type":"applicati
 const full=(m,p)=>({...m,poet:{id:realId(p),name:p.name},plainText:m.verses.join("\n"),verses:m.verses.map(text=>({text}))});
 const give=(m,p)=>{seen.set(m.id,full(m,p));return seen.get(m.id)};
 async function loadPoets(opt){const r=await net(API+"/poets",opt);if(!r.ok)throw Error(r.status);const d=await r.json();localStorage.setItem("atlas_poets",JSON.stringify(d));return d}
-let cat,off=0,more=false,paging=false,only="",facets=new Map(),gen=0,partial=false,progress="";
+let cat,off=0,more=false,paging=false,only="",facets=new Map(),gen=0,partial=false,progress="",source="";
 const catalog=async()=>cat||=await net("epub/list.json").then(r=>r.ok?r.json():undefined).catch(()=>undefined);
 const hid=n=>-[...key(n)].reduce((h,c)=>(h*31+c.charCodeAt(0))%1e9,7);
 async function grab(c){
@@ -88,6 +88,7 @@ window.fetch=async(input,opt)=>{
   if(path==="/poem/random"){if(!mine.length)return net(input,opt);const x=mine[Math.random()*mine.length|0],p=await load(x.id);return json(give(p.poems[Math.random()*p.poems.length|0],x))}
   const squeeze=t=>norm(t).replace(/ /g,""),parts=(q.get("term")||"").split(/[،,]+/).map(squeeze);
   const add=(name,id)=>{let f=facets.get(name);if(!f)facets.set(name,f=new Set());if(f.size<201)f.add(id)};
+  source=mine.length?"جست‌وجو در محتوای آفلاین ("+mine.length.toLocaleString("fa-IR")+" اثر دانلودشده)":"جست‌وجوی آنلاین از گنجور";
   if(!mine.length){
     const all=[];
     for(let page=1;page<=2;page++){
@@ -97,7 +98,7 @@ window.fetch=async(input,opt)=>{
     }
     const nameOf=it=>String(it.fullTitle||it.poet?.name||"سایر").split(" » ")[0];
     for(const it of all)add(nameOf(it),it.id);
-    partial=all.length>=200;nav(true);
+    partial=all.length>=200;nav();
     return json(all.filter(it=>!only||nameOf(it)===only));
   }
   const pos=x=>{const i=rank.indexOf(key(x.name));return i<0?1e4:i};
@@ -128,32 +129,28 @@ window.fetch=async(input,opt)=>{
 };
 function search(){more=false;paging=true;document.getElementById("ganjoorSearchBtn").click();paging=false}
 function draw(){
-  const list=document.getElementById("atlasList");if(!list)return;
-  document.getElementById("atlasInfo").textContent=progress||(partial?"بر پایهٔ ۲۰۰ نتیجهٔ اول گنجور":"");
-  list.textContent="";
-  const row=(label,name)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="display:block;width:100%;margin:6px 0;padding:10px;border-radius:12px;font:inherit;border:1px solid var(--border,#dfd7c8);background:"+(only===name?"var(--accent,#2c4a3e);color:#fff":"var(--surface,#fffdf9);color:var(--text,#1f1d1a)");b.onclick=()=>{only=name;off=0;document.getElementById("atlasSheet").remove();search()};list.append(b)};
-  row("همهٔ نتایج","");
-  for(const[name,ids]of[...facets].sort((a,b)=>b[1].size-a[1].size))row(name+" — "+(ids.size>200?"+۲۰۰":ids.size.toLocaleString("fa-IR")),name);
-}
-function sheet(){
-  document.getElementById("atlasSheet")?.remove();
-  const s=document.createElement("div"),head=document.createElement("b"),info=document.createElement("small"),list=document.createElement("div"),x=document.createElement("button");
-  s.id="atlasSheet";s.style.cssText="position:fixed;left:0;right:0;bottom:0;max-height:65vh;overflow:auto;z-index:9997;direction:rtl;padding:14px;border-radius:22px 22px 0 0;background:var(--bg,#f6f3ec);color:var(--text,#1f1d1a);box-shadow:0 -8px 30px #0005";
-  head.textContent="دسته‌بندی نتایج ";x.type="button";x.className="small";x.textContent="بستن";x.style.cssText="float:left";x.onclick=()=>s.remove();
-  info.id="atlasInfo";info.style.display="block";list.id="atlasList";s.append(x,head,info,list);document.body.append(s);draw();
-}
-function nav(open){
-  const anchor=document.getElementById("ganjoorSearchBtn");if(!anchor)return;
+  const anchor=document.getElementById("ganjoorSearchBtn"),after=document.querySelector(".stats-panel")||anchor;if(!after)return;
   let box=document.getElementById("atlasNav");
-  if(!box){box=document.createElement("div");box.id="atlasNav";box.style.cssText="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0;direction:rtl";(anchor.closest(".gj-search-action-bar")||anchor).after(box)}
+  if(!box){box=document.createElement("div");box.id="atlasNav";box.style.cssText="direction:rtl;margin:10px 0";after.after(box)}
+  const keep=document.getElementById("atlasTabs")?.scrollLeft||0;
   box.textContent="";
-  const add=(label,fn)=>{const b=document.createElement("button");b.type="button";b.className="small";b.textContent=label;b.onclick=fn;box.append(b)};
-  if(facets.size)add("📊 دسته‌بندی نتایج",sheet);
-  if(off>0)add("→ ۲۰۰ مورد قبلی",()=>{off-=200;search()});
-  if(more)add("۲۰۰ مورد بعدی ←",()=>{off+=200;search()});
-  if(open&&facets.size)sheet();else draw();
+  if(!facets.size)return;
+  const make=(label,on,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="flex:0 0 auto;white-space:nowrap;padding:8px 14px;font:inherit;border:1px solid var(--border,#dfd7c8);border-bottom:3px solid "+(on?"var(--gold,#b08d57)":"var(--border,#dfd7c8)")+";border-radius:12px 12px 0 0;background:"+(on?"var(--accent,#2c4a3e);color:#fff":"var(--surface,#fffdf9);color:var(--text,#1f1d1a)");b.onclick=fn;return b};
+  const tabs=document.createElement("div");tabs.id="atlasTabs";tabs.style.cssText="display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;border-bottom:2px solid var(--accent,#2c4a3e)";
+  const pick=name=>()=>{only=name;off=0;search()};
+  tabs.append(make("همه",!only,pick("")));
+  for(const[name,ids]of[...facets].sort((a,b)=>b[1].size-a[1].size))tabs.append(make(name+" ("+(ids.size>200?"+۲۰۰":ids.size.toLocaleString("fa-IR"))+")",only===name,pick(name)));
+  box.append(tabs);tabs.scrollLeft=keep;
+  const note=[source,progress||(partial?"دسته‌ها بر پایهٔ ۲۰۰ نتیجهٔ اول":"")].filter(Boolean).join(" · ");
+  if(note){const n=document.createElement("small");n.textContent=note;box.append(n)}
+  const pages=document.createElement("div");pages.style.cssText="display:flex;justify-content:center;gap:6px;margin-top:6px";
+  if(off>0)pages.append(make("→ ۲۰۰ مورد قبلی",false,()=>{off-=200;search()}));
+  if(more)pages.append(make("۲۰۰ مورد بعدی ←",false,()=>{off+=200;search()}));
+  box.append(pages);
 }
-document.addEventListener("click",e=>{if(!paging&&e.target.closest?.("#ganjoorSearchBtn")){off=0;only="";more=false;facets=new Map();gen++;partial=false;progress="";document.getElementById("atlasSheet")?.remove();const b=document.getElementById("atlasNav");if(b)b.textContent=""}},true);
+function nav(){draw()}
+document.addEventListener("click",e=>{if(e.target.closest?.("#smartReset")){gen++;facets=new Map();only="";off=0;more=false;draw()}});
+document.addEventListener("click",e=>{if(!paging&&e.target.closest?.("#ganjoorSearchBtn")){off=0;only="";more=false;facets=new Map();gen++;partial=false;progress="";draw();const b=document.getElementById("atlasNav");if(b)b.textContent=""}},true);
 addEventListener("DOMContentLoaded",()=>{
   const el=(tag,text,cls,click)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;if(click)e.onclick=click;return e};
   const fa=n=>n.toLocaleString("fa-IR");

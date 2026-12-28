@@ -1991,7 +1991,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
     </style>
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#14213d" />
-    <script src="offline.js?v=9"></script>
+    <script src="offline.js?v=10"></script>
   </head>
   <body>
     <div class="update-banner" id="updateBanner" role="status" aria-live="polite">
@@ -3519,7 +3519,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
 
         const totalTasks = poetsToQuery.length * termsToQuery.length;
         let completedTasks = 0;
-        if (statusEl) statusEl.textContent = "در حال دریافت نتایج از گنجور...";
+        if (statusEl) statusEl.textContent = "در حال جست‌وجو...";
         if (progressEl) progressEl.textContent = totalTasks > 1 ? `۰ از ${totalTasks.toLocaleString("fa-IR")} ترکیب` : "";
 
         try {

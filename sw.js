@@ -1,10 +1,10 @@
-const C="atlas-v4";
+const C="atlas-v5";
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","offline.js"])));});
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 self.addEventListener("fetch",e=>{
   const r=e.request;
   if(r.method!=="GET"||r.url.endsWith(".epub")||new URL(r.url).origin!==location.origin)return;
-  e.respondWith(fetch(r).then(res=>{
+  e.respondWith(fetch(r.url,{cache:"no-cache"}).then(res=>{
     if(res.ok){const copy=res.clone();caches.open(C).then(c=>c.put(r,copy));}
     return res;
   }).catch(()=>caches.match(r,{ignoreSearch:true})));
