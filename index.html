@@ -1991,7 +1991,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
     </style>
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#14213d" />
-    <script src="offline.js?v=10"></script>
+    <script src="offline.js?v=11"></script>
   </head>
   <body>
     <div class="update-banner" id="updateBanner" role="status" aria-live="polite">
@@ -3594,6 +3594,11 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
             }
           }
 
+          window.atlasShow = (raws) => {
+            ganjoorState.entries = raws.map((it, i) => mapGanjoorSearchItem(it, i, wordList.join(" "), traitsList[0] || ""));
+            ganjoorState.totalCount = ganjoorState.entries.length;
+            currentPage = 1; expandedIds.clear(); renderAll();
+          };
           ganjoorState.entries = finalItems;
           if (finalItems.length) setTimeout(closeFilters, 0);
           ganjoorState.totalCount = finalItems.length;
