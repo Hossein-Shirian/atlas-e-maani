@@ -2750,11 +2750,46 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
         el("countFull").textContent = `(${full.toLocaleString("fa-IR")})`;
       }
 
+      function hiddenTraits() {
+        try { return new Set(JSON.parse(localStorage.getItem("atlas_hidden_traits")) || []); } catch { return new Set(); }
+      }
+      function openTraitManager() {
+        const box = document.createElement("div");
+        box.style.cssText = "position:fixed;inset:0;z-index:10002;overflow:auto;direction:rtl;padding:14px;background:var(--bg);color:var(--text)";
+        const close = document.createElement("button"), find = document.createElement("input"), restore = document.createElement("button"), list = document.createElement("div");
+        close.textContent = "بستن"; close.onclick = () => location.reload();
+        find.placeholder = "جست‌وجوی مضمون"; find.style.cssText = "display:block;width:100%;margin:10px 0";
+        restore.textContent = "بازگرداندن مضامین حذف‌شده به فهرست";
+        const draw = () => {
+          list.textContent = "";
+          const q = normalizePersianText(find.value);
+          for (const t of buildAllTraitsCatalog()) {
+            if (!normalizePersianText(t).includes(q)) continue;
+            const row = document.createElement("div"), name = document.createElement("span"), del = document.createElement("button");
+            row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)";
+            name.textContent = t; del.textContent = "حذف"; del.className = "small";
+            del.onclick = () => {
+              if (!confirm(`«${t}» حذف شود؟`)) return;
+              const k = normalizePersianText(t), hidden = hiddenTraits();
+              hidden.add(k);
+              localStorage.setItem("atlas_hidden_traits", JSON.stringify([...hidden]));
+              for (const e of [...state.entries, ...ganjoorState.entries]) e.traits = (e.traits || []).filter((x) => normalizePersianText(x) !== k);
+              saveState(); saveGanjoorState(); draw();
+            };
+            row.append(name, del); list.append(row);
+          }
+        };
+        restore.onclick = () => { localStorage.removeItem("atlas_hidden_traits"); draw(); };
+        find.oninput = draw;
+        box.append(close, find, restore, list); document.body.append(box); draw();
+      }
+      window.atlasTraitManager = openTraitManager;
       function buildAllTraitsCatalog() {
         const set = new Set();
         for (const g of TRAIT_CATEGORY_RULES) g.keywords.forEach((k) => set.add(k));
         for (const e of [...state.entries, ...ganjoorState.entries]) (e.traits || []).forEach((t) => set.add(t));
-        return dedupeTraits([...set]);
+        const hidden = hiddenTraits();
+        return dedupeTraits([...set]).filter((t) => !hidden.has(normalizePersianText(t)));
       }
 
       function buildTraitStats() {
@@ -2970,7 +3005,11 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
           }
 
           const cleaned = rawReply.replace(/[\n\r]+/g, "،").replace(/^\s*[-*•\d.]+\s*/gm, "").trim();
-          const suggested = dedupeTraits(splitCommaList(cleaned)).slice(0, 8);
+          const hidden = hiddenTraits();
+          const tidy = splitCommaList(cleaned)
+            .map((t) => t.split(/\s[-–—]\s|[–—:(（\[]/)[0].replace(/[*"«»_.]/g, "").trim())
+            .filter((t) => t && t.length <= 30 && t.split(/\s+/).length <= 4 && !hidden.has(normalizePersianText(t)));
+          const suggested = dedupeTraits(tidy).slice(0, 8);
           if (!suggested.length) throw new Error("پاسخی دریافت نشد");
 
           const merged = dedupeTraits([...splitCommaList(el("traitsInput").value), ...suggested]);
@@ -5756,5 +5795,6 @@ el("ganjoorSearchBtn").onclick = () => searchGanjoor();
   <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
   <style>html,body{overflow-x:clip}.settings-menu{min-width:min(265px,calc(100vw - 16px));max-width:calc(100vw - 16px)}</style>
 <script>(()=>{const m=document.getElementById("settingsMenu");if(!m)return;new MutationObserver(()=>{m.style.transform="";if(!m.classList.contains("open"))return;const r=m.getBoundingClientRect(),w=document.documentElement.clientWidth,dx=r.left<8?8-r.left:r.right>w-8?w-8-r.right:0;if(dx)m.style.transform="translateX("+dx+"px)"}).observe(m,{attributes:true,attributeFilter:["class"]})})();</script>
+<script>(()=>{const m=document.getElementById("settingsMenu");if(!m)return;const first=m.querySelector("button"),b=document.createElement("button");b.type="button";b.className=first?first.className:"";b.textContent="مدیریت و حذف مضامین";b.onclick=()=>{m.classList.remove("open");window.atlasTraitManager?.()};m.append(b)})();</script>
 </body>
 </html>

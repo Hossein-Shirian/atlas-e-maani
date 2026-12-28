@@ -1,22 +1,22 @@
 # راهنمای تحویل پروژهٔ اطلس معانی
-
 سایت: https://hossein-shirian.github.io/atlas-e-maani/
-اپ اندروید: با PWABuilder از همین سایت ساخته شده (TWA). تغییرات سایت بدون APK جدید در اپ دیده می‌شود.
+اپ اندروید: با PWABuilder از همین سایت ساخته شده (TWA)؛ تغییرات سایت APK تازه نمی‌خواهد.
 
-## فایل‌ها
-- `index.html`: ظاهر و منطق اصلی سایت (جست‌وجوی گنجور، مخزن شخصی، اشتراک، راهنما)
-- `offline.js`: دانلود و خواندن epub، جست‌وجوی آفلاین، دسته‌بندی نتایج، فال حافظ، دکمهٔ بازگشت. درخواست‌های `fetch` به api.ganjoor.net را رهگیری می‌کند.
-- `sw.js`: کش برای اجرای بدون اینترنت
-- `manifest.webmanifest` و `icon-*.png`: مشخصات و آیکون اپ
-- `.github/workflows/epub.yml`: دانلود epubها از epub.ganjoor.net و ساخت `epub/list.json` (اجرای دستی از Actions؛ بعد از آن یک Commit دستی برای انتشار لازم است)
-- `epub/`: فایل‌های متن
-- مخزن `hossein-shirian.github.io`: فایل‌های `.nojekyll` و `.well-known/assetlinks.json`
+## فایل‌های مخزن atlas-e-maani
+- index.html: ظاهر و منطق اصلی (جست‌وجو، مخزن شخصی، پشتیبان، اشتراک تصویر، مضامین و پیشنهاد AI، راهنما)
+- offline.js: محتوای آفلاین و مطالعه، دانلود همه، جست‌وجوی آفلاین، زبانه‌های نویسنده‌ها با ترتیب اهمیت، علاقه‌مندی‌ها، فال حافظ، دکمهٔ بازگشت
+- sw.js, manifest.webmanifest, icon-192.png, icon-512.png, hero-bg.jpg, README.md
+- .github/workflows/epub.yml: دریافت epubها و ساخت epub/list.json (اجرای دستی؛ بعدش یک Commit دستی برای انتشار)
+- epub/: متن‌ها
+مخزن دوم hossein-shirian.github.io: .nojekyll و .well-known/assetlinks.json
 
-## ذخیره‌سازی روی گوشی
-IndexedDB با نام `atlas-epub`: انبار `p` (متن کامل) و `m` (فهرست دانلودها). نام و ساختار را تغییر ندهید، وگرنه دانلودها از دست می‌رود.
+## داده‌های روی گوشی (نام‌ها را تغییر ندهید)
+- IndexedDB «atlas-epub» (انبارهای p و m)
+- localStorage: atlas_favorites, atlas_hidden_traits, atlas_poets و داده‌های مخزن شخصی
 
-## قواعد تغییر
-- پیش از ویرایش، نسخهٔ فعلی فایل‌ها را از مخزن بگیر.
-- فقط بخش خواسته‌شده را تغییر بده و امکانات دیگر را نگه دار.
-- پس از تغییر `offline.js` عدد `?v=` را در `index.html` زیاد کن.
-- فایل `signing.keystore` و رمزهایش و کلیدهای API را در مخزن یا گفت‌وگو قرار نده.
+## نکته‌ها
+- offline.js درخواست‌های api.ganjoor.net را رهگیری می‌کند و با توابع داخل index.html (window.atlas...) کار می‌کند؛ هر دو را با هم بررسی کنید.
+- پس از تغییر offline.js عدد ?v= را در index.html زیاد کنید.
+- بیشتر امکانات اخیر روی گوشی به‌طور کامل آزمایش رسمی نشده‌اند.
+- اجرای دوبارهٔ epub.yml فهرست را فقط از گنجور می‌سازد؛ منابع دستی را حذف می‌کند.
+- keystore، رمزها و کلیدهای API هرگز در مخزن یا گفت‌وگو قرار نگیرند.
