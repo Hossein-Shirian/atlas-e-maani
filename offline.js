@@ -193,4 +193,51 @@ addEventListener("DOMContentLoaded",()=>{
     for(const c of["#fffdf9","#f3e3c3","#f8d9d0","#f4d6e6","#e4dcf5","#d5e6f7","#d3efe9","#dcefd3","#e3e3e3"]){const b=el("button","","",()=>set(c));b.type="button";b.setAttribute("aria-label","رنگ "+c);b.style.cssText="width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:1px solid #888;background:"+c;sw.append(b)}
     canvas.before(sw)}
 });
+
+addEventListener("DOMContentLoaded",()=>{
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+  const css=el("style","",`.fal,.ex{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif}
+.fal{background:radial-gradient(#3d6152,#14261f);color:#f6ecd2;touch-action:none;gap:28px;padding:16px}.fal>button,.ex button{font:inherit;border-radius:22px;padding:8px 18px;border:1px solid #b08d57;background:#2c4a3e;color:#fff}
+.fal .x{position:absolute;top:14px;left:14px}.book{position:relative;width:min(84vw,360px);height:min(56vw,250px);perspective:900px;transform:perspective(900px) rotateX(28deg);transform-style:preserve-3d;filter:drop-shadow(0 24px 18px #0008)}
+.book .base,.book .leaf{position:absolute;top:0;width:50%;height:100%;box-sizing:border-box;border:1px solid #b08d57;background:repeating-linear-gradient(#f8efd8 0 17px,#cbb98f 17px 18px);box-shadow:inset 0 0 0 7px #f8efd8,inset 0 0 0 9px #b08d57}
+.book .base{left:0}.book .base+.base{left:50%}.book .leaf{left:0;transform-origin:right center;transition:transform .25s ease-out;backface-visibility:visible}
+.sheet{background:#fbf4e1;color:#2a2118;border:3px double #b08d57;border-radius:14px;padding:16px;max-height:76vh;overflow:auto;width:min(92vw,420px);box-sizing:border-box;text-align:center;font-family:'Noto Naskh Arabic',serif;line-height:2.2;touch-action:pan-y;animation:fo .7s ease}@keyframes fo{from{transform:perspective(900px) rotateY(80deg);opacity:0}}
+.ex{background:#0007}.ex div{background:var(--surface,#fffdf9);color:var(--text,#1f1d1a);border-radius:20px;padding:20px;width:min(84vw,320px);text-align:center;box-shadow:0 12px 40px #0006}`);
+  document.head.append(css);
+  async function ghazals(){
+    let x=(await metas()).find(m=>key(m.name)===key("حافظ"));
+    if(!x){const c=(await catalog()||[]).find(c=>key(c.name)===key("حافظ"));if(!c)throw Error("دیوان حافظ در دسترس نیست");x=await grab(c)}
+    return (await load(x.id)).poems.filter(p=>p.fullTitle.includes("غزل"));
+  }
+  function fal(){
+    const box=el("div","fal"),close=el("button","x","بستن"),book=el("div","book"),hint=el("h2","","نیت کنید"),sub=el("small","","انگشتتان را روی کتاب بکشید و سپس رها کنید");
+    close.onclick=()=>box.remove();book.append(el("div","base"),el("div","base"));
+    const leaves=Array.from({length:14},()=>{const l=el("div","leaf");book.append(l);return l});
+    let pos=7,start=null,from=7,moved=false,done=false;
+    const draw=()=>leaves.forEach((l,i)=>{const t=Math.min(1,Math.max(0,pos-i));l.style.transform="rotateY("+t*180+"deg)";l.style.zIndex=t>.5?20+i:20+leaves.length-i});
+    book.onpointerdown=e=>{start=e.clientX;from=pos;moved=false;book.setPointerCapture(e.pointerId)};
+    book.onpointermove=e=>{if(start===null||done)return;const d=e.clientX-start;if(Math.abs(d)>20)moved=true;pos=Math.min(14,Math.max(0,from+d/22));draw()};
+    book.onpointercancel=()=>{start=null};
+    book.onpointerup=async()=>{if(start===null||done)return;start=null;if(!moved)return;done=true;pos=Math.round(pos);draw();hint.textContent="…";
+      try{const list=await ghazals(),r=crypto.getRandomValues(new Uint32Array(1))[0],p=list[r%list.length];
+        setTimeout(()=>{if(!box.isConnected)return;const sheet=el("div","sheet");sheet.append(el("h3","",p.title));for(const v of p.verses)sheet.append(el("div","",v));
+          const again=el("button","","فال دوباره");again.onclick=()=>{box.remove();fal()};book.replaceWith(sheet);hint.remove();sub.replaceWith(again)},450);
+      }catch(e){done=false;hint.textContent="نیت کنید";sub.textContent="برای اولین فال به اینترنت نیاز است."}};
+    draw();box.append(close,book,hint,sub);document.body.append(box);
+  }
+  const rnd=[...document.querySelectorAll("button")].find(b=>b.textContent.includes("تصادفی"));
+  if(rnd){const b=rnd.cloneNode();b.removeAttribute("id");b.textContent="📖 فال حافظ";b.onclick=fal;rnd.after(b)}
+  let armed=false,ask;
+  const arm=()=>{if(armed)return;armed=true;history.pushState({atlas:1},"")};
+  addEventListener("pointerup",()=>{if(!ask)arm()},true);
+  addEventListener("popstate",()=>{
+    if(!armed)return;armed=false;
+    const f=document.querySelector(".fal"),o=document.querySelector(".of:not([hidden])");
+    if(f){f.remove();arm();return}
+    if(o){o.querySelector("header button").click();arm();return}
+    ask=el("div","ex");const card=el("div"),stay=el("button","","می‌مانم");
+    card.append(el("p","","می‌خواهید خارج شوید؟"),el("p","","برای خروج، دکمهٔ بازگشت را دوباره بزنید."),stay);
+    stay.onclick=()=>{ask.remove();ask=null;arm()};ask.append(card);document.body.append(ask);
+  });
+});
 })();
