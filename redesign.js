@@ -22,13 +22,19 @@ body:not(.rd-home) #rdHome,body:not(.rd-personal) #rdPersonal,body.rd-home #rdBa
 .rd-face{width:48px;height:48px;flex:none;border-radius:50%;border:2px solid var(--gold);background:var(--surface-2);overflow:hidden;position:relative}.rd-face>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .rd-eye{animation:rdb 4s infinite;transform-origin:32px 33px}@keyframes rdb{95%{transform:scaleY(.1)}}
 .rd-sheet{position:fixed;inset:0;z-index:9997;background:#0007;display:flex;align-items:flex-end}.rd-sheet>div{width:100%;max-height:75vh;overflow:auto;background:var(--bg);color:var(--text);border-radius:18px 18px 0 0;padding:14px;display:grid;gap:8px}`;
+css.textContent+=`
+body.rd-poet .container>*:not(.hero-header):not(#rdBack):not(#rdPoet),body.rd-poet footer,body:not(.rd-poet) #rdPoet{display:none!important}
+.rd-who{display:flex;align-items:center;gap:14px;margin:12px 4px}.rd-who .rd-face{width:72px;height:72px}.rd-who h2{margin:0;color:var(--gold)}#rdPoet hr{border:0;border-top:2px solid var(--gold);margin:8px 24px 16px}
+.rd-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rd-cards button{aspect-ratio:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:14px;border:1px solid var(--border);border-top:3px solid var(--gold);background:var(--surface);color:var(--accent);font:700 14px Vazirmatn,sans-serif}.rd-cards svg{width:34px;height:34px}
+@media(prefers-color-scheme:dark){.rd-cards button{color:var(--gold)}}.rd-bio{white-space:pre-line;line-height:2;text-align:justify}`;
 document.head.append(css);
 const face=`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 64c2-18 42-18 44 0z" fill="#2c4a3e"/><circle cx="32" cy="33" r="15" fill="#e8c39e"/><path d="M19 37q13 28 26 0q-13 9-26 0z" fill="#8a7a68"/><path d="M15 29C10 4 54 4 49 29q-17-10-34 0z" fill="#f3ead8" stroke="#b08d57" stroke-width="2"/><g class="rd-eye" fill="#2a2118"><circle cx="26" cy="33" r="2"/><circle cx="38" cy="33" r="2"/></g></svg>`;
 
 const sheet=(items)=>{const o=el("div","rd-sheet"),c=el("div");o.onclick=e=>{if(e.target===o||e.target.closest("button"))o.remove()};for(const i of items)c.append(i);o.append(c);B.append(o)};
 const press=id=>()=>$(id)?.click();
 const byText=t=>[...document.querySelectorAll("button")].find(b=>!b.closest("#rdNav,.rd-sheet")&&b.textContent.includes(t));
-const mode=m=>{B.classList.remove("rd-home","rd-personal","rd-search");B.classList.add("rd-"+m);if(m==="personal")press("stagePersonalBtn")();if(m==="search")press("stageGanjoorBtn")();scrollTo(0,0)};
+let cur=null;
+const mode=m=>{B.classList.remove("rd-home","rd-personal","rd-search","rd-poet");B.classList.add("rd-"+m);if(m==="personal")press("stagePersonalBtn")();if(m==="search")press("stageGanjoorBtn")();scrollTo(0,0)};
 
 const settings=()=>sheet([el("button","","تنظیمات AI",press("openAiSettingsBtn")),el("button","","راهنما",press("helpBtn")),el("button","","دانلود همه و مدیریت محتوای آفلاین",()=>window.atlasOpenLib()),el("button","","ورودی نتایج گنجور (JSON)",press("importGanjoorFileInput")),el("button","","خروجی جستجوی گنجور (JSON)",press("exportGanjoorJsonBtn")),el("button","","اعمال آخرین نسخه",press("applyUpdateBtn"))]);
 const music=()=>sheet([...document.querySelectorAll(".gm-home button")].map(b=>el("button","",b.textContent,()=>b.click())));
@@ -39,7 +45,36 @@ const nav=el("nav");nav.id="rdNav";
 for(const[t,d,f]of[["تنظیمات","M4 7h16M4 12h16M4 17h16",settings],["مخزن شخصی","M4 8h16v12H4zM3 4h18v4H3zM10 12h4",()=>mode("personal")],["شعر و موسیقی","M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0",music],["علاقه‌مندی","M12 20S3 15 3 9c0-5 7-6 9-2 2-4 9-3 9 2 0 6-9 11-9 11z",()=>window.atlasFav.list()],["یادداشت","M5 3h14v18H5zM8 8h8M8 12h8M8 16h5",notes],["فال حافظ","M12 6C9 4 5 4 3 5v14c2-1 6-1 9 1 3-2 7-2 9-1V5c-2-1-6-1-9 1v14",()=>byText("فال حافظ")?.click()]]){
   const b=el("button","","",f);b.innerHTML=svg(d)+`<span>${t}</span>`;nav.append(b)}
 
-const back=el("button","","→ صفحهٔ اصلی",()=>mode("home"));back.id="rdBack";
+const back=el("button","","→ صفحهٔ اصلی",()=>cur&&B.classList.contains("rd-search")?showPoet():goHome());back.id="rdBack";
+const page_=el("div");page_.id="rdPoet";
+const goHome=()=>{if(cur){cur=null;$("smartReset")?.click()}back.textContent="→ صفحهٔ اصلی";mode("home")};
+const showPoet=()=>{back.textContent="→ صفحهٔ اصلی";mode("poet")};
+const saved=(title,items)=>{const nodes=items.map(x=>{const d=el("details");d.append(el("summary","",x.name));if(x.note)d.append(el("p","",x.note));for(const v of x.lines||[])d.append(el("div","",v));return d});
+  sheet([el("strong","",title),...(nodes.length?nodes:[el("p","","هنوز چیزی ثبت نشده است.")]),el("button","","بستن")])};
+const poetSearch=async()=>{const L=window.atlasLib;let id=cur.id;
+  try{const all=await(await fetch("https://api.ganjoor.net/api/ganjoor/poets")).json();id=all.find(p=>L.key(p.name)===L.key(cur.name)||L.key(p.nickname||"")===L.key(cur.name)||p.fullUrl===cur.slug)?.id??id}catch{}
+  if(id==null){alert("این شاعر هنوز در دسترس جست‌وجو نیست؛ اینترنت را بررسی کنید.");return}
+  back.textContent="→ صفحهٔ "+cur.name;mode("search");$("smartReset")?.click();window.atlasPickPoet(String(id));scrollTo(0,0);$("smartQ").focus()};
+async function bio(c){
+  const box=el("p","rd-bio","در حال دریافت…");sheet([el("strong","","زندگینامهٔ "+c.name),box,el("button","","بستن")]);
+  const k="atlas_bio_"+c.name;let t=localStorage.getItem(k);
+  if(!t)try{t=c.file&&await window.atlasBio(c.file);
+    if(!t){const r=await fetch("https://api.ganjoor.net/api/ganjoor/poet/"+cur.id);t=(await r.json()).poet?.description}
+    if(t)try{localStorage.setItem(k,t)}catch{}}catch{}
+  box.textContent=t||"زندگینامه در دسترس نیست؛ اینترنت را بررسی کنید."}
+function openPoet(c,face_,id){
+  cur={...c,id};page_.textContent="";
+  const top=el("div","rd-who");top.append(face_.cloneNode(true),el("h2","",c.name));
+  const grid=el("div","rd-cards"),mine=()=>Object.values(JSON.parse(localStorage.getItem("atlas_notes")||"{}")).filter(n=>n.name.includes(c.name));
+  const card=(t,d,f)=>{const b=el("button","","",f);b.innerHTML=svg(d)+"<span>"+t+"</span>";grid.append(b)};
+  card("آثار","M5 3h14v18H5zM9 8h6M9 12h6",async()=>{try{await window.atlasOpenPoet(c)}catch{alert("برای دریافت آثار به اینترنت نیاز است.")}});
+  card("جست‌وجو","M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M16 16l5 5",poetSearch);
+  card("زندگینامه","M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c1-9 15-9 16 0",()=>bio(c));
+  card("علاقه‌مندی‌ها","M12 20S3 15 3 9c0-5 7-6 9-2 2-4 9-3 9 2 0 6-9 11-9 11z",()=>saved("علاقه‌مندی‌ها",(window.atlasFav.all()||[]).filter(f=>f.title.includes(c.name)).map(f=>({name:f.title,lines:f.text.split("\n")}))));
+  card("یادداشت‌ها","M4 20h4L19 9l-4-4L4 16zM13 7l4 4",()=>saved("یادداشت‌ها",mine()));
+  page_.append(top,el("hr"),grid);showPoet()}
+window.atlasBack=()=>{const s=document.querySelector(".rd-sheet");if(s){s.remove();return true}
+  if(B.classList.contains("rd-home"))return false;back.click();return true}
 const personal=el("div","rd-row");personal.id="rdPersonal";
 for(const[t,i]of[["+ ثبت شعر","openAddBtn"],["ورودی JSON","importFileInput"],["خروجی JSON","exportPersonalJsonBtn"],["ساخت کتاب","openBookStudioBtn"]])personal.append(el("button","",t,press(i)));
 
@@ -64,9 +99,9 @@ async function draw(){
   list.className=view==="grid"?"grid":"";list.textContent="";let prev;
   for(const c of items.slice(page*per,(page+1)*per)){
     if(view==="century"&&cen(c.name)!==prev)list.append(el("h3","",prev=cen(c.name)));
-    const b=el("button","p","",async()=>{b.disabled=true;try{await window.atlasOpenPoet(c)}catch{alert("برای دریافت آثار به اینترنت نیاز است.")}b.disabled=false});
+    const b=el("button","p","",()=>openPoet(c,f,match?.id??have.find(p=>L.key(p.name)===L.key(c.name))?.id));
     const f=el("span","rd-face");f.innerHTML=face;
-    const img=poets.find(p=>L.key(p.name)===L.key(c.name)||L.key(p.nickname||"")===L.key(c.name)||p.fullUrl===c.slug)?.imageUrl;
+    const match=poets.find(p=>L.key(p.name)===L.key(c.name)||L.key(p.nickname||"")===L.key(c.name)||p.fullUrl===c.slug);const img=match?.imageUrl;
     if(img){const i=el("img");i.alt="";i.loading="lazy";i.onerror=()=>i.remove();i.src=new URL(img,"https://api.ganjoor.net").href;f.append(i)}
     b.append(f,el("span","",c.name));list.append(b)}
   pages.textContent="";
@@ -75,7 +110,6 @@ async function draw(){
   for(const n of[10,20,50])pages.append(el("button",per===n?"on":"",n.toLocaleString("fa-IR")+" تایی",()=>set("atlas_per",n)));
 }
 home.append(form,bar,list,pages);
-head.after(nav,back,personal,home);
-window.atlasHome=()=>{mode("home");draw()};
+head.after(nav,back,personal,home,page_);
 mode("home");draw();window.atlasLib?.refresh().then(draw).catch(()=>{});
 },0));

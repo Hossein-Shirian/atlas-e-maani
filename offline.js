@@ -47,7 +47,7 @@ async function unzip(file){
     const method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),n=v.getUint16(p+28,true),at=v.getUint32(p+42,true);
     const name=dec.decode(b.subarray(p+46,p+46+n));
     p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true);
-    if(!/(ncx|cat[^/]*\.xhtml)$/.test(name))continue;
+    if(!/(ncx|bio\.xhtml|cat[^/]*\.xhtml)$/.test(name))continue;
     const start=at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true),raw=b.subarray(start,start+size);
     out[name]=method?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text():dec.decode(raw);
   }
@@ -102,7 +102,7 @@ async function grab(c){
 }
 const squash=s=>key(s).replace(/[\s‌]/g,"");let flat;
 const rankOf=n=>{flat||=ORDER.split("|").map(squash);const s=squash(n);let i=flat.indexOf(s);if(i<0){const k=key(n);i=ORDER.split("|").findIndex(r=>k.startsWith(key(r)+" ")||key(r).endsWith(" "+k))}return i<0?1e4:i};
-window.atlasRank=rankOf;window.atlasLib={metas,load,grab,catalog,key,refresh:loadPoets};
+window.atlasRank=rankOf;window.atlasBio=async file=>{const r=await net("epub/"+file);if(!r.ok)return"";const f=await unzip(await r.blob()),k=Object.keys(f).find(k=>k.endsWith("bio.xhtml"));return k?ent(f[k].replace(/^[\s\S]*?<body[^>]*>/,"").replace(/<h\d[\s\S]*?<\/h\d>/g,"")):""};window.atlasLib={metas,load,grab,catalog,key,refresh:loadPoets};
 window.fetch=async(input,opt)=>{
   const url=String(input?.url||input);
   if(!url.startsWith(API))return net(input,opt);
@@ -233,7 +233,7 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
   };return b};
   let direct=false;
   async function home(){
-    if(direct){box.hidden=true;document.body.classList.remove("lib-search");window.atlasHome?.();return}
+    if(direct){box.hidden=true;return}
     screen("✒️ شاعران و کتابخانه",null,true);
     main.append(searchBox());
     const have=await metas(),got=c=>have.find(p=>key(p.name)===key(c.name)),term=key(find.value),poets=poetList();
@@ -271,7 +271,7 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
       screen(path.at(-1)||x.name,path.length?()=>folder(path.slice(0,-1)):home);
       const inside=poems.filter(m=>path.every((s,i)=>m.path[i]===s)),subs=new Map();
       if(!path.length){const id=match(x,poetList())?.id??x.id;
-        main.append(searchBox(id));
+        if(!direct)main.append(searchBox(id));
         row("🗑 حذف از گوشی","",async()=>{if(confirm("حذف "+x.name+"؟")){await del(x.id);home()}})}
       for(const m of inside){const s=m.path[path.length];if(s)subs.set(s,(subs.get(s)||0)+1)}
       for(const[s,n]of subs)row("📖 "+s,fa(n),()=>folder([...path,s]));
@@ -365,6 +365,7 @@ addEventListener("DOMContentLoaded",()=>{
     const f=document.querySelector(".fal"),o=document.querySelector(".of:not([hidden])");
     if(f){f.remove();return}
     if(o){o.querySelector("header button").click();return}
+    if(window.atlasBack?.()){arm();return}
     if(ask?.isConnected)return;
     ask=el("div","ex");const card=el("div"),say=el("p","آیا می‌خواهید خارج شوید؟"),yes=el("button","بله، خروج"),stay=el("button","خیر، می‌مانم");
     yes.onclick=()=>{leaving=true;const n=history.state?.atlas||0;if(n)history.go(-n);say.textContent="برای بستن، یک بار دیگر دکمهٔ بازگشت گوشی را بزنید.";yes.remove();setTimeout(()=>{ask.remove();leaving=false},4000)};
