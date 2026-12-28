@@ -340,16 +340,30 @@
   // «خوانش من»: صدای کاربر فقط روی همین دستگاه
   let vdb;
   const voice=async(mode,fn)=>{const d=await(vdb||=new Promise((ok,no)=>{const o=indexedDB.open("atlas-myvoice",1);o.onupgradeneeded=()=>o.result.createObjectStore("v");o.onsuccess=()=>ok(o.result);o.onerror=()=>{vdb=null;no(o.error)}}));return new Promise((ok,no)=>{const t=d.transaction("v",mode),r=fn(t.objectStore("v"));t.oncomplete=()=>ok(r.result);t.onabort=t.onerror=()=>no(t.error)})};
-  const sheet=title=>{const box=el("div","atlas-favs gm"),head=el("header");head.append(el("h2","",title),el("button","","بستن",()=>box.remove()));box.append(head);document.body.append(box);return box};
-  function myVoice(key,name){
-    const box=sheet("🎙 خوانش من"),audio=el("audio"),msg=el("p"),pick=el("input"),rec=el("button","","⏺ شروع ضبط"),del=el("button","","حذف خوانش من");
+  const sheet=title=>{const box=el("div","atlas-favs gm gm-top"),head=el("header");head.append(el("h2","",title),el("button","","بستن",()=>box.remove()));box.append(head);document.body.prepend(box);return box};
+  const linesOf=t=>String(t||"").split("\n").map(x=>x.trim()).filter(Boolean);
+  function myVoice(key,name,lines){
+    const box=sheet("🎙 خوانش من"),audio=el("audio"),msg=el("p"),pick=el("input"),rec=el("button","","⏺ شروع ضبط"),time=el("button","","⏱ زمان‌بندی مصرع‌ها"),next=el("button","gm-next"),del=el("button","","حذف خوانش من"),poem=el("div","gm-poem"),bar=el("div","gm-recbar");
     audio.controls=true;pick.type="file";pick.accept="audio/*";
-    box.append(el("strong","",name),audio,msg,rec,el("p","","یا انتخاب فایل ضبط‌شده از گوشی:"),pick,del);
-    const show=async()=>{const blob=await voice("readonly",s=>s.get(key));audio.hidden=del.hidden=!blob;if(audio.src)URL.revokeObjectURL(audio.src);if(blob)audio.src=URL.createObjectURL(blob);else audio.removeAttribute("src")};
-    const save=async blob=>{try{if(await voice("readonly",s=>s.get(key))&&!confirm("خوانش قبلی جایگزین شود؟"))return;await voice("readwrite",s=>s.put(blob,key));navigator.storage?.persist?.();msg.textContent="ذخیره شد.";await show()}catch{msg.textContent="ذخیره نشد؛ شاید حافظه پر است."}};
-    pick.onchange=()=>pick.files[0]&&save(pick.files[0]);
+    let data,media,marks=null,at=0,clock,shown=lines,els=[],last;
+    const paint=()=>{poem.textContent="";els=shown.map((v,i)=>{const d=el("div","gm-line",v,()=>{if(marks)mark(i);else if(data?.marks?.[i]!=null){audio.currentTime=data.marks[i]/1000;audio.play()}});poem.append(d);return d})};
+    const light=i=>{if(els[i]===last)return;last?.classList.remove("now");last=els[i];last?.classList.add("now");last?.scrollIntoView({block:"center",behavior:"smooth"})};
+    // زمان‌بندی: با شروع هر مصرع، کاربر دکمه (یا خود مصرع) را می‌زند
+    const mark=i=>{marks[i]=Math.round(clock());light(i);at=i+1;label()};
+    const label=()=>{next.hidden=!marks;next.disabled=at>=shown.length;next.textContent=at>=shown.length?"همهٔ مصرع‌ها ثبت شد":"⬇ شروع مصرع "+fa(at+1)};
+    next.onclick=()=>mark(at);
+    bar.append(next,rec,time);
+    box.append(el("strong","",name),audio,msg,el("small","","هنگام ضبط، در آغاز هر مصرع دکمهٔ «شروع مصرع» یا خود آن مصرع را بزنید."),poem,el("p","","یا انتخاب فایل ضبط‌شده از گوشی (بعد «زمان‌بندی» را بزنید):"),pick,del,bar);
+    const show=async()=>{const v=await voice("readonly",s=>s.get(key));data=v instanceof Blob?{blob:v}:v;audio.hidden=del.hidden=time.hidden=!data;if(audio.src)URL.revokeObjectURL(audio.src);if(data)audio.src=URL.createObjectURL(data.blob);else audio.removeAttribute("src");shown=data?.lines||lines;paint();label()};
+    const put=async v=>{await voice("readwrite",s=>s.put(v,key));navigator.storage?.persist?.();msg.textContent="ذخیره شد.";await show()};
+    const save=async v=>{try{if(data&&!confirm("خوانش قبلی جایگزین شود؟"))return;await put(v)}catch{msg.textContent="ذخیره نشد؛ شاید حافظه پر است."}};
+    audio.ontimeupdate=()=>{if(marks||!data?.marks)return;let n=-1,best=-1;data.marks.forEach((m,i)=>{if(m!=null&&m<=audio.currentTime*1000&&m>best){best=m;n=i}});light(n)};
+    time.onclick=async()=>{
+      if(marks){const got=marks;marks=null;audio.pause();time.textContent="⏱ زمان‌بندی مصرع‌ها";await put({...data,marks:got,lines:shown});return}
+      marks=[];at=0;clock=()=>audio.currentTime*1000;time.textContent="✓ پایان زمان‌بندی";label();audio.currentTime=0;audio.play();
+    };
+    pick.onchange=()=>pick.files[0]&&save({blob:pick.files[0]});
     del.onclick=async()=>{if(confirm("خوانش شما حذف شود؟")){await voice("readwrite",s=>s.delete(key));show()}};
-    let media;
     rec.onclick=async()=>{
       if(media){media.stop();return}
       rec.disabled=true;
@@ -357,15 +371,79 @@
         const stream=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];
         if(!box.isConnected){stream.getTracks().forEach(t=>t.stop());return}
         media=new MediaRecorder(stream);media.ondataavailable=e=>parts.push(e.data);
-        // اگر پنجره بسته شود ضبط متوقف و ذخیره می‌شود
         const watch=setInterval(()=>{if(!box.isConnected)media?.stop()},500);
-        media.onstop=()=>{clearInterval(watch);stream.getTracks().forEach(t=>t.stop());const type=media.mimeType;media=null;rec.textContent="⏺ شروع ضبط";msg.textContent="";save(new Blob(parts,{type}))};
-        audio.pause();media.start();rec.textContent="⏹ پایان و ذخیره";msg.textContent="در حال ضبط…";
+        media.onstop=()=>{clearInterval(watch);stream.getTracks().forEach(t=>t.stop());const type=media.mimeType,got=marks;media=marks=null;rec.textContent="⏺ شروع ضبط";msg.textContent="";label();save({blob:new Blob(parts,{type}),marks:got,lines})};
+        audio.pause();shown=lines;paint();media.start();const t0=performance.now();clock=()=>performance.now()-t0;marks=[];at=0;label();time.hidden=true;
+        rec.textContent="⏹ پایان و ذخیره";msg.textContent="در حال ضبط…";
       }catch{msg.textContent="دسترسی به میکروفون ممکن نشد."}
       rec.disabled=false;
     };
     show();
   }
+
+  // یادداشت‌های حاشیهٔ شعر
+  const notes=()=>{try{return JSON.parse(localStorage.getItem("atlas_notes"))||{}}catch{return{}}};
+  const keyOf=(path,lines)=>path||plain(lines.join("\n")).slice(0,150);
+  function noteBox(key,name,lines){
+    const box=sheet("📝 یادداشت من"),area=el("textarea"),msg=el("p");area.rows=8;area.value=notes()[key]?.note||"";
+    box.append(el("strong","",name),area,el("button","","ذخیره",()=>{const all=notes(),note=area.value.trim();if(note)all[key]={name,note,lines};else delete all[key];try{localStorage.setItem("atlas_notes",JSON.stringify(all));msg.textContent="ذخیره شد."}catch{msg.textContent="حافظه پر است."}}),msg);
+  }
+  const tools=(path,name,lines)=>{const row=el("div","gm-extra"),key=keyOf(path,lines);
+    row.append(el("button","","🎙 خوانش من",()=>myVoice(key,name,lines)),el("button","","📝 یادداشت",()=>noteBox(key,name,lines)));
+    if(path)row.append(el("button","","🎧 خوانش‌ها",()=>poemRecitations(path,name)));return row};
+
+  // شاعران و نویسندگان؛ پاسخ‌ها برای استفادهٔ بدون اینترنت نگه داشته می‌شوند
+  const cached=async u=>{try{const d=await getJson(API+u);kvPut("c:"+u,d).catch(()=>{});return d}catch(e){const d=await kvGet("c:"+u);if(d)return d;throw e}};
+  function poets(){
+    const box=el("div","atlas-favs gm"),head=el("header"),title=el("h2"),back=el("button"),main=el("div");
+    head.append(title,back);box.append(head,main);document.body.append(box);
+    let job=0;
+    const screen=(t,up)=>{job++;title.textContent=t;back.textContent=up?"بازگشت":"بستن";back.onclick=up||(()=>box.remove());main.textContent="";box.scrollTop=0};
+    const item=(into,text,click)=>into.append(el("button","gm-item",text,click));
+    const load=async(into,fn)=>{const mine=job,wait=el("p","","در حال دریافت…");into.append(wait);try{await fn(()=>mine===job&&into.isConnected);wait.remove()}catch{wait.textContent="دریافت نشد؛ اینترنت را بررسی کنید."}};
+    function home(){
+      screen("✒️ شاعران/نویسندگان");
+      const find=el("input"),list=el("div");find.type="search";find.placeholder="نام شاعر یا نویسنده";main.append(find,list);
+      load(list,async alive=>{
+        const all=await cached("/poets");if(!alive())return;
+        const draw=()=>{list.textContent="";const groups=new Map();
+          for(const p of all){if(!norm(p.name).includes(norm(find.value)))continue;const c=window.atlasCentury?.(p.name)||"سایر";if(!groups.has(c))groups.set(c,[]);groups.get(c).push(p)}
+          for(const[c,set]of[...groups].sort((a,b)=>a[0].startsWith("سایر")-b[0].startsWith("سایر")||a[0].localeCompare(b[0],"fa",{numeric:true}))){const d=el("details","gm-card");d.open=!!find.value;d.append(el("summary","",c+" ("+fa(set.length)+")"));for(const p of set)item(d,p.name,()=>poetPage(p));list.append(d)}};
+        find.oninput=draw;draw();
+      });
+    }
+    function poetPage(p,start="works"){
+      screen(p.name,home);const tabs=el("div","gm-tabs"),body=el("div");main.append(tabs,body);
+      const views={works:["📚 آثار",()=>load(body,async alive=>{const d=await cached("/poet/"+p.id);if(alive())category(p,d.cat,body,()=>poetPage(p))})],
+        bio:["👤 زندگینامه",()=>load(body,async alive=>{const d=await cached("/poet/"+p.id);if(alive())body.append(el("p","gm-bio",d.poet?.description||"زندگینامه‌ای ثبت نشده است."))})],
+        search:["🔍 جستجو",()=>{const find=el("input"),out=el("div");find.type="search";find.placeholder="جستجو در آثار "+p.name+" (سپس Enter)";body.append(find,out);
+          find.onchange=()=>{out.textContent="";if(find.value.trim())load(out,async alive=>{const r=await cached("/Poems/Search?term="+encodeURIComponent(find.value.trim())+"&poetId="+p.id+"&PageNumber=1&PageSize=50"),set=r.items||r;if(!alive()||!out.isConnected)return;if(!set.length)out.append(el("p","","چیزی پیدا نشد."));for(const m of set)item(out,m.fullTitle||m.title,()=>poem(p,m.id,()=>poetPage(p,"search")))})}}],
+        fav:["♥ مورد علاقه",()=>saved((window.atlasFav?.all()||[]).filter(f=>f.title.includes(p.name)).map(f=>({name:f.title,lines:linesOf(f.text)})))],
+        notes:["📝 یادداشت‌ها",()=>saved(Object.values(notes()).filter(n=>n.name.includes(p.name)))]};
+      const saved=set=>{if(!set.length)body.append(el("p","","هنوز چیزی ثبت نشده است."));for(const x of set){const d=el("details","gm-card");d.append(el("summary","",x.name));if(x.note)d.append(el("p","gm-bio",x.note));for(const v of x.lines)d.append(el("div","gm-poem",v));d.append(tools("",x.name,x.lines));body.append(d)}};
+      const show=id=>{job++;body.textContent="";[...tabs.children].forEach(b=>b.classList.toggle("on",b.dataset.id===id));views[id][1]()};
+      for(const[id,[label]]of Object.entries(views)){const b=el("button","",label,()=>show(id));b.dataset.id=id;tabs.append(b)}
+      show(start);
+    }
+    function category(p,cat,into,up){
+      const open=c=>{screen(c.title,up);load(main,async alive=>{const d=await cached("/cat/"+c.id+"?poems=true&mainSections=false");if(alive())category(p,d.cat,main,()=>open(c))})};
+      for(const c of cat?.children||[])item(into,"📖 "+c.title,()=>open(c));
+      for(const m of cat?.poems||[])item(into,m.title+(m.excerpt?" — "+m.excerpt:""),()=>poem(p,m.id,up));
+    }
+    function poem(p,id,up){
+      screen(p.name,up);
+      load(main,async alive=>{
+        const d=await cached("/poem/"+id);if(!alive())return;
+        const lines=(d.verses||[]).map(v=>v.text),name=d.fullTitle||p.name,path=poemPath(d.fullUrl||""),text=lines.join("\n");
+        title.textContent=d.title||p.name;
+        const q={title:name};
+        main.append(window.atlasFav?.tools({title:name,text},add=>add("➕ مخزن",()=>save(q,text,"full")))||"",tools(path,name,lines));
+        for(const v of lines)main.append(el("div","gm-poem",v));
+      });
+    }
+    home();
+  }
+
   async function poemRecitations(path,name){
     const box=sheet("🎧 خوانش‌ها"),msg=el("p","","در حال دریافت…");box.append(el("strong","",name),msg);
     let list=((await kvGet("recits"))?.items||[]).filter(x=>poemPath(x.url)===path);
@@ -379,10 +457,8 @@
       if(a.dataset.voice)continue;
       const e=window.atlasEntry?.(a.querySelector("[data-fav]")?.dataset.fav);if(!e)continue;
       a.dataset.voice="1";
-      const path=e.url?poemPath(e.url):"",name=[e.source,e.edition].filter(Boolean).join(" » ")||"شعر",row=el("div","gm-extra");
-      row.append(el("button","","🎙 خوانش من",()=>myVoice(path||plain(e.fullText||e.text||"").slice(0,150),name)));
-      if(path)row.append(el("button","","🎧 خوانش‌ها",()=>poemRecitations(path,name)));
-      a.append(row);
+      const path=e.url?poemPath(e.url):"",name=[e.source,e.edition].filter(Boolean).join(" » ")||"شعر";
+      a.append(tools(path,name,linesOf(e.fullText||e.text)));
     }
   }
 
@@ -638,9 +714,10 @@ body.has-mini{padding-bottom:74px}body.has-mini .gm-up,body.has-mini [aria-label
 .gm .gm-up{position:fixed;bottom:20px;right:16px;width:46px;height:46px;border-radius:50%;padding:0;font-size:22px;background:#2c4a3e;color:#fff;border:1px solid var(--gold)}
 .gm-view{z-index:9999;display:flex;flex-direction:column;gap:6px}.gm-now{margin:0;font-weight:700}
 .gm-part{border-top:1px dashed var(--border);padding:6px 0}.gm-line{cursor:pointer;border-radius:8px}.gm-line.on{background:var(--accent-soft);font-weight:700}
-.gm-line.now{background:#f3dfa6;color:#2a2118;font-weight:700}.gm-extra{display:flex;gap:8px;margin-top:8px}.gm-extra button{flex:1}
+.gm-line.now{background:#f3dfa6;color:#2a2118;font-weight:700}.gm-extra{display:flex;gap:8px;margin-top:8px}.gm-extra button{flex:1}.gm.gm-top{z-index:10001}.gm .gm-item{display:block;width:100%;text-align:right;margin:4px 0}.gm-bio{white-space:pre-wrap;line-height:2}.gm textarea{width:100%;box-sizing:border-box;font:inherit}.gm-recbar{position:sticky;bottom:0;background:var(--bg);display:flex;gap:6px;flex-wrap:wrap;padding:8px 0}.gm-recbar button{flex:1}.gm-next{flex-basis:100%!important;font-weight:700;border:2px solid var(--gold)}
 .gm-poem{text-align:center;font-family:'Noto Naskh Arabic',serif;line-height:2.2}`));
     const b=el("button","","🎵 شعر و موسیقی",()=>open());b.type="button";b.style.fontWeight="700";
     (document.querySelector(".hero-toolbar-right")||document.body).append(b);
+    const w=el("button","","✒️ شاعران/نویسندگان",poets);w.type="button";w.style.fontWeight="700";b.after(w);
   });
 })();
