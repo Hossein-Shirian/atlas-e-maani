@@ -1991,7 +1991,8 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
     </style>
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#14213d" />
-    <script src="offline.js?v=13"></script>
+    <script src="offline.js?v=14"></script>
+  <style>.atlas-foot{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;width:100%;overflow-x:auto}.atlas-foot>*{flex:0 0 auto;flex-wrap:nowrap}.atlas-foot .ganjoor-badge-row{flex-wrap:nowrap}.atlas-foot button,.atlas-foot span{white-space:nowrap;font-size:12px;padding:4px 8px;min-height:0}</style>
   </head>
   <body>
     <div class="update-banner" id="updateBanner" role="status" aria-live="polite">
@@ -3000,6 +3001,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
         return "سایر نویسندگان";
       }
 
+      window.atlasCentury = (n) => getPoetCentury({ name: n });
       function getPoetCenturyRank(centuryName) {
         const idx = GANJOOR_CENTURY_ORDER.indexOf(centuryName);
         return idx === -1 ? 999 : idx;
@@ -4137,7 +4139,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
                 ? `
                   <button type="button" class="small primary" data-send-excerpt="${escapeHtml(e.id)}">ارسال به گزیده‌ها در مخزن شخصی</button>
                   <button type="button" class="small gold" data-send-full="${escapeHtml(e.id)}">ارسال به شعر کامل در مخزن شخصی</button>
-                  <details class="more"><summary aria-label="گزینه‌های بیشتر">⋯</summary><div class="more-body"><button type="button" class="small" data-open-selector="${escapeHtml(e.id)}">${isSelectorOpen ? "بستن انتخاب بیت" : "انتخاب بیت‌ها"}</button>${e.url ? `<a class="small" href="${escapeHtml(e.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border:1px solid var(--border);padding:5px 10px;border-radius:8px;color:var(--text)">گنجور</a>` : ""}</div></details>
+                  <details class="more"><summary aria-label="گزینه‌های بیشتر">⋯</summary><div class="more-body"><button type="button" class="small" data-open-selector="${escapeHtml(e.id)}">${isSelectorOpen ? "بستن انتخاب بیت" : "انتخاب بیت‌ها"}</button>${e.url ? `<a class="small" href="${escapeHtml(e.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border:1px solid var(--border);padding:5px 10px;border-radius:8px;color:var(--text)">برو به سایت گنجور</a>` : ""}</div></details>
                 `
                 : ""
               : `
@@ -4171,7 +4173,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
                         ? `<div><strong>${escapeHtml(e.locationPath || e.source)}</strong></div>${e.edition ? `<div class="muted-note" style="margin:2px 0 0;font-size:0.78rem">${escapeHtml(e.edition)}</div>` : ""}`
                         : `<strong>${escapeHtml(e.source)}</strong>${e.edition ? ` · <span>${escapeHtml(e.edition)}</span>` : ""}`
                     }</div>
-                    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+                    <div class="atlas-foot" >
                       ${isGanjoor ? `<div class="ganjoor-badge-row"><span class="ganjoor-badge">گنجور</span>${buildQueryTermsBadgeHtml(e, lines)}</div>` : ""}
                       <button type="button" class="small" data-fav="${escapeHtml(e.id)}">♡ پسند</button>
 ${showCopyShare ? `<div class="source-row-btns">

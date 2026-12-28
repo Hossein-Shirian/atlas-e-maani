@@ -4,7 +4,7 @@
   const id=t=>String(t).replace(/[\u064B-\u065F\u0670\s\u200c\/]/g,"").slice(0,60);
   const has=d=>read().some(f=>f.id===id(d.text));
   const toggle=d=>{const l=read(),k=id(d.text),i=l.findIndex(f=>f.id===k);if(i<0)l.unshift({id:k,title:d.title,text:d.text});else l.splice(i,1);try{localStorage.setItem("atlas_favorites",JSON.stringify(l))}catch{alert("حافظه پر است؛ ذخیره نشد.")}return i<0};
-  const paint=(b,on)=>{b.textContent=on?"♥ پسندیده":"♡ پسند";b.style.color=on?"var(--danger,#8b2e2e)":""};
+  const paint=(b,on)=>{b.textContent=on?"♥ پسندیده":"♡ پسند";b.style.color=on?"#8b2e2e":"#2c4a3e"};
   const bind=(b,data,before)=>{paint(b,has(data()));b.onclick=async()=>{try{await before?.()}catch{}paint(b,toggle(data()))}};
   const copy=d=>navigator.clipboard.writeText(d.title+"\n\n"+d.text).then(()=>alert("کپی شد"),()=>alert("کپی نشد"));
   const share=d=>navigator.share?navigator.share({text:d.title+"\n\n"+d.text}).catch(()=>{}):copy(d);
@@ -17,10 +17,17 @@
   };
   const list=()=>{
     const box=document.createElement("div");box.className="atlas-favs";box.style.cssText="position:fixed;inset:0;z-index:9998;overflow:auto;direction:rtl;padding:14px;background:var(--bg,#f6f3ec);color:var(--text,#1f1d1a)";
+    const opened=new Set();
     const draw=()=>{box.textContent="";const x=document.createElement("button");x.className="small";x.textContent="بستن";x.onclick=()=>box.remove();const h=document.createElement("h2");h.textContent="♥ علاقه‌مندی‌ها";box.append(x,h);
       const all=read();if(!all.length)box.append("هنوز چیزی پسند نکرده‌اید.");
-      for(const f of all){const d=document.createElement("details"),t=document.createElement("summary"),p=document.createElement("div");d.style.cssText="background:var(--surface,#fffdf9);border:1px solid var(--border,#dfd7c8);border-radius:14px;padding:12px;margin:8px 0";t.textContent=f.title+" — "+f.text.split("\n")[0].slice(0,40);p.style.cssText="white-space:pre-wrap;text-align:center;line-height:2.2";p.textContent=f.text;
-        d.append(t,p,tools(f,(add)=>add("حذف از فهرست",()=>{toggle(f);draw()})));box.append(d)}};
+      const author=f=>{const p=f.title.split(/ [·»] /);return p[0]==="فال حافظ"?"حافظ":p[0]||"سایر"},groups=new Map();
+      for(const f of all){const a=author(f);if(!groups.has(a))groups.set(a,[]);groups.get(a).push(f)}
+      const card="background:var(--surface,#fffdf9);border:1px solid var(--border,#dfd7c8);border-radius:14px;padding:12px;margin:8px 0";
+      for(const[name,items]of[...groups].sort((a,b)=>a[0].localeCompare(b[0],"fa"))){
+        const g=document.createElement("details"),gt=document.createElement("summary");g.style.cssText=card;g.open=opened.has(name);g.ontoggle=()=>g.open?opened.add(name):opened.delete(name);gt.textContent=name+" — "+items.length.toLocaleString("fa-IR")+" پسندیده";g.append(gt);
+        for(const f of items){const d=document.createElement("details"),t=document.createElement("summary"),p=document.createElement("div");d.style.cssText=card;t.textContent=f.text.split("\n")[0].slice(0,50);p.style.cssText="white-space:pre-wrap;text-align:center;line-height:2.2";p.textContent=f.title+"\n\n"+f.text;
+          d.append(t,p,tools(f,(add)=>add("حذف از فهرست",()=>{toggle(f);draw()})));g.append(d)}
+        box.append(g)}};
     draw();document.body.append(box);
   };
   const merge=l=>{if(!Array.isArray(l))return;const all=read(),have=new Set(all.map(f=>f.id));for(const f of l)if(typeof f?.text==="string"){const k=id(f.text);if(!have.has(k)){have.add(k);all.push({id:k,title:String(f.title||""),text:f.text})}}try{localStorage.setItem("atlas_favorites",JSON.stringify(all))}catch{alert("حافظه پر است؛ پسندها وارد نشدند.")}};
@@ -170,11 +177,11 @@ function draw(){
   const keep=document.getElementById("atlasTabs")?.scrollLeft||0;
   box.textContent="";
   if(!facets.size)return;
-  const make=(label,on,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="flex:0 0 auto;white-space:nowrap;padding:8px 14px;font:inherit;border:1px solid var(--border,#dfd7c8);border-bottom:3px solid "+(on?"var(--gold,#b08d57)":"var(--border,#dfd7c8)")+";border-radius:12px 12px 0 0;background:"+(on?"var(--accent,#2c4a3e);color:#fff":"var(--surface,#fffdf9);color:var(--text,#1f1d1a)");b.onclick=fn;return b};
+  const make=(label,on,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="flex:0 0 auto;white-space:pre;line-height:1.6;padding:8px 14px;font:inherit;border:1px solid var(--border,#dfd7c8);border-bottom:3px solid "+(on?"var(--gold,#b08d57)":"var(--border,#dfd7c8)")+";border-radius:12px 12px 0 0;background:"+(on?"var(--accent,#2c4a3e);color:#fff":"var(--surface,#fffdf9);color:var(--text,#1f1d1a)");b.onclick=fn;return b};
   const tabs=document.createElement("div");tabs.id="atlasTabs";tabs.style.cssText="display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;border-bottom:2px solid var(--accent,#2c4a3e)";
   const pick=name=>()=>{only=name;off=0;show()};
   tabs.append(make("همه",!only,pick("")));
-  for(const[name,ids]of[...facets].sort((a,b)=>place(a[0])-place(b[0])||a[0].localeCompare(b[0],"fa")))tabs.append(make(name+" ("+(ids.size>200?"+۲۰۰":ids.size.toLocaleString("fa-IR"))+")",only===name,pick(name)));
+  for(const[name,ids]of[...facets].sort((a,b)=>place(a[0])-place(b[0])||a[0].localeCompare(b[0],"fa"))){const c=window.atlasCentury?.(name);tabs.append(make(name+" ("+(ids.size>200?"+۲۰۰":ids.size.toLocaleString("fa-IR"))+")"+(c&&!c.startsWith("سایر")?"\n"+c:""),only===name,pick(name)))}
   box.append(tabs);tabs.scrollLeft=keep;
   const note=[source,progress||(partial?"دسته‌ها بر پایهٔ ۲۰۰ نتیجهٔ اول":"")].filter(Boolean).join(" · ");
   if(note){const n=document.createElement("small");n.textContent=note;n.style.cssText="display:block;height:1.8em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis";box.append(n)}
@@ -257,9 +264,11 @@ addEventListener("DOMContentLoaded",()=>{
     loadPoets().catch(()=>{});home()};
   document.head.append(css);document.body.append(box);(document.querySelector(".hero-toolbar-right")||document.body).append(open);
   const add=[...document.querySelectorAll("button")].find(b=>b!==open&&/ثبت (شعر|متن)/.test(b.textContent));
-  if(add){open.className=add.className;open.textContent="+ محتوای آفلاین";add.after(open);const c=getComputedStyle(add);for(const p of["padding","borderRadius","border","background","color","font","height","minHeight","boxShadow"])open.style[p]=c[p]}
-  const favBtn=el("button","♥ علاقه‌مندی‌ها",add?add.className:"",()=>window.atlasFav.list());
-  if(add){for(const p of["padding","borderRadius","border","background","color","font","height","minHeight","boxShadow"])favBtn.style[p]=open.style[p];open.after(favBtn)}else document.body.append(favBtn);
+  const favBtn=el("button","♥ علاقه‌مندی‌ها","",()=>window.atlasFav.list());
+  if(add){open.textContent="+ محتوای آفلاین";const group=el("div");group.style.cssText="display:inline-flex;align-items:stretch;max-width:100%;border:1px solid var(--border,#dfd7c8);border-radius:12px;overflow:hidden;background:var(--surface-2,#efeae0)";
+    add.before(group);group.append(add,open,favBtn);
+    for(const[i,b]of[add,open,favBtn].entries()){b.className="";b.style.cssText="margin:0;border:0;border-radius:0;box-shadow:none;background:var(--surface-2,#efeae0);color:var(--text,#1f1d1a);font:inherit;font-size:14px;font-weight:700;padding:10px;white-space:nowrap";if(i)b.style.borderInlineStart="1px solid var(--border,#dfd7c8)"}
+  }else document.body.append(favBtn);
   const up=el("button","↑","",()=>scrollTo({top:0,behavior:"smooth"}));up.setAttribute("aria-label","بازگشت به بالا");up.hidden=true;
   up.style.cssText="position:fixed;bottom:20px;right:16px;z-index:9996;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:var(--accent,#2c4a3e);color:#fff;border:1px solid var(--gold,#b08d57);font-size:22px";
   document.body.append(up);addEventListener("scroll",()=>{up.hidden=scrollY<600},{passive:true});
