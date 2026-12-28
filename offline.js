@@ -205,7 +205,7 @@ addEventListener("DOMContentLoaded",()=>{
   const head=el("header"),title=el("h2"),back=el("button"),find=el("input"),all=el("button","دانلود همه"),msg=el("small"),main=el("main");
   find.type="search";find.placeholder="نام نویسنده/شاعر";head.append(title,back);box.append(head,find,all,msg,main);
   let catalog=[],busy=false,stop=false,size=19;
-  const screen=(t,onBack,list)=>{title.textContent=t;back.textContent=onBack?"بازگشت":"بستن";back.onclick=onBack||(()=>location.reload());find.hidden=all.hidden=msg.hidden=!list;main.textContent="";main.scrollTop=0;box.querySelector(".bar")?.remove()};
+  const screen=(t,onBack,list)=>{title.textContent=t;back.textContent=onBack?"بازگشت":"بستن";back.onclick=onBack||(()=>document.querySelector(".gm-view")?box.hidden=true:location.reload());find.hidden=all.hidden=msg.hidden=!list;main.textContent="";main.scrollTop=0;box.querySelector(".bar")?.remove()};
   const row=(text,note,click,btn)=>{const r=el("div","","row"),s=el("span",text,"",click);if(note)s.append(el("small",note));r.append(s);if(btn)r.append(btn);main.append(r)};
   const save=async file=>{const p=await parse(file),m=await metas(),x=meta(p);p.id=x.id=m.find(y=>key(y.name)===key(p.name))?.id??match(x,poetList())?.id??-p.poems[0].id;await run("p","readwrite",s=>s.put(p));await run("m","readwrite",s=>s.put(x));};
   const get=async c=>{const r=await fetch("epub/"+c.file);if(!r.ok)throw Error(r.status);await save(await r.blob())};
@@ -316,6 +316,7 @@ addEventListener("DOMContentLoaded",()=>{
   addEventListener("pointerup",()=>{if(!ask)arm()},true);
   addEventListener("popstate",()=>{
     if(!armed)return;armed=false;
+    const playing=document.querySelector(".gm-view:not(.min)");if(playing){playing.querySelector(".gm-minimize").click();arm();return}
     const v=document.querySelector(".atlas-favs");if(v){v.remove();arm();return}
     const f=document.querySelector(".fal"),o=document.querySelector(".of:not([hidden])");
     if(f){f.remove();arm();return}

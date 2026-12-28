@@ -1991,8 +1991,8 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
     </style>
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#14213d" />
-    <script src="offline.js?v=14"></script>
-    <script src="music.js?v=6"></script>
+    <script src="offline.js?v=15"></script>
+    <script src="music.js?v=7"></script>
   <style>.atlas-foot{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;width:100%;overflow-x:auto}.atlas-foot>*{flex:0 0 auto;flex-wrap:nowrap}.atlas-foot .ganjoor-badge-row{flex-wrap:nowrap}.atlas-foot button,.atlas-foot span{white-space:nowrap;font-size:12px;padding:4px 8px;min-height:0}</style>
   </head>
   <body>
@@ -2758,7 +2758,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
         const box = document.createElement("div");
         box.style.cssText = "position:fixed;inset:0;z-index:10002;overflow:auto;direction:rtl;padding:14px;background:var(--bg);color:var(--text)";
         const close = document.createElement("button"), find = document.createElement("input"), restore = document.createElement("button"), list = document.createElement("div");
-        close.textContent = "بستن"; close.onclick = () => location.reload();
+        close.textContent = "بستن"; close.onclick = () => { if (document.querySelector(".gm-view")) { box.remove(); renderAll(); } else location.reload(); };
         find.placeholder = "جست‌وجوی مضمون"; find.style.cssText = "display:block;width:100%;margin:10px 0";
         restore.textContent = "بازگرداندن مضامین حذف‌شده به فهرست";
         const draw = () => {
