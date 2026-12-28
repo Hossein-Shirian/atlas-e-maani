@@ -1992,7 +1992,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#14213d" />
     <script src="offline.js?v=14"></script>
-    <script src="music.js?v=5"></script>
+    <script src="music.js?v=6"></script>
   <style>.atlas-foot{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;width:100%;overflow-x:auto}.atlas-foot>*{flex:0 0 auto;flex-wrap:nowrap}.atlas-foot .ganjoor-badge-row{flex-wrap:nowrap}.atlas-foot button,.atlas-foot span{white-space:nowrap;font-size:12px;padding:4px 8px;min-height:0}</style>
   </head>
   <body>
@@ -4436,6 +4436,7 @@ ${showCopyShare ? `<div class="source-row-btns">
         el("editionInput").value = entry?.edition || "";
         el("stanceInput").value = entry?.stance || "";
         el("textInput").value = entry?.text || "";
+        el("entryForm").dataset.url = entry?.url || "";
         el("traitsInput").value = (entry?.traits || []).join("، ");
         el("modalTraitSearchInput").value = "";
         el("aiSuggestStatus").textContent = "";
@@ -4980,7 +4981,8 @@ el("ganjoorSearchBtn").onclick = () => searchGanjoor();
           edition: el("editionInput").value.trim(),
           stance: el("stanceInput").value.trim(),
           text: el("textInput").value.trim(),
-          traits: dedupeTraits(splitCommaList(el("traitsInput").value))
+          traits: dedupeTraits(splitCommaList(el("traitsInput").value)),
+          url: el("entryForm").dataset.url || undefined
         };
         if (editId) {
           const i = state.entries.findIndex((x) => x.id === editId);
@@ -5628,6 +5630,7 @@ el("ganjoorSearchBtn").onclick = () => searchGanjoor();
         };
       }
 
+      window.atlasEntry = (id) => [...ganjoorState.entries, ...state.entries].find((x) => x.id === id);
       renderAll();
       checkAppUpdate();
 
