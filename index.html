@@ -1991,8 +1991,8 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
     </style>
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#14213d" />
-    <script src="offline.js?v=17"></script>
-    <script src="music.js?v=11"></script>
+    <script src="offline.js?v=18"></script>
+    <script src="music.js?v=12"></script>
   <style>.atlas-foot{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;width:100%;overflow-x:auto}.atlas-foot>*{flex:0 0 auto;flex-wrap:nowrap}.atlas-foot .ganjoor-badge-row{flex-wrap:nowrap}.atlas-foot button,.atlas-foot span{white-space:nowrap;font-size:12px;padding:4px 8px;min-height:0}</style>
   </head>
   <body>
@@ -2609,7 +2609,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
       let ganjoorState = loadGanjoorState();
       let ganjoorPoets = [];
       let selectedPoetId = "";
-      let selectedPoetIds = new Set(); // انتخاب چندتایی نویسندگان/نویسنده/شاعران در پردهٔ گنجور
+      let selectedPoetIds = new Set(); window.atlasPickPoet = (id) => { selectedPoetIds.clear(); selectedPoetIds.add(id); updateGjPoetsSelectionUI(); el("ganjoorSearchBtn")?.scrollIntoView({ block: "center" }); }; // انتخاب چندتایی نویسندگان/نویسنده/شاعران در پردهٔ گنجور
       let selectedGanjoorTraits = new Set(); // انتخاب چندتایی مضامین در پردهٔ گنجور
       let ganjoorTraitSearchMode = "AND"; // OR | AND
       let gjSelectedCenturyTab = "ALL"; // ALL | قرن سوم ...

@@ -100,7 +100,8 @@ async function grab(c){
   p.id=x.id=m.find(y=>key(y.name)===key(p.name))?.id??match(x,poetList())?.id??-p.poems[0].id;
   await run("p","readwrite",s=>s.put(p));await run("m","readwrite",s=>s.put(x));return x;
 }
-const rankOf=n=>{const i=rank.indexOf(key(n));return i<0?1e4:i};
+const squash=s=>key(s).replace(/[\s‌]/g,"");let flat;
+const rankOf=n=>{flat||=ORDER.split("|").map(squash);const s=squash(n);let i=flat.indexOf(s);if(i<0){const k=key(n);i=ORDER.split("|").findIndex(r=>k.startsWith(key(r)+" ")||key(r).endsWith(" "+k))}return i<0?1e4:i};
 window.atlasRank=rankOf;window.atlasLib={metas,load,grab,catalog,key,refresh:loadPoets};
 window.fetch=async(input,opt)=>{
   const url=String(input?.url||input);
@@ -201,7 +202,7 @@ addEventListener("DOMContentLoaded",()=>{
   const css=el("style",`.of-open{background:var(--accent,#2c4a3e);color:#fff;border:1px solid var(--gold,#b08d57);border-radius:24px;padding:6px 14px;font:inherit}.of .bar{display:flex;justify-content:space-around;padding-top:8px}.of .bar button{width:44px;height:44px;border-radius:50%;padding:0;border:1px solid var(--gold,#b08d57)}.of .bar button:disabled{opacity:.3}
 .of{position:fixed;inset:0;z-index:9999;background:var(--bg,#f6f3ec);color:var(--text,#1f1d1a);display:flex;flex-direction:column;padding:12px;direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif}.of[hidden],.of [hidden]{display:none}
 .of header{display:flex;justify-content:space-between;align-items:center;gap:8px}.of h2{color:var(--accent,#2c4a3e);margin:0;font:1.3rem Gulzar,serif;line-height:2}.of input{padding:10px;border-radius:12px;border:1px solid var(--gold,#b08d57);font:inherit;margin:8px 0}
-.of main{overflow:auto;flex:1}.of .row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surface,#fffdf9);border:1px solid var(--border,#dfd7c8);border-radius:14px;padding:12px;margin:6px 0}.of .row span{flex:1}.of small{color:var(--muted,#665f55);margin-inline-start:8px}
+.of main{overflow:auto;flex:1}.of .row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surface,#fffdf9);border:1px solid var(--border,#dfd7c8);border-radius:14px;padding:12px;margin:6px 0}.of .row span{flex:1}.of details button,.lib-nav button{margin:3px}.of button.on{background:var(--gold,#b08d57)}.lib-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}.lib-card{display:flex;flex-direction:column;gap:4px;text-align:center;background:var(--surface,#fffdf9);border:1px solid var(--border,#dfd7c8);border-radius:14px;padding:6px}.lib-face{position:relative;aspect-ratio:1;display:grid;place-items:center;font-size:2rem;border-radius:10px;overflow:hidden;background:#b08d5722}.lib-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.lib-name{flex:1;line-height:1.7}.lib-grid .lib-name{min-height:3.4em;font-size:.85rem}.lib-list .lib-card{flex-direction:row;align-items:center;margin:6px 0;text-align:right}.lib-list .lib-face{width:56px;flex:none}.lib-list .lib-name{min-width:0}.lib-nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;padding:10px 0}.of small{color:var(--muted,#665f55);margin-inline-start:8px}
 .of button{background:var(--accent,#2c4a3e);color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit}.of button.del{background:none;color:var(--danger,#8b2e2e)}.of .poem{font-family:'Noto Naskh Arabic',serif;text-align:center;line-height:2.2}.of .poem p{margin:0}.of .poem p:nth-child(even){margin-bottom:14px}`);
   const open=el("button","📚 محتوای آفلاین","of-open"),box=el("div","","of");box.hidden=true;
   const head=el("header"),title=el("h2"),back=el("button"),find=el("input"),all=el("button","دانلود همه"),msg=el("small"),main=el("main");
@@ -211,14 +212,28 @@ addEventListener("DOMContentLoaded",()=>{
   const row=(text,note,click,btn)=>{const r=el("div","","row"),s=el("span",text,"",click);if(note)s.append(el("small",note));r.append(s);if(btn)r.append(btn);main.append(r)};
   const save=async file=>{const p=await parse(file),m=await metas(),x=meta(p);p.id=x.id=m.find(y=>key(y.name)===key(p.name))?.id??match(x,poetList())?.id??-p.poems[0].id;await run("p","readwrite",s=>s.put(p));await run("m","readwrite",s=>s.put(x));};
   const get=async c=>{const r=await fetch("epub/"+c.file);if(!r.ok)throw Error(r.status);await save(await r.blob())};
+  let page=0;
   async function home(){
-    screen("محتوای آفلاین",null,true);
-    const have=await metas(),got=c=>have.find(p=>key(p.name)===key(c.name)),term=key(find.value);
-    const pos=c=>{const i=rank.indexOf(key(c.name));return i<0?1e4:i};
-    const items=[...catalog,...have.filter(p=>!catalog.some(c=>key(c.name)===key(p.name)))].sort((a,b)=>pos(a)-pos(b)||a.name.localeCompare(b.name,"fa"));
-    for(const c of items){if(!key(c.name).includes(term))continue;const p=got(c);
-      const b=p?el("button","حذف","del",async()=>{if(confirm("حذف "+c.name+"؟")){await del(p.id);home()}}):el("button","دانلود","",async()=>{b.disabled=true;b.textContent="…";try{await get(c)}catch{msg.textContent="دانلود "+c.name+" انجام نشد."}if(!main.contains(b))return;home()});
-      row(c.name,p?fa(p.count)+" متن":fa(c.kb)+" کیلوبایت",p&&(()=>read(p)),b)}
+    screen("✒️ شاعران و کتابخانه",null,true);
+    const have=await metas(),got=c=>have.find(p=>key(p.name)===key(c.name)),term=key(find.value),poets=poetList();
+    const items=[...catalog,...have.filter(p=>!catalog.some(c=>key(c.name)===key(p.name)))].sort((a,b)=>rankOf(a.name)-rankOf(b.name)||a.name.localeCompare(b.name,"fa")).filter(c=>key(c.name).includes(term));
+    all.hidden=!catalog.some(c=>!got(c))&&!busy;main.textContent="";
+    const per=+localStorage.getItem("atlas_per")||20,view=localStorage.getItem("atlas_view3")||"grid",last=Math.max(0,Math.ceil(items.length/per)-1);page=Math.min(page,last);
+    const set=el("details"),pick=(k,v,t,on)=>set.append(el("button",t,on?"on":"",()=>{localStorage.setItem(k,v);page=0;home()}));set.append(el("summary","⚙ تنظیمات"));
+    pick("atlas_view3","grid","▦ مربعی",view==="grid");pick("atlas_view3","list","☰ لیست",view==="list");main.append(set);
+    const grid=el("div","","lib-"+view);main.append(grid);
+    for(const c of items.slice(page*per,(page+1)*per)){
+      const p=got(c),card=el("div","","lib-card"),img=match(p||c,poets)?.imageUrl;
+      const face=el("div",c.name[0],"lib-face");if(img){const i=el("img");i.loading="lazy";i.alt="";i.src=new URL(img,API).href;i.onerror=()=>i.remove();face.append(i)}
+      const show=async()=>{if(p)return read(p);msg.hidden=false;msg.textContent="ابتدا «دانلود» را بزنید."};face.onclick=show;
+      card.append(face,el("span",c.name,"lib-name",show));
+      if(!p){const b=el("button","⬇ دانلود","",async()=>{b.disabled=true;b.textContent="…";try{await get(c);home()}catch{b.disabled=false;b.textContent="⬇ دوباره"}});card.append(b)}
+      grid.append(card)}
+    const nav=el("div","","lib-nav"),go=d=>()=>{page+=d;home();main.scrollTop=0};
+    const prev=el("button","قبلی","",go(-1)),next=el("button","بعدی","",go(1));prev.disabled=!page;next.disabled=page>=last;
+    nav.append(prev,el("span",fa(page+1)+" از "+fa(last+1)),next);
+    for(const n of[10,20,50])nav.append(el("button",fa(n)+" تایی",per===n?"on":"",()=>{localStorage.setItem("atlas_per",n);page=0;home()}));
+    main.append(nav);
   }
   all.onclick=async()=>{
     if(busy){stop=true;return}
@@ -234,6 +249,9 @@ addEventListener("DOMContentLoaded",()=>{
     const folder=(path,limit=100)=>{
       screen(path.at(-1)||x.name,path.length?()=>folder(path.slice(0,-1)):home);
       const inside=poems.filter(m=>path.every((s,i)=>m.path[i]===s)),subs=new Map();
+      if(!path.length){const id=match(x,poetList())?.id??x.id;
+        row("🔎 جست‌وجو با مضامین و واژه","در آثار "+x.name,()=>{box.hidden=true;window.atlasPickPoet?.(String(id))});
+        row("🗑 حذف از گوشی","",async()=>{if(confirm("حذف "+x.name+"؟")){await del(x.id);home()}})}
       for(const m of inside){const s=m.path[path.length];if(s)subs.set(s,(subs.get(s)||0)+1)}
       for(const[s,n]of subs)row("📖 "+s,fa(n),()=>folder([...path,s]));
       const here=inside.filter(m=>m.path.length===path.length);
@@ -260,7 +278,7 @@ addEventListener("DOMContentLoaded",()=>{
     };
     folder([]);
   }
-  find.oninput=home;
+  find.oninput=()=>{page=0;home()};window.atlasOpenLib=()=>open.click();open.style.display="none";
   open.onclick=async()=>{box.hidden=false;navigator.storage?.persist?.();
     try{catalog=await(await fetch("epub/list.json")).json();msg.textContent=""}catch{msg.textContent="فهرست دانلود در دسترس نیست."}
     loadPoets().catch(()=>{});home()};
