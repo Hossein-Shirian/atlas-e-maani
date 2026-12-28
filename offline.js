@@ -213,8 +213,27 @@ addEventListener("DOMContentLoaded",()=>{
   const save=async file=>{const p=await parse(file),m=await metas(),x=meta(p);p.id=x.id=m.find(y=>key(y.name)===key(p.name))?.id??match(x,poetList())?.id??-p.poems[0].id;await run("p","readwrite",s=>s.put(p));await run("m","readwrite",s=>s.put(x));};
   const get=async c=>{const r=await fetch("epub/"+c.file);if(!r.ok)throw Error(r.status);await save(await r.blob())};
   let page=0;
+  // کادر جست‌وجوی صفحه‌ی اول، درون بخش کتابخانه
+  const sc=document.createElement("style");
+  sc.textContent=`.of-search{display:block;width:100%;box-sizing:border-box;margin:6px 0 14px;padding:14px 18px;border:2.5px solid var(--gold,#b08d57);border-radius:999px;background:var(--surface,#fff);color:inherit;opacity:.9;font:inherit;font-size:.9rem;text-align:right;box-shadow:0 10px 30px rgba(0,0,0,.08);cursor:text;flex:none}
+body.lib-search .hero-header,body.lib-search footer{display:none!important}body.lib-search #smart{margin-top:30vh;transition:margin .4s}body.lib-search #smart.done{margin-top:12px}
+.of-return{display:none;position:fixed;top:calc(8px + env(safe-area-inset-top,0px));inset-inline-start:8px;z-index:170;border-radius:999px}body.lib-search .of-return{display:block}`;
+  document.head.append(sc);
+  const leave=()=>{document.body.classList.remove("lib-search");window.atlasOpenLib()};
+  const ret=el("button","→ فهرست شاعران","of-return");ret.type="button";ret.onclick=leave;document.body.append(ret);
+  const searchBox=id=>{const b=el("button","کدام شاعر، واژه، مضمون یا شعر را می‌جویید؟","of-search");b.type="button";b.onclick=()=>{
+    const from=b.getBoundingClientRect();box.hidden=true;document.body.classList.add("lib-search");
+    document.getElementById("smartReset")?.click();
+    if(id!=null)window.atlasPickPoet?.(String(id));
+    scrollTo(0,0);
+    const smart=document.getElementById("smart");if(!smart)return;
+    const to=smart.getBoundingClientRect();
+    smart.animate?.([{transform:`translateY(${from.top-to.top}px)`,opacity:.4},{transform:"none",opacity:1}],{duration:550,easing:"cubic-bezier(.2,.8,.2,1)"});
+    document.getElementById("smartQ")?.focus({preventScroll:true});
+  };return b};
   async function home(){
     screen("✒️ شاعران و کتابخانه",null,true);
+    main.append(searchBox());
     const have=await metas(),got=c=>have.find(p=>key(p.name)===key(c.name)),term=key(find.value),poets=poetList();
     const items=[...catalog,...have.filter(p=>!catalog.some(c=>key(c.name)===key(p.name)))].sort((a,b)=>rankOf(a.name)-rankOf(b.name)||a.name.localeCompare(b.name,"fa")).filter(c=>key(c.name).includes(term));
     all.hidden=!catalog.some(c=>!got(c))&&!busy;main.textContent="";
@@ -250,7 +269,7 @@ addEventListener("DOMContentLoaded",()=>{
       screen(path.at(-1)||x.name,path.length?()=>folder(path.slice(0,-1)):home);
       const inside=poems.filter(m=>path.every((s,i)=>m.path[i]===s)),subs=new Map();
       if(!path.length){const id=match(x,poetList())?.id??x.id;
-        row("🔎 جست‌وجو با مضامین و واژه","در آثار "+x.name,()=>{box.hidden=true;window.atlasPickPoet?.(String(id))});
+        main.append(searchBox(id));
         row("🗑 حذف از گوشی","",async()=>{if(confirm("حذف "+x.name+"؟")){await del(x.id);home()}})}
       for(const m of inside){const s=m.path[path.length];if(s)subs.set(s,(subs.get(s)||0)+1)}
       for(const[s,n]of subs)row("📖 "+s,fa(n),()=>folder([...path,s]));
