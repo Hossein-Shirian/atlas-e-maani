@@ -27,17 +27,20 @@
   const readList=()=>run("kv","readonly",s=>s.get("list")).catch(()=>undefined);
   const writeList=v=>run("kv","readwrite",s=>s.put(v,"list")).catch(()=>{});
   const savedPaths=async()=>new Set(await run("t","readonly",s=>s.getAllKeys()).catch(()=>[]));
-  async function fetchList(){
+  async function fetchList(force){
     const old=await readList();
-    if(old&&old.v===2&&Date.now()-old.at<WEEK)return old.poems;
+    if(!force&&old&&old.v===2&&Date.now()-old.at<WEEK)return old.poems;
     try{
       const r=await fetch(API+"/page?url="+encodeURIComponent("/mundex/bypoet"));
       if(!r.ok)throw Error("HTTP "+r.status);
       const poems=parse((await r.json()).htmlText||"");
       if(!poems.length)throw Error("فهرستی پیدا نشد");
-      await writeList({at:Date.now(),v:2,poems});
-      return poems;
-    }catch(e){if(old)return old.poems;throw e}
+      const all=new Map((old?.poems||[]).map(p=>[p.path,p]));
+      for(const p of poems){const had=all.get(p.path);all.set(p.path,had?{...p,tracks:[...new Map([...had.tracks,...p.tracks].map(t=>[t.url+t.info,t])).values()]}:p)}
+      const merged=[...all.values()];
+      await writeList({at:Date.now(),v:2,poems:merged});
+      return merged;
+    }catch(e){if(old&&!force)return old.poems;throw e}
   }
   const emptyPaths=async()=>new Set(await run("kv","readonly",s=>s.get("empty")).catch(()=>[])||[]);
   const markEmpty=async path=>{const set=await emptyPaths();set.add(path);await run("kv","readwrite",s=>s.put([...set],"empty")).catch(()=>{})};
@@ -238,45 +241,149 @@
     box.append(up);
   }
 
-  function recite(r){
-    const src=String(r.mp3Url||"").replace(/^http:/i,"https:"),title=r.poemFullTitle||r.audioTitle||"خوانش";
-    const box=player(title+" · "+r.audioArtist),audio=el("audio"),text=el("div","gm-poem");
+  const AUDIO="https://api.ganjoor.net/api/audio";
+  const THEMES=["عشق","یار","فراق","وصال","می","ساقی","بهار","گل","بلبل","شب","سحر","صبر","امید","غم","حیرت","وفا","دل","جان"];
+  const kvGet=k=>run("kv","readonly",s=>s.get(k)).catch(()=>undefined);
+  const kvPut=(k,v)=>run("kv","readwrite",s=>s.put(v,k));
+  const getJson=async u=>{const r=await fetch(u);if(!r.ok)throw Error("HTTP "+r.status);return r.json()};
+  // فقط دادهٔ لازم هر خوانش نگه داشته می‌شود؛ مضمون‌ها به صورت بیت‌های یک عدد
+  const slim=x=>{const words=" "+norm((x.poemFullTitle||"")+" "+(x.plainText||""));return{id:x.id,title:x.poemFullTitle||x.audioTitle||"خوانش",url:x.poemFullUrl||"",artist:clean(x.audioArtist||"نامشخص"),mp3:x.mp3Url,th:THEMES.reduce((m,t,i)=>words.includes(" "+t)?m|1<<i:m,0)}};
+  let syncing;
+  // صفحه‌ها از تازه‌ترین می‌آیند؛ هر صفحه فوراً ذخیره می‌شود و چیزی از قبل حذف نمی‌شود
+  const syncRecits=say=>syncing||=(async()=>{
+    const old=await kvGet("recits")||{items:[],page:1,done:false},map=new Map(old.items.map(x=>[x.id,x])),resume=!old.done;
+    for(let page=resume?old.page:1;;page++){
+      const got=await getJson(AUDIO+"/published?PageNumber="+page+"&PageSize=500&searchTerm=");
+      let fresh=0;for(const x of got){if(!map.has(x.id))fresh++;map.set(x.id,slim(x))}
+      const done=!got.length||(!resume&&!fresh);
+      await kvPut("recits",{items:[...map.values()],page:done?1:page+1,done});
+      say("در حال دریافت خوانش‌ها… "+fa(map.size));
+      if(done)return;
+    }
+  })().finally(()=>syncing=null);
+
+  async function recite(r){
+    const src=String(r.mp3Url||r.mp3||"").replace(/^http:/i,"https:"),title=r.poemFullTitle||r.title||r.audioTitle||"خوانش",artist=r.audioArtist||r.artist||"";
+    const box=player(title+" · "+artist),audio=el("audio"),text=el("div","gm-poem");
     audio.controls=true;audio.autoplay=true;audio.src=src;
-    if("mediaSession"in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title,artist:r.audioArtist||""});
+    if("mediaSession"in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title,artist});
     const pause=el("button","","⏯",()=>audio.paused?audio.play():audio.pause());pause.setAttribute("aria-label","پخش یا مکث");
     box.querySelector(".gm-mini").lastChild.before(pause);
-    box.append(el("p","gm-now",title),el("p","","خوانش: "+r.audioArtist),audio,text);
-    fill({path:r.poemFullUrl,title},text);
+    box.append(el("p","gm-now",title),el("p","","خوانش: "+artist),audio,text);
+    let sync=await kvGet("sync:"+r.id);
+    if(!sync)try{sync=await getJson(AUDIO+"/verses/"+r.id);await kvPut("sync:"+r.id,sync)}catch{sync=[]}
+    await fill({path:r.poemFullUrl||r.url,title},text);
+    // هماهنگی ابیات با صدا
+    let last;
+    audio.ontimeupdate=()=>{
+      let n=0;for(const v of sync){if(v.audioStartMilliseconds>audio.currentTime*1000)break;n=v.verseOrder}
+      const line=text.querySelectorAll(".gm-line")[n-1];
+      if(line===last)return;
+      last?.classList.remove("now");last=line;
+      if(line){line.classList.add("now");if(!box.classList.contains("min"))line.scrollIntoView({block:"center",behavior:"smooth"})}
+    };
   }
+  const recitRow=(x,withTitle)=>{const c=el("div","gm-card"),row=el("div","gm-track");row.append(el("span","","خوانش: "+x.artist),el("button","gm-play","▶ گوش دادن",()=>recite(x)));if(withTitle)c.append(el("strong","",x.title));c.append(row);return c};
   function recitations(){
-    const box=el("div"),find=el("input"),msg=el("p"),body=el("div"),nav=el("div","gm-chips");
-    let page=1,job=0,timer;
-    find.type="search";find.placeholder="شاعر، خوانشگر، عنوان یا بخشی از شعر";
-    box.append(find,msg,body,nav);
-    async function load(){
-      const mine=++job;msg.textContent="در حال دریافت خوانش‌ها…";body.textContent="";nav.textContent="";
-      try{
-        const r=await fetch(API.replace("/ganjoor/".slice(0,-1),"/audio")+"/published?PageNumber="+page+"&PageSize=20&searchTerm="+encodeURIComponent(find.value.trim()));
-        if(!r.ok)throw Error(r.status);
-        const items=await r.json();if(mine!==job)return;
-        let total=0;try{total=JSON.parse(r.headers.get("paging-headers")).totalCount||0}catch{}
-        msg.textContent=!items.length?"خوانشی پیدا نشد.":total?fa(total)+" خوانش":"";
-        for(const item of items){
-          const c=el("div","gm-card"),row=el("div","gm-track");
-          row.append(el("span","","خوانش: "+item.audioArtist),el("button","gm-play","▶ گوش دادن",()=>recite(item)));
-          c.append(el("strong","",item.poemFullTitle||item.audioTitle),row);body.append(c);
-        }
-        const go=step=>()=>{page+=step;load();find.scrollIntoView({block:"nearest"})};
-        if(page>1)nav.append(el("button","","→ قبلی",go(-1)));
-        nav.append(el("small","","صفحهٔ "+fa(page)));
-        if(items.length===20&&(!total||page*20<total))nav.append(el("button","","بعدی ←",go(1)));
-      }catch{
-        if(mine!==job)return;msg.textContent="خوانش‌ها دریافت نشد؛ این بخش اینترنت می‌خواهد. ";
-        msg.append(el("button","","تلاش دوباره",load));
+    const box=el("div"),find=el("input"),panel=el("div"),tabs=el("div"),msg=el("p"),body=el("div");
+    let items=[],poetSel="",artists=new Set(),themes=new Set(),openPick="",from=0,random=null,timer;
+    find.type="search";find.placeholder="شاعر، خوانشگر یا عنوان شعر (چند مورد با «،»)";
+    const update=el("button","","🔄 به‌روزرسانی از سایت گنجور",async()=>{
+      update.disabled=true;
+      try{await syncRecits(t=>msg.textContent=t);await load()}
+      catch{await load();msg.textContent="دریافت کامل نشد؛ آنچه گرفته شده ذخیره است. دوباره بزنید تا ادامه یابد."}
+      update.disabled=false;
+    });
+    box.append(update,find,panel,tabs,msg,body);
+    const who=x=>x.title.split(" » ")[0];
+    const count=(list,key)=>{const m=new Map();for(const x of list)m.set(key(x),(m.get(key(x))||0)+1);return[...m].sort((a,b)=>b[1]-a[1])};
+    const toggle=(set,v)=>()=>{set.has(v)?set.delete(v):set.add(v);from=0;random=null;draw()};
+    function draw(){
+      const terms=find.value.split(/[،,]+/).map(plain).filter(Boolean),mask=[...themes].reduce((m,i)=>m|1<<i,0);
+      const base=items.filter(x=>(!artists.size||artists.has(x.artist))&&(!mask||x.th&mask)&&terms.every(w=>x.p.includes(w)));
+      const found=random?[random]:base.filter(x=>!poetSel||who(x)===poetSel);
+      // ۱) طبقه‌بندی شاعران
+      const scroll=tabs.firstChild?.scrollLeft||0,row=el("div","gm-tabs");
+      const tab=(label,v,n)=>row.append(el("button",poetSel===v?"on":"",label+" ("+fa(n)+")",()=>{poetSel=v;from=0;random=null;draw()}));
+      tab("همهٔ شاعران","",base.length);for(const[name,n]of count(base,who))tab(name,name,n);
+      tabs.textContent="";tabs.append(row);row.scrollLeft=scroll;
+      // ۲) ابزارها
+      panel.textContent="";const bar=el("div","gm-chips");
+      for(const[id,label]of[["artist","🎤 خوانشگر"],["theme","✨ مضمون‌ها"]])bar.append(el("button",openPick===id?"on":"",label,()=>{openPick=openPick===id?"":id;draw()}));
+      bar.append(el("button","","🎲 تصادفی",()=>{random=found.length?items.filter(x=>found.includes(x))[Math.random()*found.length|0]:null;draw()}));
+      if(poetSel||artists.size||themes.size||random||find.value)bar.append(el("button","","پاک کردن همه",()=>{poetSel="";find.value="";artists.clear();themes.clear();random=null;from=0;draw()}));
+      panel.append(bar);
+      if(openPick){
+        const card=el("div","gm-card"),q=el("input"),chips=el("div","gm-chips gm-scroll");q.type="search";q.placeholder="جست‌وجوی سریع…";
+        const paint=()=>{chips.textContent="";
+          if(openPick==="theme")THEMES.forEach((t,i)=>{if(t.includes(norm(q.value)))chips.append(el("button",themes.has(i)?"on":"",t,toggle(themes,i)))});
+          else for(const[name,n]of count(items,x=>x.artist).filter(([a])=>norm(a).includes(norm(q.value))).slice(0,100))chips.append(el("button",artists.has(name)?"on":"",name+" ("+fa(n)+")",toggle(artists,name)));
+        };
+        q.oninput=paint;paint();card.append(q,chips);panel.append(card);
       }
+      const chosen=el("div","gm-chips");for(const a of artists)chosen.append(el("button","on",a+" ✕",toggle(artists,a)));panel.append(chosen);
+      msg.textContent=items.length?fa(found.length)+" خوانش":"هنوز فهرستی ذخیره نشده؛ «به‌روزرسانی» را بزنید (بار اول ممکن است چند دقیقه طول بکشد).";
+      body.textContent="";for(const x of found.slice(from,from+20))body.append(recitRow(x,true));
+      const nav=el("div","gm-chips"),go=d=>()=>{from+=d;draw();tabs.scrollIntoView()};
+      if(from)nav.append(el("button","","→ قبلی",go(-20)));
+      if(from+20<found.length)nav.append(el("button","","بعدی ←",go(20)));
+      body.append(nav);
     }
-    find.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{page=1;load()},500)};
-    load();return box;
+    async function load(){
+      items=((await kvGet("recits"))?.items||[]).map(x=>({...x,p:plain(x.title+" "+x.artist)}));draw();
+    }
+    find.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{from=0;random=null;draw()},400)};
+    load().then(async()=>{if(!(await kvGet("recits"))?.done&&navigator.onLine)update.click()});
+    return box;
+  }
+
+  // «خوانش من»: صدای کاربر فقط روی همین دستگاه
+  let vdb;
+  const voice=async(mode,fn)=>{const d=await(vdb||=new Promise((ok,no)=>{const o=indexedDB.open("atlas-myvoice",1);o.onupgradeneeded=()=>o.result.createObjectStore("v");o.onsuccess=()=>ok(o.result);o.onerror=()=>{vdb=null;no(o.error)}}));return new Promise((ok,no)=>{const t=d.transaction("v",mode),r=fn(t.objectStore("v"));t.oncomplete=()=>ok(r.result);t.onabort=t.onerror=()=>no(t.error)})};
+  const sheet=title=>{const box=el("div","atlas-favs gm"),head=el("header");head.append(el("h2","",title),el("button","","بستن",()=>box.remove()));box.append(head);document.body.append(box);return box};
+  function myVoice(key,name){
+    const box=sheet("🎙 خوانش من"),audio=el("audio"),msg=el("p"),pick=el("input"),rec=el("button","","⏺ شروع ضبط"),del=el("button","","حذف خوانش من");
+    audio.controls=true;pick.type="file";pick.accept="audio/*";
+    box.append(el("strong","",name),audio,msg,rec,el("p","","یا انتخاب فایل ضبط‌شده از گوشی:"),pick,del);
+    const show=async()=>{const blob=await voice("readonly",s=>s.get(key));audio.hidden=del.hidden=!blob;if(audio.src)URL.revokeObjectURL(audio.src);if(blob)audio.src=URL.createObjectURL(blob);else audio.removeAttribute("src")};
+    const save=async blob=>{try{if(await voice("readonly",s=>s.get(key))&&!confirm("خوانش قبلی جایگزین شود؟"))return;await voice("readwrite",s=>s.put(blob,key));navigator.storage?.persist?.();msg.textContent="ذخیره شد.";await show()}catch{msg.textContent="ذخیره نشد؛ شاید حافظه پر است."}};
+    pick.onchange=()=>pick.files[0]&&save(pick.files[0]);
+    del.onclick=async()=>{if(confirm("خوانش شما حذف شود؟")){await voice("readwrite",s=>s.delete(key));show()}};
+    let media;
+    rec.onclick=async()=>{
+      if(media){media.stop();return}
+      rec.disabled=true;
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];
+        if(!box.isConnected){stream.getTracks().forEach(t=>t.stop());return}
+        media=new MediaRecorder(stream);media.ondataavailable=e=>parts.push(e.data);
+        // اگر پنجره بسته شود ضبط متوقف و ذخیره می‌شود
+        const watch=setInterval(()=>{if(!box.isConnected)media?.stop()},500);
+        media.onstop=()=>{clearInterval(watch);stream.getTracks().forEach(t=>t.stop());const type=media.mimeType;media=null;rec.textContent="⏺ شروع ضبط";msg.textContent="";save(new Blob(parts,{type}))};
+        audio.pause();media.start();rec.textContent="⏹ پایان و ذخیره";msg.textContent="در حال ضبط…";
+      }catch{msg.textContent="دسترسی به میکروفون ممکن نشد."}
+      rec.disabled=false;
+    };
+    show();
+  }
+  async function poemRecitations(path,name){
+    const box=sheet("🎧 خوانش‌ها"),msg=el("p","","در حال دریافت…");box.append(el("strong","",name),msg);
+    let list=((await kvGet("recits"))?.items||[]).filter(x=>poemPath(x.url)===path);
+    try{const r=(await getJson(API+"/poem?url="+encodeURIComponent(path)+"&catInfo=false&rhymes=false&recitations=true&images=false&songs=false&comments=false&navigation=false")).recitations||[];
+      if(r.length)list=r.map(x=>({id:x.id,title:name,url:path,artist:x.audioArtist,mp3:x.mp3Url}))}catch{}
+    msg.textContent=list.length?"":"خوانشی پیدا نشد.";
+    for(const x of list)box.append(recitRow(x));
+  }
+  function extras(grid){
+    for(const a of grid.querySelectorAll("article")){
+      if(a.dataset.voice)continue;
+      const e=window.atlasEntry?.(a.querySelector("[data-fav]")?.dataset.fav);if(!e)continue;
+      a.dataset.voice="1";
+      const path=e.url?poemPath(e.url):"",name=[e.source,e.edition].filter(Boolean).join(" » ")||"شعر",row=el("div","gm-extra");
+      row.append(el("button","","🎙 خوانش من",()=>myVoice(path||plain(e.fullText||e.text||"").slice(0,150),name)));
+      if(path)row.append(el("button","","🎧 خوانش‌ها",()=>poemRecitations(path,name)));
+      a.append(row);
+    }
   }
 
   function card(p,poems){
@@ -295,7 +402,8 @@
     head.append(el("h2","","🎵 شعر و موسیقی"),el("button","","بستن",()=>box.remove()));
     find.type="search";find.placeholder="واژه، مصرع، خواننده، شاعر یا برنامه (چند مورد با «،»)";find.hidden=true;
     const panel=el("div"),tabs=el("div"),arcs=el("div"),reading=el("div");
-    box.append(head,el("small","","آوازها، ترانه‌ها و خوانش‌هایی که در گنجور ثبت شده‌اند. صدا از سایت هر آرشیو پخش می‌شود."),arcs,find,panel,tabs,msg,keep,note,main,reading);
+    const renew=el("button","","🔄 به‌روزرسانی فهرست موسیقی از گنجور",async()=>{renew.disabled=true;renew.textContent="در حال دریافت…";try{await fetchList(true);index=null;box.remove();open()}catch{renew.disabled=false;renew.textContent="نشد؛ دوباره بزنید (داده‌های قبلی محفوظ است)"}});
+    box.append(head,renew,el("small","","آوازها، ترانه‌ها و خوانش‌هایی که در گنجور ثبت شده‌اند. صدا از سایت هر آرشیو پخش می‌شود."),arcs,find,panel,tabs,msg,keep,note,main,reading);
     upButton(box);document.body.append(box);
     let poems=[],shown=[],timer,auto,job=0,running=false;
     keep.hidden=true;navigator.storage?.persist?.();
@@ -360,7 +468,6 @@
     };
     // ابزارهای جست‌وجو: مضمون، شاعر، خواننده، دستگاه و آواز
     const picks={theme:new Set(),poet:new Set(),singer:new Set()};
-    const THEMES=["عشق","یار","فراق","وصال","می","ساقی","بهار","گل","بلبل","شب","سحر","صبر","امید","غم","حیرت","وفا","دل","جان"];
     const LABEL={theme:"✨ مضمون‌ها",poet:"🪶 شاعر",singer:"🎤 خواننده"};
     let archive="",system="",sub="",openPick="",pickTerm="",all="or",texts=new Map(),focus=only;
     const active=()=>focus||archive||system||norm(find.value)||Object.values(picks).some(x=>x.size);
@@ -403,12 +510,11 @@
       arcs.textContent="";const row=el("div","gm-tabs gm-arcs");
       const tab=(label,on,fn)=>row.append(el("button",on?"on":"",label,()=>{fn();swap();if(!speaking){tools();draw()}}));
       tab("همهٔ موسیقی",!speaking&&!archive,()=>{speaking=false;archive=""});
-      for(const[id,name]of ARCHIVES){const n=poems.filter(p=>p.tracks.some(t=>t.arch===id)).length;if(n)tab(name+" ("+fa(n)+")",!speaking&&archive===id,()=>{speaking=false;archive=id})}
-      tab("🎙 خوانش‌ها",speaking,()=>{speaking=true;halt();clearTimeout(auto)});
+      for(const[id,name]of ARCHIVES){const n=poems.filter(p=>p.tracks.some(t=>t.arch===id)).length;if(n)tab(name+" ("+fa(n)+")",!speaking&&archive===id,()=>{speaking=false;archive=id});if(id==="golha")tab("🎙 خوانش‌ها",speaking,()=>{speaking=true;halt();clearTimeout(auto)})}
       arcs.append(row);
     };
     const swap=()=>{
-      for(const node of[find,panel,tabs,msg,keep,note,main])node.classList.toggle("gm-off",speaking);
+      for(const node of[renew,find,panel,tabs,msg,keep,note,main])node.classList.toggle("gm-off",speaking);
       reading.classList.toggle("gm-off",!speaking);
       if(speaking){if(!reading.firstChild)reading.append(recitations());archives()}
     };
@@ -509,7 +615,7 @@
   }
   addEventListener("DOMContentLoaded",()=>{
     const grid=document.getElementById("entriesGrid");
-    if(grid){new MutationObserver(()=>link(grid)).observe(grid,{childList:true});link(grid)}
+    if(grid){const each=()=>{extras(grid);link(grid)};new MutationObserver(each).observe(grid,{childList:true});each()}
     document.head.append(el("style","",`.gm .gm-off{display:none}.gm-view{z-index:10001!important}
 .gm .gm-mini{display:none}.gm header .gm-actions{display:flex;gap:6px}.gm .gm-embed{width:100%;height:360px;flex:0 0 auto;border:0;border-radius:12px}.gm audio{width:100%;flex:0 0 auto}
 .gm.gm-view.min{top:auto;bottom:8px;left:8px;right:8px;height:58px;overflow:hidden;padding:8px;border:2px solid var(--gold);border-radius:16px;box-shadow:0 8px 24px #0005}
@@ -532,6 +638,7 @@ body.has-mini{padding-bottom:74px}body.has-mini .gm-up,body.has-mini [aria-label
 .gm .gm-up{position:fixed;bottom:20px;right:16px;width:46px;height:46px;border-radius:50%;padding:0;font-size:22px;background:#2c4a3e;color:#fff;border:1px solid var(--gold)}
 .gm-view{z-index:9999;display:flex;flex-direction:column;gap:6px}.gm-now{margin:0;font-weight:700}
 .gm-part{border-top:1px dashed var(--border);padding:6px 0}.gm-line{cursor:pointer;border-radius:8px}.gm-line.on{background:var(--accent-soft);font-weight:700}
+.gm-line.now{background:#f3dfa6;color:#2a2118;font-weight:700}.gm-extra{display:flex;gap:8px;margin-top:8px}.gm-extra button{flex:1}
 .gm-poem{text-align:center;font-family:'Noto Naskh Arabic',serif;line-height:2.2}`));
     const b=el("button","","🎵 شعر و موسیقی",()=>open());b.type="button";b.style.fontWeight="700";
     (document.querySelector(".hero-toolbar-right")||document.body).append(b);
