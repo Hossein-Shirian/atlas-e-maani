@@ -1991,7 +1991,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
     </style>
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#14213d" />
-    <script src="offline.js?v=7"></script>
+    <script src="offline.js?v=9"></script>
   </head>
   <body>
     <div class="update-banner" id="updateBanner" role="status" aria-live="polite">
@@ -3352,7 +3352,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
         ];
         const parts = [];
         for (const s of rawSources) {
-          for (const tok of String(s).split(/[،,\s]+/)) {
+          for (const tok of String(s).split(/[،,]+/)) {
             const t = tok.trim();
             if (t && normalizePersianText(t).length >= 1) parts.push(t);
           }
@@ -3390,7 +3390,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
 
       function getHitLineIndices(lines, queryTerm) {
         const terms = [
-          ...String(queryTerm || "").split(/[،,\s]+/),
+          ...String(queryTerm || "").split(/[،,]+/),
           el("ganjoorTraitSelect").value,
           ...selectedGanjoorTraits,
           ...selectedTraits
@@ -3498,14 +3498,14 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
         // در حالت «و» (ترکیبی): تمام مضامین و واژه‌های اختیاری با هم در یک جست‌وجو ترکیب می‌شوند
         // در حالت «یا»: هر مضمون به صورت جداگانه جست‌وجو می‌شود
         const wordList = rawTerm.split(/[،,]+/).map((w) => w.trim()).filter(Boolean);
-        const combinedQuery = [...wordList, ...traitsList].join(" ");
+        const combinedQuery = [...wordList, ...traitsList].join("،");
         const termsToQuery = ganjoorTraitSearchMode === "AND"
           ? [combinedQuery]
           : wordList.length || traitsList.length ? [...wordList, ...traitsList] : [""];
         const poetsToQuery = poetIdsList.length ? poetIdsList : [""];
 
         const myToken = ++currentSearchToken;
-        const batchSize = 100;
+        const batchSize = 200;
         const maxPagesPerTask = 1;
         let allItems = [];
         const byPoemKey = new Map();
@@ -3578,12 +3578,12 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
           // اگر حالت «و (همه با هم)» فعال بود، فقط شعرهایی بمانند که تمام مضامین و واژه‌های اختیاری را با هم دارند
           let finalItems = allItems;
           if (ganjoorTraitSearchMode === "AND") {
-            const rawWords = rawTerm.split(/[،,\s]+/).map((w) => w.trim()).filter(Boolean);
+            const rawWords = rawTerm.split(/[،,]+/).map((w) => w.trim()).filter(Boolean);
             const requiredTerms = [...traitsList, ...rawWords].map(normalizePersianText).filter(Boolean);
             if (requiredTerms.length > 1) {
               finalItems = allItems.filter((item) => {
                 const hay = normalizePersianText([item.fullText, item.text, item.edition, ...(item.traits || [])].join(" "));
-                return requiredTerms.every((nt) => hay.includes(nt));
+                return requiredTerms.every((nt) => hay.replace(/[\s\u200c]/g, "").includes(nt.replace(/[\s\u200c]/g, "")));
               });
             }
             if (traitsList.length) {
@@ -3743,6 +3743,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
       }
 
       function renderShareCanvas(item) {
+        window.atlasRedraw = () => renderShareCanvas(item);
         const canvas = el("shareCanvas");
         const ctx = canvas.getContext("2d");
         const W = 1080;
@@ -3758,8 +3759,8 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
 
         // پس‌زمینه کاغذی
         const grad = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, Math.max(W, H) * 0.7);
-        grad.addColorStop(0, "#fffdf9");
-        grad.addColorStop(1, "#efe7d6");
+        grad.addColorStop(0, window.atlasBg || "#fffdf9");
+        grad.addColorStop(1, window.atlasBg || "#efe7d6");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, W, H);
 
