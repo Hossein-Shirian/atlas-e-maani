@@ -11,7 +11,7 @@ const css=el("style");css.textContent=`
 .hero-toolbar,#helpBtn,#applyUpdateBtn,.gm-home{display:none!important}
 #rdNav{display:flex;justify-content:space-between;margin:4px 0}#rdNav button{flex:1;min-height:52px;background:none;border:0;padding:0;color:var(--accent);font:10px Vazirmatn,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px}
 @media(prefers-color-scheme:dark){#rdNav button{color:var(--gold)}}
-body.rd-home .container>*:not(.hero-header):not(#rdNav):not(#rdHome),body.rd-home footer{display:none!important}
+body.rd-home .container>*:not(.site-footer):not(.hero-header):not(#rdNav):not(#rdHome){display:none!important}
 body:not(.rd-home) #rdHome,body:not(.rd-personal) #rdPersonal,body.rd-home #rdBack,body.lib-search #rdNav,body.lib-search #rdPersonal,body.lib-search #rdBack{display:none!important}
 .rd-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}.rd-row button,#rdBack,.rd-sheet button{font:inherit;font-size:13px;min-height:40px;padding:4px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
 .rd-row button.on{border-color:var(--accent);background:var(--accent);color:#fff}
@@ -23,10 +23,13 @@ body:not(.rd-home) #rdHome,body:not(.rd-personal) #rdPersonal,body.rd-home #rdBa
 .rd-eye{animation:rdb 4s infinite;transform-origin:32px 33px}@keyframes rdb{95%{transform:scaleY(.1)}}
 .rd-sheet{position:fixed;inset:0;z-index:9997;background:#0007;display:flex;align-items:flex-end}.rd-sheet>div{width:100%;max-height:75vh;overflow:auto;background:var(--bg);color:var(--text);border-radius:18px 18px 0 0;padding:14px;display:grid;gap:8px}`;
 css.textContent+=`
-body.rd-poet .container>*:not(.hero-header):not(#rdBack):not(#rdPoet),body.rd-poet footer,body:not(.rd-poet) #rdPoet{display:none!important}
+body.rd-poet .container>*:not(.site-footer):not(.hero-header):not(#rdBack):not(#rdPoet),body:not(.rd-poet) #rdPoet{display:none!important}
 .rd-who{display:flex;align-items:center;gap:14px;margin:12px 4px}.rd-who .rd-face{width:72px;height:72px}.rd-who h2{margin:0;color:var(--gold)}#rdPoet hr{border:0;border-top:2px solid var(--gold);margin:8px 24px 16px}
 .rd-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rd-cards button{aspect-ratio:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:14px;border:1px solid var(--border);border-top:3px solid var(--gold);background:var(--surface);color:var(--accent);font:700 14px Vazirmatn,sans-serif}.rd-cards svg{width:34px;height:34px}
 @media(prefers-color-scheme:dark){.rd-cards button{color:var(--gold)}}.rd-bio{white-space:pre-line;line-height:2;text-align:justify}`;
+css.textContent+=`.rd-more-poets{grid-column:1/-1;position:relative;min-height:150px}.rd-more-poets>div{display:grid;gap:8px;opacity:.35;filter:blur(2px);pointer-events:none}
+.rd-veil{position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed var(--gold);border-radius:14px;background:linear-gradient(transparent,var(--bg));color:var(--text);font:14px Vazirmatn,sans-serif;cursor:pointer}
+.rd-veil b{font-size:17px}.rd-veil i{font-size:28px;color:var(--gold);font-style:normal;animation:rdbounce 1.2s infinite}@keyframes rdbounce{50%{transform:translateY(6px)}}`;
 document.head.append(css);
 const face=`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 64c2-18 42-18 44 0z" fill="#2c4a3e"/><circle cx="32" cy="33" r="15" fill="#e8c39e"/><path d="M19 37q13 28 26 0q-13 9-26 0z" fill="#8a7a68"/><path d="M15 29C10 4 54 4 49 29q-17-10-34 0z" fill="#f3ead8" stroke="#b08d57" stroke-width="2"/><g class="rd-eye" fill="#2a2118"><circle cx="26" cy="33" r="2"/><circle cx="38" cy="33" r="2"/></g></svg>`;
 
@@ -36,7 +39,7 @@ const byText=t=>[...document.querySelectorAll("button")].find(b=>!b.closest("#rd
 let cur=null;
 const mode=m=>{B.classList.remove("rd-home","rd-personal","rd-search","rd-poet");B.classList.add("rd-"+m);if(m==="personal"){cur=null;back.textContent="→ صفحهٔ اصلی"}if(m==="personal")press("stagePersonalBtn")();if(m==="search")press("stageGanjoorBtn")();scrollTo(0,0)};
 
-const settings=()=>sheet([el("button","","تنظیمات AI",press("openAiSettingsBtn")),el("button","","راهنما",press("helpBtn")),el("button","","دانلود همه و مدیریت محتوای آفلاین",()=>window.atlasOpenLib()),el("button","","ورودی نتایج گنجور (JSON)",press("importGanjoorFileInput")),el("button","","خروجی جستجوی گنجور (JSON)",press("exportGanjoorJsonBtn")),el("button","","اعمال آخرین نسخه",press("applyUpdateBtn"))]);
+const settings=()=>sheet([el("button","","تنظیمات AI",press("openAiSettingsBtn")),el("button","","راهنما",press("helpBtn")),el("button","","دانلود همه و مدیریت محتوای آفلاین",()=>window.atlasOpenLib()),el("button","","ورودی نتایج گنجور (JSON)",press("importGanjoorFileInput")),el("button","","خروجی جستجوی گنجور (JSON)",press("exportGanjoorJsonBtn")),el("button","","اعمال آخرین نسخه",press("applyUpdateBtn")),el("button","","ℹ️ دربارهٔ ما",()=>window.atlasAbout()),el("button","","🤍 حمایت (Donate)",()=>window.atlasDonate())]);
 const music=()=>sheet([...document.querySelectorAll(".gm-home button")].map(b=>el("button","",b.textContent,()=>b.click())));
 const notes=()=>{let n={};try{n=JSON.parse(localStorage.getItem("atlas_notes"))||{}}catch{}
   const list=Object.values(n).map(x=>{const d=el("details");d.append(el("summary","",x.name),el("p","",x.note));for(const v of x.lines||[])d.append(el("div","",v));return d});
@@ -83,7 +86,7 @@ const form=el("form","rd-row"),q=el("input"),go=el("button","on","جست‌وج�
 form.append(el("button","","فیلتر",()=>mode("search")),q,go);
 form.onsubmit=e=>{e.preventDefault();mode("search");$("smartReset")?.click();if(q.value.trim()){$("smartQ").value=q.value;$("smartForm").requestSubmit()}};
 const bar=el("div","rd-row"),find=el("input"),list=el("div"),pages=el("div","rd-row");list.id="rdList";find.type="search";find.placeholder="نام شاعر";find.hidden=true;
-let page=0,job=0;
+let page=0,job=0,open_=false;
 const get=(k,d)=>localStorage.getItem(k)||d,set=(k,v)=>{localStorage.setItem(k,v);page=0;draw()};
 bar.append(el("button","","🔍 شاعر",()=>{find.hidden=!find.hidden;if(find.hidden){find.value="";draw()}else find.focus()}),find,
   el("button","","▦ نمایش",()=>sheet([["list","فهرستی"],["grid","پنجره‌ای"],["century","بر اساس قرن"]].map(([v,t])=>el("button","",t,()=>set("atlas_view4",v))))));
@@ -113,6 +116,11 @@ async function draw(){
   for(const c of items.slice(page*per,(page+1)*per)){
     list.append(card(c))}
   pages.textContent="";
+  if(!open_&&!find.value&&items.length>4){
+    while(list.children.length>6)list.lastChild.remove();
+    const extra=[...list.children].slice(4),veil=el("button","rd-veil","",()=>{open_=true;draw()}),ghost=el("div");ghost.setAttribute("aria-hidden","true");ghost.inert=true;ghost.append(...extra);
+    veil.innerHTML="<b>👆 اینجا را لمس کنید</b><span>تا بقیهٔ "+(items.length-4).toLocaleString("fa-IR")+" شاعر را ببینید</span><i>⌄</i>";
+    const wrap=el("div","rd-more-poets");wrap.append(ghost,veil);list.append(wrap);return}
   const step=(t,d)=>{const b=el("button","",t,()=>{page+=d;draw()});b.disabled=page+d<0||page+d>last;pages.append(b)};
   step("قبلی",-1);step("بعدی",1);
   for(const n of[10,20,50])pages.append(el("button",per===n?"on":"",n.toLocaleString("fa-IR")+" تایی",()=>set("atlas_per",n)));

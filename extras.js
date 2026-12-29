@@ -60,3 +60,25 @@ body:not(.rd-personal):not(.rd-search) #rdMore{display:none}#rdPersonal{position
     const more=el("button","","فیلتر",()=>document.body.classList.toggle("rd-more"));more.id="rdMore";$("smartForm")?.prepend(more)},50);
 });
 })();
+
+// دربارهٔ ما و حمایت
+(()=>{
+const el=(t,x,f)=>{const e=document.createElement(t);if(x)e.textContent=x;if(f){e.type="button";e.onclick=f}return e};
+function sheet(nodes){const o=el("div"),c=el("div");o.className="rd-sheet";o.onclick=e=>{if(e.target===o)o.remove()};c.style.lineHeight="2";c.append(...nodes,el("button","بستن",()=>o.remove()));o.append(c);document.body.append(o)}
+const mail=()=>{const a=el("a","✉️ Gmail: h.shirian@gmail.com");a.href="mailto:h.shirian@gmail.com";a.dir="auto";return a};
+window.atlasAbout=()=>sheet([el("h3","درباره اطلس معانی"),...`اطلس معانی؛ کتابخانه‌ای برای کشف جهان شعر، ادب، موسیقی و اندیشه
+اطلس معانی تلاشی است برای گردآوری، حفظ و فراهم‌آوردن دسترسی آسان به گنجینه‌ای از میراث ادبی، هنری و فکری؛ جایی برای آن‌ها که در واژه‌ها، نغمه‌ها و اندیشه‌ها به دنبال معنایی فراتر از روزمرگی می‌گردند.
+در این مجموعه، شعر فارسی و آثار شاعران بزرگ، در کنار موسیقی و نغمه‌های پیوندخورده با شعر قرار گرفته‌اند. همچنین آثاری از ادبیات عرفانی و فلسفی، کتاب‌ها، حکمت‌ها و سخنان بزرگان، بخشی از جهان گسترده‌ای هستند که اطلس معانی در پی گردآوری و معرفی آن است.
+هدف ما تنها جمع‌آوری آثار نیست؛ بلکه فراهم‌کردن بستری برای جست‌وجو، کشف، مطالعه و شنیدن است؛ بستری که در آن بتوان میان یک بیت شعر، یک قطعه موسیقی، یک کتاب و یک اندیشه پیوند برقرار کرد.
+اطلس معانی، دعوتی است به مکث، تأمل و بازکشف آنچه در میراث فرهنگی و معنوی ما به یادگار مانده است.
+از شعر تا موسیقی، از ادبیات تا عرفان، و از حکمت گذشتگان تا اندیشه‌های ماندگار؛ اینجا تلاشی است برای کنار هم نشاندن جهان‌های گوناگون معنا.
+اطلس معانی؛ گنجینه‌ای برای خواندن، شنیدن و اندیشیدن.`.split("\n").map(t=>el("p",t)),el("strong","سازنده: حسین شیریان"),mail()]);
+window.atlasDonate=()=>{
+  const secret=(label,value,hint)=>{const box=el("div"),out=el("div");out.hidden=true;
+    const code=el("p",value);code.dir="ltr";code.style.cssText="word-break:break-all;user-select:all;text-align:center";
+    const copy=el("button","📋 کپی",async()=>{try{await navigator.clipboard.writeText(value);copy.textContent="✓ کپی شد"}catch{copy.textContent="نشانی را لمس و نگه دارید"}});
+    out.append(code,el("small",hint),copy);box.append(el("button",label,()=>{out.hidden=!out.hidden}),out);return box};
+  sheet([el("h3","حمایت از اطلس معانی"),el("p","کمک شما صرف نگهداری و بهبود اطلس معانی می‌شود: افزودن آثار و امکانات تازه و رفع اشکال‌ها. با حمایت شما می‌توانیم بهترین‌ها را انجام دهیم."),
+    secret("₮ تتر (USDT)","0xFf57A0735Ce6Aa2F96eb2734d911dC68a09De932","فقط روی شبکه‌های سازگار با اتریوم (ERC-20). روی شبکهٔ ترون (TRC-20) نفرستید. "),
+    secret("🏦 شمارهٔ شبا","IR190170000000364988905009","به نام حسین شیریان ")])};
+})();

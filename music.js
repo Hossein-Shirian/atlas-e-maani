@@ -186,6 +186,7 @@
       frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-popups");
     }else frame=zoomFrame(url,"صفحهٔ این اجرا");
     out.href=url;out.target="_blank";out.rel="noopener noreferrer";
+    if(archiveOf(url)==="khosousi"){const go=el("a","gm-link","↗ باز کردن این اجرا در سایت خصوصی");go.href=url;go.target="_blank";go.rel="noopener noreferrer";box.append(go)}
     const at=when(current.info),parts=el("details","gm-card");
     const all=poems.flatMap(p=>p.tracks.filter(t=>t.url===url).map(t=>({p,t}))).sort((a,b)=>(times(a.t.info)?.[1]||"").localeCompare(times(b.t.info)?.[1]||"","fa",{numeric:true}));
     const block=(p,label,isOpen)=>{
