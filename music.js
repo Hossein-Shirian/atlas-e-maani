@@ -177,6 +177,23 @@
     if(arch==="apple")return"https://embed.music.apple.com"+u.pathname+u.search;
     return"";
   }
+  // اجراهای خصوصی: پخش‌کنندهٔ آرشیو را از نوشتهٔ همان اجرا پیدا می‌کند و به‌جای قاب سایت می‌گذارد
+  async function khosousiPlayer(url,frame){
+    try{
+      const u=new URL(url),slug=u.pathname.split("/").filter(Boolean).pop();
+      const res=await fetch(u.origin+"/wp-json/wp/v2/posts?_fields=content&slug="+slug);
+      const doc=new DOMParser().parseFromString((await res.json())[0].content.rendered,"text/html");
+      const links=[...doc.querySelectorAll("a[href],iframe[src],audio[src],source[src]")].map(n=>({text:n.textContent,href:(n.getAttribute("href")||n.getAttribute("src")).replace(/^http:/,"https:")})).filter(x=>x.href.startsWith("https://"));
+      links.sort((a,b)=>b.text.includes("پخش آنلاین")-a.text.includes("پخش آنلاین"));
+      for(const{href}of links){
+        const h=new URL(href),id=/(^|\.)archive\.org$/.test(h.hostname)&&h.pathname.match(/^\/(?:details|embed|download)\/([^/]+)/)?.[1];
+        let player;
+        if(/\.(mp3|m4a|ogg)$/i.test(h.pathname)){player=el("audio");player.controls=true;player.src=href}
+        else if(id){player=el("iframe","gm-embed");player.src="https://archive.org/embed/"+id;player.allow="autoplay";player.title="پخش‌کننده"}
+        if(player){frame.replaceWith(player);return}
+      }
+    }catch{}
+  }
   function view(url,current,poems){
     const owner=poems.find(p=>p.tracks.some(t=>t.info===current.info&&t.url===url));
     const box=player(owner?.title||current.info),embed=embedUrl(url),out=el("a","","اگر صفحه یا صدا نیامد، اینجا بزنید");
@@ -186,7 +203,7 @@
       frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-popups");
     }else frame=zoomFrame(url,"صفحهٔ این اجرا");
     out.href=url;out.target="_blank";out.rel="noopener noreferrer";
-    if(archiveOf(url)==="khosousi"){const go=el("a","gm-link","↗ باز کردن این اجرا در سایت خصوصی");go.href=url;go.target="_blank";go.rel="noopener noreferrer";box.append(go)}
+    if(archiveOf(url)==="khosousi"){const go=el("a","gm-link","↗ باز کردن این اجرا در سایت خصوصی");go.href=url.split("#")[0]+"#:~:text="+encodeURIComponent("پخش آنلاین از آرشیو");go.target="_blank";go.rel="noopener noreferrer";box.append(go)}
     const at=when(current.info),parts=el("details","gm-card");
     const all=poems.flatMap(p=>p.tracks.filter(t=>t.url===url).map(t=>({p,t}))).sort((a,b)=>(times(a.t.info)?.[1]||"").localeCompare(times(b.t.info)?.[1]||"","fa",{numeric:true}));
     const block=(p,label,isOpen)=>{
@@ -197,6 +214,7 @@
     parts.append(el("summary","","بخش‌های ثبت‌شدهٔ این برنامه ("+fa(all.length)+")"));
     for(const{p,t}of all)parts.append(block(p,(when(t.info)||t.info)+" · "+p.title,false));
     box.append(el("p","gm-now",at?"این شعر: "+at+" — نوار پخش را به همین زمان ببرید.":current.info),frame);
+    if(archiveOf(url)==="khosousi")khosousiPlayer(url,frame);
     if(!embed)box.append(el("small","","برای بزرگ و کوچک کردن با دو انگشت، «تنظیم قاب» را بزنید."));
     box.append(window.atlasMusicBar({url,title:(owner?.title?owner.title+" · ":"")+current.info,info:current.info}),out);
     {const card=el("div","gm-card"),row=(k,v)=>v&&card.append(el("p","",k+": "+v)),first=el("p","","");
