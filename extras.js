@@ -2,7 +2,7 @@
 (()=>{
 const $=id=>document.getElementById(id),el=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(f)e.onclick=f;if(t==="button")e.type="button";return e};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-const R="atlas_reciters",M="atlas_musicfav",KEYS=["atlas_notes",R,M,"atlas_view4","atlas_per"];
+const R="atlas_reciters",M="atlas_musicfav",KEYS=["atlas_notes",R,M,"atlas_view4","atlas_per","atlas_fav_singers"];
 window.atlasReciters={has:a=>read(R,[]).includes(a),
   heart(a,after){const b=el("button","rd-heart","",e=>{e.preventDefault();const l=read(R,[]);write(R,l.includes(a)?l.filter(x=>x!==a):[a,...l]);paint();after?.()});
     const paint=()=>{const on=this.has(a);b.textContent=on?"♥":"♡";b.setAttribute("aria-label",(on?"حذف از":"افزودن به")+" خوانشگران دلخواه")};paint();return b}};

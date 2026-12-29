@@ -1,5 +1,5 @@
-const C="atlas-v27";
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","offline.js","music.js","redesign.js","extras.js","lame.min.js","shajarian.js","shajarian.js?v=5","shajarian.json?v=3"])));});
+const C="atlas-v28";
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","offline.js","music.js","redesign.js","extras.js","lame.min.js","shajarian.js","shajarian.js?v=6","shajarian.json?v=3"])));});
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 self.addEventListener("fetch",e=>{
   const r=e.request;

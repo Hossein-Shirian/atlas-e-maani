@@ -209,7 +209,7 @@
 
   // ثبت در مخزن شخصی با همان پنجرهٔ ثبت سایت (باید بالای این صفحه دیده شود)
   function save(p,text,bucket){
-    for(const[id,z]of[["addModal",10002],["aiModal",10003],["toast",10004]]){const m=document.getElementById(id);if(m)m.style.zIndex=z}
+    for(const[id,z]of[["addModal",10004],["aiModal",10005],["toast",10006]]){const m=document.getElementById(id);if(m)m.style.zIndex=z}
     const parts=p.title.split(" » ");
     window.openModal({id:"",bucket,kind:"شعر",source:parts[0],edition:parts.slice(1).join(" » "),text,traits:[]});
   }
@@ -603,7 +603,7 @@
     const panel=el("div"),tabs=el("div"),arcs=el("div"),reading=el("div");
     const renew=el("button","","🔄 به‌روزرسانی فهرست موسیقی از گنجور",async()=>{renew.disabled=true;renew.textContent="در حال دریافت…";try{await fetchList(true);index=null;box.remove();open()}catch{renew.disabled=false;renew.textContent="نشد؛ دوباره بزنید (داده‌های قبلی محفوظ است)"}});
     const status=el("p","gm-status");
-    box.append(head,window.atlasMusicTop(renew,myList,()=>window.atlasShajarian(box),()=>singerDir()),status,arcs,find,panel,tabs,msg,keep,note,main,reading);
+    box.append(head,window.atlasMusicTop(renew,myList,()=>window.atlasShajarian(box,singerDir,favSingers()),()=>singerDir()),status,arcs,find,panel,tabs,msg,keep,note,main,reading);
     upButton(box);document.body.append(box);
     let poems=[],shown=[],timer,auto,job=0,running=false;
     keep.hidden=true;navigator.storage?.persist?.();
@@ -784,7 +784,10 @@
     find.onkeydown=e=>{if(e.key==="Enter"){find.blur();clearTimeout(timer);focus=null;asked=[];tools();draw()}};
     find.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{focus=null;asked=[];tools();draw()},300)};
     // «منبع خوانندگان»: همهٔ خوانندگان همین فهرست موسیقی، دسته‌بندی‌شده
-    const singerDir=()=>{
+    const favSingers=()=>{try{const v=JSON.parse(localStorage.getItem("atlas_fav_singers"));return Array.isArray(v)?v:[]}catch{return[]}};
+    const heart=s=>{const b=el("button","rd-heart","",()=>{const l=favSingers();try{localStorage.setItem("atlas_fav_singers",JSON.stringify(l.includes(s)?l.filter(x=>x!==s):[...l,s]))}catch{}paint()});
+      const paint=()=>{const on=favSingers().includes(s);b.textContent=on?"♥":"♡";b.setAttribute("aria-label",(on?"حذف از":"افزودن به")+" خوانندگان محبوب: "+s)};paint();return b};
+    const singerDir=start=>{
       const o=el("div","atlas-favs gm gm-top"),head=el("header"),body=el("div");
       const view=(title,back,...nodes)=>{head.textContent="";head.append(el("button","","→ بازگشت",back),el("h2","",title));body.textContent="";body.append(...nodes);o.scrollTop=0};
       const all=new Map();
@@ -798,14 +801,14 @@
         const draw=()=>{query=f.value;bar.textContent="";list.textContent="";
           for(const[v,n]of[[false,"بیشترین آثار"],[true,"الفبا"]])bar.append(el("button",abc===v?"on":"",n,()=>{abc=v;draw()}));
           const hit=[...all].filter(([s])=>plain(s).includes(plain(query))).sort((a,b)=>abc?a[0].localeCompare(b[0],"fa"):b[1].length-a[1].length);
-          list.append(el("p","",fa(hit.length)+" خواننده"),...hit.map(([s,items])=>el("button","gm-item","🎙 "+s+" ("+fa(items.length)+")",()=>singer(s,items))))};
+          list.append(el("p","",fa(hit.length)+" خواننده · با ♡ به محبوب‌ها اضافه کنید"),...hit.map(([s,items])=>{const row=el("div");row.style.cssText="display:flex;align-items:center;gap:6px";const b=el("button","gm-item","🎙 "+s+" ("+fa(items.length)+")",()=>singer(s,items));b.style.flex="1";row.append(b,heart(s));return row}))};
         f.oninput=draw;view("منبع خوانندگان",()=>o.remove(),...(all.size?[f,bar,list]:[el("p","","فهرست هنوز دریافت نشده؛ چند لحظه بعد دوباره وارد شوید.")]));if(all.size)draw()};
       const singer=(name,items)=>{
         const arch=x=>[ARCHIVES.find(a=>a[0]===x.t.arch)?.[1]||"سایر"];
         const cats=[["📚 آرشیوها",arch],["✒️ شاعران",x=>[poet(x.p)]],["🎼 دستگاه و آواز",x=>[...x.t.modes]],["🎹 آهنگسازان",x=>fields(x.t.info,"آهنگساز(?: آواز| ترانه)?")],["🎻 نوازندگان",x=>fields(x.t.info,"نوازندگان(?: آواز| ترانه)?")]];
-        view(name,home,el("p","",fa(items.length)+" اجرا · "+fa(new Set(items.map(x=>x.p.path)).size)+" شعر"),
+        view(name,home,heart(name),el("p","",fa(items.length)+" اجرا · "+fa(new Set(items.map(x=>x.p.path)).size)+" شعر"),
           ...cats.map(([title,key])=>[title,group(items,key)]).filter(c=>c[1].length).map(([title,g])=>fold(title+" ("+fa(g.length)+")",d=>d.append(...g.map(([k,set])=>fold(k+" ("+fa(set.length)+")",e=>e.append(...set.map(track))))))))};
-      o.append(head,body);document.body.append(o);home();
+      o.append(head,body);document.body.append(o);all.has(start)?singer(start,all.get(start)):home();
     };
     const start=()=>fetchList().then(all=>{
       return run("t","readonly",s=>s.getAll()).catch(()=>[]).then(saved=>{
@@ -855,7 +858,7 @@
   addEventListener("DOMContentLoaded",()=>{
     const grid=document.getElementById("entriesGrid");
     if(grid){const each=()=>{extras(grid);link(grid)};new MutationObserver(each).observe(grid,{childList:true});each()}
-    document.head.append(el("style","",`.gm-home{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;width:100%}.gm-home button{margin:0;min-height:46px}.gm-face{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;cursor:pointer}.gm-set{flex:1 1 100%}.gm-set button{margin:3px}.gm-extra{flex-wrap:wrap}.gm-rec{flex:1 1 100%}.gm button.gm-item{display:block;width:100%;text-align:right;margin:8px 0;padding:13px 16px;border-radius:14px;border:1px solid var(--border,#dfd7c8);border-right:4px solid var(--gold,#b08d57);background:var(--surface,#fffdf9);color:var(--text,#1f1d1a);line-height:1.9;box-shadow:0 2px 8px #0001}.gm-view audio{position:sticky;top:0;z-index:3;width:100%;flex-shrink:0}.gm .gm-off{display:none}.gm-view{z-index:10002!important}
+    document.head.append(el("style","",`.gm-home{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;width:100%}.gm-home button{margin:0;min-height:46px}.gm-face{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;cursor:pointer}.gm-set{flex:1 1 100%}.gm-set button{margin:3px}.gm-extra{flex-wrap:wrap}.gm-rec{flex:1 1 100%}.gm button.gm-item{display:block;width:100%;text-align:right;margin:8px 0;padding:13px 16px;border-radius:14px;border:1px solid var(--border,#dfd7c8);border-right:4px solid var(--gold,#b08d57);background:var(--surface,#fffdf9);color:var(--text,#1f1d1a);line-height:1.9;box-shadow:0 2px 8px #0001}.gm-view audio{position:sticky;top:0;z-index:3;width:100%;flex-shrink:0}.gm .gm-off{display:none}.gm-view{z-index:10003!important}
 .gm .gm-mini{display:none}.gm header .gm-actions{display:flex;gap:6px}.gm .gm-embed{width:100%;height:360px;flex:0 0 auto;border:0;border-radius:12px}.gm audio{width:100%;flex:0 0 auto}
 .gm.gm-view.min{top:auto;bottom:8px;left:8px;right:8px;height:58px;overflow:hidden;padding:8px;border:2px solid var(--gold);border-radius:16px;box-shadow:0 8px 24px #0005}
 .gm-view.min>:not(.gm-mini){position:absolute!important;left:-9999px;width:360px}
