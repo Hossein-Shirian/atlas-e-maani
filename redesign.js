@@ -34,7 +34,7 @@ const sheet=(items)=>{const o=el("div","rd-sheet"),c=el("div");o.onclick=e=>{if(
 const press=id=>()=>$(id)?.click();
 const byText=t=>[...document.querySelectorAll("button")].find(b=>!b.closest("#rdNav,.rd-sheet")&&b.textContent.includes(t));
 let cur=null;
-const mode=m=>{B.classList.remove("rd-home","rd-personal","rd-search","rd-poet");B.classList.add("rd-"+m);if(m==="personal")press("stagePersonalBtn")();if(m==="search")press("stageGanjoorBtn")();scrollTo(0,0)};
+const mode=m=>{B.classList.remove("rd-home","rd-personal","rd-search","rd-poet");B.classList.add("rd-"+m);if(m==="personal"){cur=null;back.textContent="→ صفحهٔ اصلی"}if(m==="personal")press("stagePersonalBtn")();if(m==="search")press("stageGanjoorBtn")();scrollTo(0,0)};
 
 const settings=()=>sheet([el("button","","تنظیمات AI",press("openAiSettingsBtn")),el("button","","راهنما",press("helpBtn")),el("button","","دانلود همه و مدیریت محتوای آفلاین",()=>window.atlasOpenLib()),el("button","","ورودی نتایج گنجور (JSON)",press("importGanjoorFileInput")),el("button","","خروجی جستجوی گنجور (JSON)",press("exportGanjoorJsonBtn")),el("button","","اعمال آخرین نسخه",press("applyUpdateBtn"))]);
 const music=()=>sheet([...document.querySelectorAll(".gm-home button")].map(b=>el("button","",b.textContent,()=>b.click())));

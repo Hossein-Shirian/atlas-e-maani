@@ -25,7 +25,15 @@ addEventListener("DOMContentLoaded",()=>{
 .rd-tools{display:flex;justify-content:space-around}.rd-tools button{background:none;border:0;font:11px Vazirmatn,sans-serif;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;min-height:48px}.rd-tools b{font-size:20px;color:var(--gold)}
 .rd-lead{text-align:center;margin:0 0 6px;font-size:12px;color:var(--gold)}.rd-about{font-family:Vazirmatn,serif;line-height:2;text-align:center;font-size:13px;padding:8px;border-block:1px solid var(--gold)}
 .gm>header h2{color:var(--gold);text-align:center;flex:1}.gm-status:empty{display:none}.rd-row textarea{width:100%;font:inherit}.rd-heart{background:none;border:0;color:#b3263b;font-size:22px;min-width:40px}
-.gm-extra{display:flex!important;flex-wrap:wrap;gap:4px;align-items:center}.gm-extra>*{font-size:12px!important;margin:0!important;padding:6px 8px!important}.gm-extra>details[open]{flex-basis:100%}
+.rd-row[hidden]{display:none!important}
+.gm-extra{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:4px!important;align-items:stretch}
+.gm-extra>*{flex:1 1 0!important;width:auto!important;min-width:0!important;margin:0!important;padding:8px 2px!important;font-size:11.5px!important;text-align:center;white-space:nowrap}
+.gm-extra>details[open]{flex:1 0 100%!important;order:9;white-space:normal}
+.rd-line{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px}.rd-line .rd-dup{display:none!important}.rd-line .source-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}.rd-line .source-meta *{margin:0!important;font-size:12px!important}.rd-line .ganjoor-badge-row{margin:0!important}
+.ganjoor-result-card .source-box{margin-top:4px!important}.ganjoor-result-card .source-row{display:block!important}
+.ganjoor-result-card .atlas-foot,.ganjoor-result-card .source-row-btns{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;width:100%;margin:0!important}
+.ganjoor-result-card .atlas-foot button{flex:1 1 auto;margin:0!important;padding:6px 4px!important;font-size:11.5px!important;white-space:nowrap}.ganjoor-result-card .source-row-btns{flex:3 1 0}
+#smartForm #rdMore{flex:none;border:0;background:none;font:inherit;font-size:13px;color:inherit;padding:0 10px;cursor:pointer}
 .atlas-foot{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.atlas-foot .more[open]{flex-basis:100%}
 body:not(.rd-more) #smart .smart-picks,body.rd-personal:not(.rd-more) #smartKinds,body.rd-personal .guide,body.rd-personal .stats-panel{display:none!important}
 body:not(.rd-personal):not(.rd-search) #rdMore{display:none}#rdPersonal{position:relative}#rdList details{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:10px}#rdList summary{font-weight:700;cursor:pointer}#rdList details>.p{margin-top:8px;width:100%}`;
@@ -39,12 +47,16 @@ body:not(.rd-personal):not(.rd-search) #rdMore{display:none}#rdPersonal{position
   const tidy=()=>{for(const a of document.querySelectorAll("#entriesGrid article,.card")){const foot=a.querySelector(".atlas-foot");if(!foot)continue;
       for(const x of a.querySelectorAll(":scope > details.more,:scope > .card-actions,:scope > * > details.more,:scope > * > .card-actions"))foot.append(x);
       for(const b of a.querySelectorAll(".gm-extra button"))if(b.textContent.includes("یادداشت"))foot.append(b)}
-    for(const x of document.querySelectorAll(".gm-extra")){const link=x.parentElement.querySelector(":scope > .gm-link");if(link)x.append(link)}};
+    for(const x of document.querySelectorAll(".gm-extra")){const link=x.parentElement.querySelector(":scope > .gm-link");if(link){link.textContent="🎵 آواز و موسیقی";x.append(link)}}
+    for(const a of document.querySelectorAll("article.ganjoor-result-card")){const line=a.querySelector(".tags"),meta=a.querySelector(".source-meta"),btns=a.querySelector(".source-row-btns");
+      if(line&&meta&&meta.parentElement!==line){line.classList.add("rd-line");for(const t of line.querySelectorAll(".tag-btn"))if(t.textContent.trim()==="گنجور")t.classList.add("rd-dup");
+        const badges=a.querySelector(".ganjoor-badge-row");if(badges)line.prepend(badges);line.append(meta)}
+      const note=[...a.querySelectorAll(".atlas-foot > button")].find(b=>b.textContent.includes("یادداشت"));if(note&&btns)btns.append(note)}};
   let wait;new MutationObserver(()=>{clearTimeout(wait);wait=setTimeout(tidy,120)}).observe(document.body,{childList:true,subtree:true});
   setTimeout(()=>{const p=$("rdPersonal"),back=$("rdBack");if(!p||!back)return;
     const all=[...p.children],menu=el("div","rd-row");menu.hidden=true;
     const names=["ثبت شعر","مخزن شخصی را وارد کنید (JSON)","مخزن شخصی را ذخیره کنید (JSON)","ساخت کتاب"];all.forEach((b,i)=>{if(i){b.textContent=names[i];menu.append(b)}});
     p.append(el("button","","⚙ تنظیمات مخزن شخصی",()=>{menu.hidden=!menu.hidden}),menu);
-    const more=el("button","","☰ فیلتر",()=>document.body.classList.toggle("rd-more"));more.id="rdMore";const row=el("div","rd-row");row.append(more);back.after(row)},50);
+    const more=el("button","","فیلتر",()=>document.body.classList.toggle("rd-more"));more.id="rdMore";$("smartForm")?.prepend(more)},50);
 });
 })();
