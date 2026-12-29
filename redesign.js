@@ -94,16 +94,24 @@ async function draw(){
   if(me!==job)return;
   const view=get("atlas_view4","list"),per=+get("atlas_per",20),cen=n=>window.atlasCentury?.(n)||"سایر";
   let items=[...cat,...have.filter(p=>!cat.some(c=>L.key(c.name)===L.key(p.name)))].filter(c=>L.key(c.name).includes(L.key(find.value))).sort((a,b)=>window.atlasRank(a.name)-window.atlasRank(b.name)||a.name.localeCompare(b.name,"fa"));
-  if(view==="century"){const num=c=>{const i=items.findIndex(x=>cen(x.name)===c);return i};const order=[...new Set(items.map(x=>cen(x.name)))].sort((a,b)=>a.localeCompare(b,"fa",{numeric:true})||num(a)-num(b));items.sort((a,b)=>order.indexOf(cen(a.name))-order.indexOf(cen(b.name)))}
-  const last=Math.max(0,Math.ceil(items.length/per)-1);page=Math.min(page,last);
-  list.className=view==="grid"?"grid":"";list.textContent="";let prev;
-  for(const c of items.slice(page*per,(page+1)*per)){
-    if(view==="century"&&cen(c.name)!==prev)list.append(el("h3","",prev=cen(c.name)));
+  const card=c=>{
     const b=el("button","p","",()=>openPoet(c,f,match?.id??have.find(p=>L.key(p.name)===L.key(c.name))?.id));
     const f=el("span","rd-face");f.innerHTML=face;
     const match=poets.find(p=>L.key(p.name)===L.key(c.name)||L.key(p.nickname||"")===L.key(c.name)||p.fullUrl===c.slug);const img=match?.imageUrl;
     if(img){const i=el("img");i.alt="";i.loading="lazy";i.onerror=()=>i.remove();i.src=new URL(img,"https://api.ganjoor.net").href;f.append(i)}
-    b.append(f,el("span","",c.name));list.append(b)}
+    b.append(f,el("span","",c.name));return b};
+  if(view==="century"){list.className="";list.textContent="";pages.textContent="";
+    const order=["سوم","چهارم","پنجم","ششم","هفتم","هشتم","نهم","دهم","یازدهم","دوازدهم","سیزدهم","چهاردهم","معاصر"],at=c=>{const i=order.findIndex(o=>c===o||c==="قرن "+o);return i<0?99:i};
+    const groups=Map.groupBy?Map.groupBy(items,c=>cen(c.name)):items.reduce((m,c)=>m.set(cen(c.name),[...(m.get(cen(c.name))||[]),c]),new Map());
+    for(const[name,members]of[...groups].sort((a,b)=>at(a[0])-at(b[0]))){const d=el("details"),inner=el("div");let n=0;d.append(el("summary","",name+" ("+members.length.toLocaleString("fa-IR")+")"),inner);
+      const paint=()=>{inner.textContent="";for(const c of members.slice(n*per,(n+1)*per))inner.append(card(c));
+        if(members.length>per){const row=el("div","rd-row");for(const[t,s]of[["قبلی",-1],["بعدی",1]]){const b=el("button","",t,()=>{n+=s;paint()});b.disabled=n+s<0||(n+s)*per>=members.length;row.append(b)}inner.append(row)}};
+      paint();list.append(d)}
+    for(const k of[10,20,50])pages.append(el("button",per===k?"on":"",k.toLocaleString("fa-IR")+" تایی",()=>set("atlas_per",k)));return}
+  const last=Math.max(0,Math.ceil(items.length/per)-1);page=Math.min(page,last);
+  list.className=view==="grid"?"grid":"";list.textContent="";let prev;
+  for(const c of items.slice(page*per,(page+1)*per)){
+    list.append(card(c))}
   pages.textContent="";
   const step=(t,d)=>{const b=el("button","",t,()=>{page+=d;draw()});b.disabled=page+d<0||page+d>last;pages.append(b)};
   step("قبلی",-1);step("بعدی",1);
