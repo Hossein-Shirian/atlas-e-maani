@@ -177,18 +177,27 @@
     if(arch==="apple")return"https://embed.music.apple.com"+u.pathname+u.search;
     return"";
   }
-  // اجراهای خصوصی: لینک یوتیوبِ نوشتهٔ همان اجرا در کادر پخش می‌شود
-  async function khosousiPlayer(url,holder){
-    try{
-      const u=new URL(url),slug=u.pathname.split("/").filter(Boolean).pop();
-      const res=await fetch(u.origin+"/wp-json/wp/v2/posts?_fields=content&slug="+slug);
-      const html=(await res.json())[0].content.rendered;
-      const id=html.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^"'<>\s]*?(?:&|&amp;|&#038;))?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/)?.[1];
-      if(!id)throw 0;
-      const frame=el("iframe","gm-embed");frame.src="https://www.youtube.com/embed/"+id;frame.title="پخش‌کننده";frame.allow="autoplay; encrypted-media; fullscreen";
-      const out=el("a","gm-link","↗ باز کردن در یوتیوب");out.href="https://www.youtube.com/watch?v="+id;out.target="_blank";out.rel="noopener noreferrer";
-      holder.textContent="";holder.append(frame,out);
-    }catch{holder.textContent="لینک یوتیوب این اجرا دریافت نشد. از دکمهٔ «باز کردن در سایت خصوصی» استفاده کنید."}
+  // اجراهای خصوصی: ویدیوی متناظر از فهرست کانال یوتیوب (khosousi.json) پخش می‌شود
+  async function khosousiPlayer(url,info,holder){
+    let list;
+    try{list=await(await fetch("khosousi.json")).json()}catch{holder.textContent="فهرست کانال هنوز ساخته نشده است (khosousi.yml را در گیت‌هاب اجرا کنید).";return}
+    const words=s=>new Set(norm(s).replace(/[^\u0621-\u06D3]+/g," ").split(" ").filter(w=>w.length>1));
+    const sets=list.map(v=>words(v[1])),df=new Map();
+    for(const set of sets)for(const w of set)df.set(w,(df.get(w)||0)+1);
+    const want=words(info);
+    // واژه‌های کمیاب (مثل نام اثر) امتیاز بیشتری دارند
+    const best=list.map((v,i)=>[v,[...sets[i]].reduce((n,w)=>n+(want.has(w)?Math.log(1+list.length/df.get(w)):0),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);
+    const key="atlas_kh_"+url,stage=el("div"),find=el("input"),found=el("div");
+    const play=([id,title])=>{const f=el("iframe","gm-embed");f.src="https://www.youtube.com/embed/"+id;f.title=title;f.allow="autoplay; encrypted-media; fullscreen";stage.textContent="";stage.append(el("small","",title),f)};
+    const pick=v=>el("button","gm-item",v[1],()=>{try{localStorage.setItem(key,v[0])}catch{}play(v)});
+    let saved;try{saved=list.find(v=>v[0]===localStorage.getItem(key))}catch{}
+    const first=saved||best[0];
+    if(first)play(first);
+    find.type="search";find.placeholder="ویدیو درست نیست؟ نام اثر را جست‌وجو کنید";find.style.width="100%";
+    const draw=()=>{const q=plain(find.value);found.textContent="";found.append(...(q?list.filter(v=>plain(v[1]).includes(q)).slice(0,20):best).map(pick))};
+    find.oninput=draw;draw();
+    const more=el("details","gm-card");more.append(el("summary","","انتخاب ویدیوی دیگر از کانال"),find,found);more.open=!first;
+    holder.textContent="";holder.append(stage,more);
   }
   function view(url,current,poems){
     const owner=poems.find(p=>p.tracks.some(t=>t.info===current.info&&t.url===url));
@@ -197,7 +206,7 @@
     if(embed){
       frame=el("iframe","gm-embed");frame.src=embed;frame.title="پخش‌کننده";frame.allow="autoplay; encrypted-media";
       frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-popups");
-    }else if(archiveOf(url)==="khosousi"){frame=el("div","","در حال دریافت پخش‌کنندهٔ یوتیوب…");khosousiPlayer(url,frame)}
+    }else if(archiveOf(url)==="khosousi"){frame=el("div","","در حال دریافت پخش‌کنندهٔ یوتیوب…");khosousiPlayer(url,current.info,frame)}
     else frame=zoomFrame(url,"صفحهٔ این اجرا");
     out.href=url;out.target="_blank";out.rel="noopener noreferrer";
     if(archiveOf(url)==="khosousi"){const go=el("a","gm-link","↗ باز کردن این اجرا در سایت خصوصی");go.href=url.split("#")[0]+"#:~:text="+encodeURIComponent("پخش آنلاین از آرشیو");go.target="_blank";go.rel="noopener noreferrer";box.append(go)}
