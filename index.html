@@ -4192,7 +4192,7 @@ body.rd-home .container{padding-bottom:56px}
               .join("");
 
             const isGanjoor = activeView === "ganjoor";
-            const showGanjoorActions = isGanjoor && isOpenForActions;
+            const showGanjoorActions = isGanjoor;
             const actionsHtml = isGanjoor
               ? showGanjoorActions
                 ? `
@@ -4301,6 +4301,23 @@ ${showCopyShare ? `<div class="source-row-btns">
         el("entriesGrid").querySelectorAll("[data-toggle-verse]").forEach((box) => {
           box.onclick = (ev) => {
             if (ev.target.closest("[data-line-select]")) return;
+            const row = ev.target.closest(".verse-line");
+            const pick = row && row.querySelector("[data-line-select]");
+            if (pick) {
+              const id = pick.dataset.lineSelect;
+              const i = Number(pick.dataset.lineIdx);
+              const item = ganjoorState.entries.find((x) => x.id === id);
+              if (!item) return;
+              const { lines } = splitPoemSections(item);
+              const beyt = lines[i].includes("   /   ") ? [i] : [i - (i % 2), i - (i % 2) + 1].filter((n) => n < lines.length);
+              const set = selectedVersesByEntry.get(id) || new Set();
+              const all = beyt.every((n) => set.has(n));
+              beyt.forEach((n) => (all ? set.delete(n) : set.add(n)));
+              selectedVersesByEntry.set(id, set);
+              selectorOpenIds.add(id);
+              renderEntries();
+              return;
+            }
             toggleCardExpand(box.dataset.toggleVerse);
           };
         });
@@ -4320,7 +4337,8 @@ ${showCopyShare ? `<div class="source-row-btns">
             const id = btn.dataset.openSelector;
             if (selectorOpenIds.has(id)) selectorOpenIds.delete(id);
             else selectorOpenIds.add(id);
-            renderEntries();
+            if (selectorOpenIds.has(id) && !expandedIds.has(id)) toggleCardExpand(id);
+            else renderEntries();
           };
         });
 
@@ -4355,10 +4373,11 @@ ${showCopyShare ? `<div class="source-row-btns">
         });
 
         el("entriesGrid").querySelectorAll("[data-send-excerpt]").forEach((btn) => {
-          btn.onclick = () => {
+          btn.onclick = async () => {
             const id = btn.dataset.sendExcerpt;
             const item = ganjoorState.entries.find((x) => x.id === id);
             if (!item) return;
+            if (item.poemId && !item._versesEnriched) await enrichGanjoorMetadata(item);
             const { lines } = splitPoemSections(item);
             const picked = selectedVersesByEntry.get(id);
             const chosenText = picked && picked.size
@@ -4369,10 +4388,11 @@ ${showCopyShare ? `<div class="source-row-btns">
         });
 
         el("entriesGrid").querySelectorAll("[data-send-full]").forEach((btn) => {
-          btn.onclick = () => {
+          btn.onclick = async () => {
             const id = btn.dataset.sendFull;
             const item = ganjoorState.entries.find((x) => x.id === id);
             if (!item) return;
+            if (item.poemId && !item._versesEnriched) await enrichGanjoorMetadata(item);
             openModal({ ...item, id: "", bucket: "full", text: item.fullText || item.text });
           };
         });

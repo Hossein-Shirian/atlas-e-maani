@@ -82,3 +82,19 @@ window.atlasDonate=()=>{
     secret("₮ تتر (USDT)","0xFf57A0735Ce6Aa2F96eb2734d911dC68a09De932","فقط روی شبکه‌های سازگار با اتریوم (ERC-20). روی شبکهٔ ترون (TRC-20) نفرستید. "),
     secret("🏦 شمارهٔ شبا","IR190170000000364988905009","به نام حسین شیریان ")])};
 })();
+
+// چیدمان دکمه‌های زیر شعر، آیکون خوانش‌های گنجور و هایلایت بیت
+(()=>{const s=document.createElement("style"),F="#entriesGrid article.ganjoor-result-card .atlas-foot";
+s.textContent=`
+${F}{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;overflow:visible!important}
+${F} .source-row-btns,${F} .card-actions{display:contents!important}
+${F}>*,${F} .card-actions>*,${F} .source-row-btns>*{grid-column:1/-1;min-width:0!important;width:auto!important}
+${F}>[data-fav],${F} [data-copy],${F} [data-share],${F} .source-row-btns>button{grid-column:span 1!important}
+${F} [data-send-excerpt],${F} [data-send-full]{grid-column:span 2!important}
+${F} button{white-space:normal!important;overflow-wrap:normal!important;word-break:keep-all;margin:0!important;padding:8px 2px!important;font-size:11.5px!important;line-height:1.7}
+.gm-extra>details.gm-rec:not([open]){padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.gm-extra>button,.gm-extra>details.gm-rec>summary{box-sizing:border-box;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--gold,#b08d57)!important;border-radius:12px!important;box-shadow:none!important;list-style:none}
+.gm-extra>details.gm-rec>summary::-webkit-details-marker{display:none}
+#entriesGrid .verse-line{cursor:pointer}
+#entriesGrid .verse-line.selected-line{background:#fbeec4!important;border-radius:6px}
+`;document.head.append(s)})();
