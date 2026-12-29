@@ -95,6 +95,11 @@ ${F} button{white-space:normal!important;overflow-wrap:normal!important;word-bre
 .gm-extra>details.gm-rec:not([open]){padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
 .gm-extra>button,.gm-extra>details.gm-rec>summary{box-sizing:border-box;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--gold,#b08d57)!important;border-radius:12px!important;box-shadow:none!important;list-style:none}
 .gm-extra>details.gm-rec>summary::-webkit-details-marker{display:none}
-#entriesGrid .verse-line{cursor:pointer}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#entriesGrid .verse-wrap,.al-line,.gm-line{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#entriesGrid .verse-wrap:hover{background:none!important;border-color:transparent!important}
+#entriesGrid .verse-line{cursor:pointer;border-right:3px solid transparent}
+#entriesGrid .verse-line.selected-line:not(.hit){font-weight:400!important}
+.al-line.on:not(.al-hitline),.gm-line.on:not(.al-hitline):not(.now){font-weight:inherit!important}
 #entriesGrid .verse-line.selected-line{background:#fbeec4!important;border-radius:6px}
 `;document.head.append(s)})();

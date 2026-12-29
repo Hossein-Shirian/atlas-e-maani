@@ -1994,7 +1994,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
 <link rel="apple-touch-icon" href="icon-192.png?v=2" />
     <meta name="theme-color" content="#14213d" />
     <script src="offline.js?v=25"></script>
-    <script src="extras.js?v=11"></script>
+    <script src="extras.js?v=12"></script>
     <script src="music.js?v=29"></script>
     <script src="redesign.js?v=8"></script>
     <script src="shajarian.js?v=6"></script>
@@ -4294,19 +4294,31 @@ ${showCopyShare ? `<div class="source-row-btns">
           };
         });
 
+        // بازسازی بدون تکان خوردن: کارت سر جای خودش می‌ماند
+        const renderInPlace = (id) => {
+          const grid = el("entriesGrid");
+          const top = () => [...grid.querySelectorAll("[data-toggle-verse]")].find((x) => x.dataset.toggleVerse === id)?.closest("article").getBoundingClientRect().top;
+          const before = top();
+          grid.style.minHeight = grid.offsetHeight + "px";
+          renderEntries();
+          const fix = () => { const now = top(); if (before != null && now != null) window.scrollBy({ top: now - before, behavior: "instant" }); };
+          fix();
+          requestAnimationFrame(() => { grid.style.minHeight = ""; fix(); });
+        };
+
         const toggleCardExpand = async (id) => {
           if (expandedIds.has(id)) {
             expandedIds.delete(id);
-            renderEntries();
+            renderInPlace(id);
             return;
           }
           expandedIds.add(id);
-          renderEntries();
+          renderInPlace(id);
           if (activeView === "ganjoor") {
             const item = ganjoorState.entries.find((x) => x.id === id);
             if (item && item.poemId && !item._versesEnriched) {
               await enrichGanjoorMetadata(item);
-              renderEntries();
+              renderInPlace(id);
             }
           }
         };
