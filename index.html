@@ -1994,18 +1994,19 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
 <link rel="apple-touch-icon" href="icon-192.png?v=2" />
     <meta name="theme-color" content="#14213d" />
     <script src="offline.js?v=23"></script>
-    <script src="extras.js?v=4"></script>
+    <script src="extras.js?v=5"></script>
     <script src="music.js?v=19"></script>
     <script src="redesign.js?v=6"></script>
-    <script src="shajarian.js?v=2"></script>
+    <script src="shajarian.js?v=3"></script>
   <style>.atlas-foot{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;width:100%;overflow-x:auto}.atlas-foot>*{flex:0 0 auto;flex-wrap:nowrap}.atlas-foot .ganjoor-badge-row{flex-wrap:nowrap}.atlas-foot button,.atlas-foot span{white-space:nowrap;font-size:12px;padding:4px 8px;min-height:0}</style>
   <style>
 .smart-hint{font-size:.62rem!important;margin-top:2px!important;line-height:1.6}
 .rd-more-poets{min-height:0!important;max-height:44px;overflow:hidden}
 .rd-veil{flex-direction:row!important;font-size:11px!important;padding:0!important}.rd-veil *{font-size:11px!important;margin:0!important}
-body.rd-home .site-footer{position:fixed;bottom:0;left:0;right:0;margin:0!important;padding:4px 8px calc(4px + env(safe-area-inset-bottom))!important;background:var(--bg);z-index:50;font-size:11px}
+body.rd-home .site-footer{position:fixed;bottom:0;left:0;right:0;margin:0!important;padding:4px 8px calc(4px + env(safe-area-inset-bottom))!important;background:#1e3a30;border-radius:0;opacity:1;z-index:50;font-size:11px}
 body.rd-home .container{padding-bottom:56px}
 </style>
+  <style>body.rd-home .site-footer *{margin-top:0!important;margin-bottom:0!important}body.rd-home .site-footer,body.rd-home .site-footer *{flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}body.rd-home .site-footer a{padding:2px 8px!important}</style>
   </head>
   <body>
     <div class="update-banner" id="updateBanner" role="status" aria-live="polite">
@@ -5482,7 +5483,8 @@ el("ganjoorSearchBtn").onclick = () => searchGanjoor();
   .bk-poem-body { white-space: pre-wrap; font-size: 12.5pt; }
   .bk-poem-tags { font-family: "Vazirmatn", Tahoma, sans-serif; font-size: 8.5pt; color: #665f55; margin-top: 6px; }
 </style>
-</head>
+<style>body.rd-home .site-footer *{margin-top:0!important;margin-bottom:0!important}body.rd-home .site-footer,body.rd-home .site-footer *{flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}body.rd-home .site-footer a{padding:2px 8px!important}</style>
+  </head>
 <body>${bodyContent}</body>
 </html>`;
       }
