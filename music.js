@@ -177,22 +177,18 @@
     if(arch==="apple")return"https://embed.music.apple.com"+u.pathname+u.search;
     return"";
   }
-  // اجراهای خصوصی: پخش‌کنندهٔ آرشیو را از نوشتهٔ همان اجرا پیدا می‌کند و به‌جای قاب سایت می‌گذارد
-  async function khosousiPlayer(url,frame){
+  // اجراهای خصوصی: لینک یوتیوبِ نوشتهٔ همان اجرا در کادر پخش می‌شود
+  async function khosousiPlayer(url,holder){
     try{
       const u=new URL(url),slug=u.pathname.split("/").filter(Boolean).pop();
       const res=await fetch(u.origin+"/wp-json/wp/v2/posts?_fields=content&slug="+slug);
-      const doc=new DOMParser().parseFromString((await res.json())[0].content.rendered,"text/html");
-      const links=[...doc.querySelectorAll("a[href],iframe[src],audio[src],source[src]")].map(n=>({text:n.textContent,href:(n.getAttribute("href")||n.getAttribute("src")).replace(/^http:/,"https:")})).filter(x=>x.href.startsWith("https://"));
-      links.sort((a,b)=>b.text.includes("پخش آنلاین")-a.text.includes("پخش آنلاین"));
-      for(const{href}of links){
-        const h=new URL(href),id=/(^|\.)archive\.org$/.test(h.hostname)&&h.pathname.match(/^\/(?:details|embed|download)\/([^/]+)/)?.[1];
-        let player;
-        if(/\.(mp3|m4a|ogg)$/i.test(h.pathname)){player=el("audio");player.controls=true;player.src=href}
-        else if(id){player=el("iframe","gm-embed");player.src="https://archive.org/embed/"+id;player.allow="autoplay";player.title="پخش‌کننده"}
-        if(player){frame.replaceWith(player);return}
-      }
-    }catch{}
+      const html=(await res.json())[0].content.rendered;
+      const id=html.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^"'<>\s]*?(?:&|&amp;|&#038;))?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/)?.[1];
+      if(!id)throw 0;
+      const frame=el("iframe","gm-embed");frame.src="https://www.youtube.com/embed/"+id;frame.title="پخش‌کننده";frame.allow="autoplay; encrypted-media; fullscreen";
+      const out=el("a","gm-link","↗ باز کردن در یوتیوب");out.href="https://www.youtube.com/watch?v="+id;out.target="_blank";out.rel="noopener noreferrer";
+      holder.textContent="";holder.append(frame,out);
+    }catch{holder.textContent="لینک یوتیوب این اجرا دریافت نشد. از دکمهٔ «باز کردن در سایت خصوصی» استفاده کنید."}
   }
   function view(url,current,poems){
     const owner=poems.find(p=>p.tracks.some(t=>t.info===current.info&&t.url===url));
@@ -201,7 +197,8 @@
     if(embed){
       frame=el("iframe","gm-embed");frame.src=embed;frame.title="پخش‌کننده";frame.allow="autoplay; encrypted-media";
       frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-popups");
-    }else frame=zoomFrame(url,"صفحهٔ این اجرا");
+    }else if(archiveOf(url)==="khosousi"){frame=el("div","","در حال دریافت پخش‌کنندهٔ یوتیوب…");khosousiPlayer(url,frame)}
+    else frame=zoomFrame(url,"صفحهٔ این اجرا");
     out.href=url;out.target="_blank";out.rel="noopener noreferrer";
     if(archiveOf(url)==="khosousi"){const go=el("a","gm-link","↗ باز کردن این اجرا در سایت خصوصی");go.href=url.split("#")[0]+"#:~:text="+encodeURIComponent("پخش آنلاین از آرشیو");go.target="_blank";go.rel="noopener noreferrer";box.append(go)}
     const at=when(current.info),parts=el("details","gm-card");
@@ -214,8 +211,7 @@
     parts.append(el("summary","","بخش‌های ثبت‌شدهٔ این برنامه ("+fa(all.length)+")"));
     for(const{p,t}of all)parts.append(block(p,(when(t.info)||t.info)+" · "+p.title,false));
     box.append(el("p","gm-now",at?"این شعر: "+at+" — نوار پخش را به همین زمان ببرید.":current.info),frame);
-    if(archiveOf(url)==="khosousi")khosousiPlayer(url,frame);
-    if(!embed)box.append(el("small","","برای بزرگ و کوچک کردن با دو انگشت، «تنظیم قاب» را بزنید."));
+    if(!embed&&archiveOf(url)!=="khosousi")box.append(el("small","","برای بزرگ و کوچک کردن با دو انگشت، «تنظیم قاب» را بزنید."));
     box.append(window.atlasMusicBar({url,title:(owner?.title?owner.title+" · ":"")+current.info,info:current.info}),out);
     {const card=el("div","gm-card"),row=(k,v)=>v&&card.append(el("p","",k+": "+v)),first=el("p","","");
       row("برنامه",current.info);row("دستگاه / آواز",[...modes(current.info)].join("، "));row("شعر",mine?.title);card.append(first);box.append(card);
