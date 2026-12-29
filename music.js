@@ -216,19 +216,19 @@
   // متن شعر به همراه ابزارها؛ با زدن روی هر مصرع، ابزارها فقط روی مصرع‌های انتخاب‌شده کار می‌کنند
   // برجسته‌کردن واژه یا مصرعِ جست‌وجوشده در متن شعر
   let hits=[];
-  const SKIP="[^\\u0621-\\u063A\\u0641-\\u064A\\u067E\\u0686\\u0698\\u06A9\\u06AF\\u06CC]*";
-  const rx=w=>new RegExp([...w].map(c=>c==="ی"?"[یيى]":c==="ک"?"[کك]":c).join(SKIP),"g");
-  // واژه‌ها و بیت‌هایی که کاربر در هر جای برنامه جست‌وجو کرده است
-  const searched=a=>[...new Set([...["smartQ","ganjoorQueryInput","searchInput","personalQueryInput"].flatMap(i=>(document.getElementById(i)?.value||"").split(/[،,]+/)),...(a?[...a.querySelectorAll(".verse-line.hit .verse-line-text")].map(e=>e.textContent):[])].map(plain).filter(w=>w.length>1))];
-  const hl=(line,v)=>mark(line,v);
-  function mark(line,v){
-    const s=plain(v),found=hits.filter(w=>s.includes(w)||(s.length>10&&w.includes(s)));
-    if(!found.length)return;line.classList.add("al-hitline");
-    const spans=found.flatMap(w=>[...v.matchAll(rx(w))].map(x=>[x.index,x.index+x[0].length])).sort((a,b)=>a[0]-b[0]);
-    if(!spans.length)return;line.textContent="";let at=0;
-    for(const[a,b]of spans){if(a<at)continue;line.append(v.slice(at,a),el("mark","al-hit",v.slice(a,b)));at=b}
-    line.append(v.slice(at));
+  // مصرع‌های دو بیتی که عبارت جست‌وجو در آن است (حتی اگر عبارت از مصرع اول به دوم برسد)
+  function hitLines(lines){
+    const parts=lines.map(plain),all=parts.join(""),found=new Set();
+    for(const w of hits){
+      if(w.length<2)continue;
+      for(let a=all.indexOf(w);a>=0;a=all.indexOf(w,a+w.length)){
+        let from=0;
+        parts.forEach((s,i)=>{const to=from+s.length;if(from<a+w.length&&to>a){const first=i-i%2;found.add(first);found.add(first+1)}from=to});
+      }
+    }
+    return found;
   }
+  const mainQuery=()=>["personalQueryInput","ganjoorQueryInput","searchInput"].map(id=>document.getElementById(id)?.value.trim()).filter(Boolean).join("،");
   async function fill(p,box){
     if(box.dataset.state)return;box.dataset.state="loading";
     box.textContent="در حال دریافت متن…";
@@ -237,16 +237,16 @@
       box.textContent="";
       const picked=new Set();
       const d={title:p.title,get text(){return lines.filter((v,i)=>!picked.size||picked.has(i)).join("\n")}};
-      d.url=p.path;
       const tools=window.atlasFav?.tools(d,add=>{
         add("➕ گزیده‌ها",()=>save(p,d.text,"excerpts"));
         add("➕ شعر کامل",()=>save(p,lines.join("\n"),"full"));
       });
       box.append(el("small","","برای انتخاب، روی مصرع‌ها بزنید."));
-      lines.forEach((v,i)=>{const line=el("div","gm-line",v,()=>{picked.has(i)?picked.delete(i):picked.add(i);line.classList.toggle("on",picked.has(i))});mark(line,v);box.append(line)});
+      const marked=hitLines(lines);
+      lines.forEach((v,i)=>{const line=el("div","gm-line",v,()=>{picked.has(i)?picked.delete(i):picked.add(i);line.classList.toggle("on",picked.has(i))});if(marked.has(i))line.classList.add("al-hitline");box.append(line)});
       if(tools){tools.classList.add("gm-tools");box.append(tools)}
       box.dataset.state="done";
-      setTimeout(()=>box.querySelector(".al-hitline")?.scrollIntoView({block:"center",behavior:"smooth"}),100);
+      setTimeout(()=>{if(document.activeElement?.type!=="search")box.querySelector(".al-hitline")?.scrollIntoView({block:"center",behavior:"smooth"})},100);
     }catch{
       delete box.dataset.state;box.textContent="متن این شعر هنوز ذخیره نشده و دریافتش ممکن نشد. ";
       box.append(el("button","","تلاش دوباره",()=>fill(p,box)));
@@ -391,7 +391,7 @@
     const box=sheet("🎙 خوانش من"),audio=el("audio"),msg=el("p"),pick=el("input"),rec=el("button","","⏺ شروع ضبط"),time=el("button","","⏱ زمان‌بندی مصرع‌ها"),next=el("button","gm-next"),del=el("button","","حذف خوانش من"),poem=el("div","gm-poem"),bar=el("div","gm-recbar");
     audio.controls=true;audio.autoplay=!!auto;pick.type="file";pick.accept="audio/*";
     let editing=false,data,media,marks=null,at=0,clock,shown=lines,els=[],last;
-    const paint=()=>{poem.textContent="";els=shown.map((v,i)=>{const d=el("div","gm-line",v,()=>{if(marks)mark(i);else if(data?.marks?.[i]!=null){audio.currentTime=data.marks[i]/1000;audio.play()}});hl(d,v);poem.append(d);
+    const paint=()=>{poem.textContent="";els=shown.map((v,i)=>{const d=el("div","gm-line",v,()=>{if(marks)mark(i);else if(data?.marks?.[i]!=null){audio.currentTime=data.marks[i]/1000;audio.play()}});poem.append(d);
       if(editing&&data&&!marks){const t=el("div","gm-track"),out=el("span"),txt=()=>out.textContent=data.marks?.[i]!=null?fa(Math.round(data.marks[i]/100)/10)+" ثانیه":"—";
         const set=async ms=>{const got=[...(data.marks||[])];got[i]=Math.max(0,Math.round(ms));data={...data,marks:got,lines:shown,name};await voice("readwrite",s=>s.put(data,key));txt()};
         const step=n=>{if(data.marks?.[i]!=null)set(data.marks[i]+n)};
@@ -511,16 +511,15 @@
     }
     function show1(name,path,lines){
       const text=lines.join("\n");
-      main.append(window.atlasFav?.tools({title:name,text,url:path},add=>add("➕ مخزن",()=>save({title:name},text,"full")))||"",tools(path,name,lines));
-      for(const v of lines){const e=el("div","gm-poem",v);mark(e,v);main.append(e)}
-      setTimeout(()=>main.querySelector(".al-hitline")?.scrollIntoView({block:"center",behavior:"smooth"}),100);
+      main.append(window.atlasFav?.tools({title:name,text},add=>add("➕ مخزن",()=>save({title:name},text,"full")))||"",tools(path,name,lines));
+      for(const v of lines)main.append(el("div","gm-poem",v));
     }
     function poetPage(p,start="works"){
       screen(p.name,home);const tabs=el("div","gm-tabs"),body=el("div");main.append(tabs,body);
       const views={works:["📚 آثار",()=>load(body,async alive=>{const x=await localOf(p);if(x){if(alive())await localWorks(p,x,body,[]);return}const d=await cached("/poet/"+p.id);if(alive())category(p,d.cat,body,()=>poetPage(p))})],
         bio:["👤 زندگینامه",()=>load(body,async alive=>{const d=await cached("/poet/"+p.id);if(alive())body.append(el("p","gm-bio",d.poet?.description||"زندگینامه‌ای ثبت نشده است."))})],
         search:["🔍 جستجو",()=>{const find=el("input"),out=el("div");find.type="search";find.placeholder="جستجو در آثار "+p.name+" (سپس Enter)";body.append(find,out);
-          find.onchange=()=>{out.textContent="";hits=find.value.split(/[،,]+/).map(plain).filter(Boolean);if(find.value.trim())load(out,async alive=>{const r=await cached("/Poems/Search?term="+encodeURIComponent(find.value.trim())+"&poetId="+p.id+"&PageNumber=1&PageSize=50"),set=r.items||r;if(!alive()||!out.isConnected)return;if(!set.length)out.append(el("p","","چیزی پیدا نشد."));for(const m of set)item(out,m.fullTitle||m.title,()=>poem(p,m.id,()=>poetPage(p,"search")))})}}],
+          find.onchange=()=>{out.textContent="";if(find.value.trim())load(out,async alive=>{const r=await cached("/Poems/Search?term="+encodeURIComponent(find.value.trim())+"&poetId="+p.id+"&PageNumber=1&PageSize=50"),set=r.items||r;if(!alive()||!out.isConnected)return;if(!set.length)out.append(el("p","","چیزی پیدا نشد."));for(const m of set)item(out,m.fullTitle||m.title,()=>poem(p,m.id,()=>poetPage(p,"search")))})}}],
         fav:["♥ مورد علاقه",()=>saved((window.atlasFav?.all()||[]).filter(f=>f.title.includes(p.name)).map(f=>({name:f.title,lines:linesOf(f.text)})))],
         notes:["📝 یادداشت‌ها",()=>saved(Object.values(notes()).filter(n=>n.name.includes(p.name)))]};
       const saved=set=>{if(!set.length)body.append(el("p","","هنوز چیزی ثبت نشده است."));for(const x of set){const d=el("details","gm-card");d.append(el("summary","",x.name));if(x.note)d.append(el("p","gm-bio",x.note));for(const v of x.lines)d.append(el("div","gm-poem",v));d.append(tools("",x.name,x.lines));body.append(d)}};
@@ -529,7 +528,7 @@
       show(start);
     }
     function category(p,cat,into,up){
-      const open=c=>{hits=[];screen(c.title,up);load(main,async alive=>{const d=await cached("/cat/"+c.id+"?poems=true&mainSections=false");if(alive())category(p,d.cat,main,()=>open(c))})};
+      const open=c=>{screen(c.title,up);load(main,async alive=>{const d=await cached("/cat/"+c.id+"?poems=true&mainSections=false");if(alive())category(p,d.cat,main,()=>open(c))})};
       for(const c of cat?.children||[])item(into,"📖 "+c.title,()=>open(c));
       for(const m of cat?.poems||[])item(into,m.title+(m.excerpt?" — "+m.excerpt:""),()=>poem(p,m.id,up));
     }
@@ -594,9 +593,9 @@
       const row=el("div","gm-track");
       row.append(el("span","",t.info),el("button","gm-play","▶ گوش دادن",()=>view(t.url,t,poems)));c.append(row);
     }
-    c.append(show,text);c.openText=()=>{text.hidden=false;fill(p,text)};c.classList.add("gm-pcard");return c;
+    c.append(show,text);return c;
   }
-  function open(only,words=[]){
+  function open(only,query=""){
     // کلاس atlas-favs تا دکمهٔ بازگشت گوشی همین پنجره را ببندد (offline.js)
     const box=el("div","atlas-favs gm"),head=el("header"),find=el("input"),msg=el("p","","در حال دریافت فهرست از گنجور…"),main=el("div"),keep=el("button"),note=el("p");
     head.append(el("h2","","🎵 شعر و موسیقی"),el("button","","بستن",()=>box.remove()));
@@ -647,6 +646,10 @@
         for(const n of["10","20","50","all"])bar.append(el("button",n===size?"on":"",n==="all"?"همه":fa(+n),()=>{size=n;from=0;try{localStorage.setItem("atlas_music_size",n)}catch{}paint()}));
         const step=size==="all"?items.length:+size;
         for(const p of items.slice(from,from+step))body.append(card(p,poems));
+        // اولین شعری که عبارت جست‌وجو در متنش هست، خودکار باز می‌شود
+        const words=[...find.value.split(/[،,]+/).map(plain),...asked].filter(w=>w.length>1);
+        const first=words.length?items.slice(from,from+step).findIndex(p=>asked.length||words.some(w=>texts.get(p.path)?.plain.includes(w))):-1;
+        if(first>=0){const c=body.children[first];poemText(items[from+first],c.querySelector(".gm-poem"))}
         const nav=el("div","gm-chips");
         const go=to=>()=>{from=to;paint();bar.scrollIntoView({block:"nearest"})};
         if(from>0)nav.append(el("button","","→ قبلی",go(Math.max(0,from-step))));
@@ -670,9 +673,9 @@
     // ابزارهای جست‌وجو: مضمون، شاعر، خواننده، دستگاه و آواز
     const picks={theme:new Set(),poet:new Set(),singer:new Set()};
     const LABEL={theme:"✨ مضمون‌ها",poet:"🪶 شاعر",singer:"🎤 خواننده"};
-    let archive="",system="",sub="",openPick="",pickTerm="",all="or",texts=new Map(),focus=only;
+    let archive="",system="",sub="",openPick="",pickTerm="",all="or",texts=new Map(),focus=only,asked=query.split(/[،,]+/).map(plain).filter(Boolean);
     const active=()=>focus||archive||system||norm(find.value)||Object.values(picks).some(x=>x.size);
-    const clear=()=>{focus=null;archive=system=sub=openPick=pickTerm="";find.value="";for(const x of Object.values(picks))x.clear()};
+    const clear=()=>{focus=null;asked=[];archive=system=sub=openPick=pickTerm="";find.value="";for(const x of Object.values(picks))x.clear()};
     const options=kind=>{
       if(kind==="theme")return THEMES.map(t=>[t,0]);
       const n=new Map();
@@ -723,7 +726,7 @@
       main.textContent="";halt();clearTimeout(auto);tabs.textContent="";
       const terms=find.value.split(/[،,]+/).map(plain).filter(Boolean);
       archives();
-      hits=[...terms,...[...picks.theme].map(plain),...(focus?words:[])];
+      hits=[...terms,...asked,...[...picks.theme].map(plain)];
       // همه‌چیز به‌جز دستگاه
       const base=[];
       for(const p of poems){
@@ -755,8 +758,6 @@
       shown=found;keep.hidden=!found.length;refresh();
       if(active()){
         msg.textContent=fa(found.length)+" شعر پیدا شد";if(found.length)poetTabs(found);
-        // متن کامل نخستین شعرِ مرتبط باز می‌شود تا بیت جست‌وجوشده دیده شود
-        if(found.length&&((focus&&words.length)||terms.some(w=>texts.get(found[0].path)?.plain.includes(w))))main.querySelector(".gm-pcard")?.openText();
         if(terms.length&&found.length&&found.length<=100)auto=setTimeout(()=>{if(!running)store()},1500);
         return;
       }
@@ -780,7 +781,8 @@
       main.append(row,body);row.firstChild.click();
     };
     const remember=(path,lines)=>{const t=lines.join(" ");texts.set(path,{plain:plain(t),words:" "+norm(t)})};
-    find.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{focus=null;tools();draw()},300)};
+    find.onkeydown=e=>{if(e.key==="Enter"){find.blur();clearTimeout(timer);focus=null;asked=[];tools();draw()}};
+    find.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{focus=null;asked=[];tools();draw()},300)};
     const start=()=>fetchList().then(all=>{
       return run("t","readonly",s=>s.getAll()).catch(()=>[]).then(saved=>{
         for(const t of saved)remember(t.path,t.verses);
@@ -809,16 +811,7 @@
     return[...new Set(ix.openings.filter(([k])=>body.includes(k)).map(x=>x[1]))];
   };
   window.atlasMusicFor=async(url,after)=>{try{const ix=await buildIndex(),paths=matches(ix,{url,text:""});
-    if(paths.length&&after.isConnected)after.before(el("button","gm-link","🎵 آواز و موسیقی مرتبط با این شعر",()=>{open(new Set(paths),searched());const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10001}))}catch{}};
-  window.atlasMusicButton=async(url,text)=>{const paths=matches(await buildIndex(),{url,text});
-    return paths.length?el("button","gm-mus","🎵 آواز و موسیقی",()=>{open(new Set(paths),searched());const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10001}):null};
-  // پیدا کردن نشانی گنجورِ پسندهای قدیمی که نشانی ندارند
-  window.atlasPathFor=async text=>{const key=plain(String(text).split(/\n|\//)[0]);if(key.length<10)return"";
-    const has=v=>plain(v.join("")).includes(key);
-    const local=(await run("t","readonly",s=>s.getAll()).catch(()=>[])).find(t=>has(t.verses));if(local)return local.path;
-    const r=await getJson(API+"/Poems/Search?term="+encodeURIComponent(String(text).split(/\n|\//)[0].trim())+"&PageNumber=1&PageSize=3");
-    for(const x of(r.items||r).slice(0,3)){const d=await getJson(API+"/poem/"+x.id);if(has((d.verses||[]).map(v=>v.text)))return d.fullUrl}
-    return""};
+    if(paths.length&&after.isConnected)after.before(el("button","gm-link","🎵 آواز و موسیقی مرتبط با این شعر",()=>{open(new Set(paths),mainQuery());const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10001}))}catch{}};
   async function link(grid){
     const cards=[...grid.querySelectorAll("article")].filter(a=>!a.dataset.music);
     if(!cards.length)return;
@@ -828,7 +821,7 @@
       const entry=window.atlasEntry?.(a.querySelector("[data-fav]")?.dataset.fav);
       if(!entry)continue;
       const paths=matches(ix,entry);
-      if(paths.length)a.append(el("button","gm-link","🎵 آواز و موسیقی این شعر را بشنوید",()=>open(new Set(paths),searched(a))));
+      if(paths.length)a.append(el("button","gm-link","🎵 آواز و موسیقی این شعر را بشنوید",()=>open(new Set(paths),mainQuery())));
     }
   }
   addEventListener("DOMContentLoaded",()=>{
@@ -856,7 +849,7 @@ body.has-mini{padding-bottom:74px}body.has-mini .gm-up,body.has-mini [aria-label
 .gm .gm-up{position:fixed;bottom:20px;right:16px;width:46px;height:46px;border-radius:50%;padding:0;font-size:22px;background:#2c4a3e;color:#fff;border:1px solid var(--gold)}
 .gm-view{z-index:9999;display:flex;flex-direction:column;gap:6px}.gm-now{margin:0;font-weight:700}
 .gm-part{border-top:1px dashed var(--border);padding:6px 0}.gm-line{cursor:pointer;border-radius:8px}.gm-line.on{background:var(--accent-soft);font-weight:700}
-.gm-line.now{background:#f3dfa6;color:#2a2118;font-weight:700}.gm-extra{display:flex;gap:8px;margin-top:8px}.gm-extra button{flex:1}.gm.gm-top{z-index:10001}.gm-bar{position:sticky;top:-14px;z-index:2;background:var(--bg);display:flex;flex-wrap:wrap;gap:4px;padding:6px 0}.gm-bar .on{background:var(--accent,#2c4a3e);color:#fff}.gm-bar input{width:100%}.gm-poet{display:flex;gap:6px;align-items:center;justify-content:space-between;border:1px solid var(--border,#dfd7c8);border-radius:12px;padding:6px;margin:4px 0;background:var(--surface,#fffdf9)}.gm-poet .gm-name{flex:1;min-width:0;border:0;background:none;padding:4px;overflow-wrap:anywhere}.gm-poet button{min-width:0;max-width:100%}.gm-ok{font-size:12px}.gm-tiles,.gm-small{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.gm-small{grid-template-columns:repeat(4,minmax(0,1fr));font-size:12px}.gm-tiles .gm-poet,.gm-small .gm-poet{flex-direction:column;justify-content:center;aspect-ratio:1;margin:0;text-align:center}.gm .gm-item{display:block;width:100%;text-align:right;margin:4px 0}.gm-bio{white-space:pre-wrap;line-height:2}.gm textarea{width:100%;box-sizing:border-box;font:inherit}.gm-recbar{position:sticky;bottom:0;background:var(--bg);display:flex;gap:6px;flex-wrap:wrap;padding:8px 0}.gm-recbar button{flex:1}.gm-next{flex-basis:100%!important;font-weight:700;border:2px solid var(--gold)}
+.gm-line.al-hitline{background:#ffe866;color:#2a2118;font-weight:700}.gm-line.now{background:#f3dfa6;color:#2a2118;font-weight:700}.gm-extra{display:flex;gap:8px;margin-top:8px}.gm-extra button{flex:1}.gm.gm-top{z-index:10001}.gm-bar{position:sticky;top:-14px;z-index:2;background:var(--bg);display:flex;flex-wrap:wrap;gap:4px;padding:6px 0}.gm-bar .on{background:var(--accent,#2c4a3e);color:#fff}.gm-bar input{width:100%}.gm-poet{display:flex;gap:6px;align-items:center;justify-content:space-between;border:1px solid var(--border,#dfd7c8);border-radius:12px;padding:6px;margin:4px 0;background:var(--surface,#fffdf9)}.gm-poet .gm-name{flex:1;min-width:0;border:0;background:none;padding:4px;overflow-wrap:anywhere}.gm-poet button{min-width:0;max-width:100%}.gm-ok{font-size:12px}.gm-tiles,.gm-small{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.gm-small{grid-template-columns:repeat(4,minmax(0,1fr));font-size:12px}.gm-tiles .gm-poet,.gm-small .gm-poet{flex-direction:column;justify-content:center;aspect-ratio:1;margin:0;text-align:center}.gm .gm-item{display:block;width:100%;text-align:right;margin:4px 0}.gm-bio{white-space:pre-wrap;line-height:2}.gm textarea{width:100%;box-sizing:border-box;font:inherit}.gm-recbar{position:sticky;bottom:0;background:var(--bg);display:flex;gap:6px;flex-wrap:wrap;padding:8px 0}.gm-recbar button{flex:1}.gm-next{flex-basis:100%!important;font-weight:700;border:2px solid var(--gold)}
 .gm-track{display:grid!important;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 10px;margin:6px 0;border:1px solid rgba(160,130,60,.3);border-radius:12px}.gm-track>button{min-width:5.5em;height:38px;margin:0;white-space:nowrap}
 .gm-status{margin:6px 0;padding:8px 12px;border-radius:12px;border-inline-start:4px solid var(--gold);background:rgba(160,130,60,.12)}.gm-status:empty{display:none}
 .gm .gm-card{border-radius:16px;box-shadow:0 3px 12px rgba(0,0,0,.08)}.gm .gm-chips>button,.gm .gm-tabs>button{border-radius:999px}
