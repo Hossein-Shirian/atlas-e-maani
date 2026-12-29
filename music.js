@@ -586,7 +586,7 @@
     const panel=el("div"),tabs=el("div"),arcs=el("div"),reading=el("div");
     const renew=el("button","","🔄 به‌روزرسانی فهرست موسیقی از گنجور",async()=>{renew.disabled=true;renew.textContent="در حال دریافت…";try{await fetchList(true);index=null;box.remove();open()}catch{renew.disabled=false;renew.textContent="نشد؛ دوباره بزنید (داده‌های قبلی محفوظ است)"}});
     const status=el("p","gm-status");
-    box.append(head,window.atlasMusicTop(renew,myList),status,arcs,find,panel,tabs,msg,keep,note,main,reading);
+    box.append(head,window.atlasMusicTop(renew,myList),el("button","","⭐ خوانندهٔ مورد علاقهٔ من",()=>window.atlasShajarian(box)),status,arcs,find,panel,tabs,msg,keep,note,main,reading);
     upButton(box);document.body.append(box);
     let poems=[],shown=[],timer,auto,job=0,running=false;
     keep.hidden=true;navigator.storage?.persist?.();

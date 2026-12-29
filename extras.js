@@ -57,7 +57,7 @@ body:not(.rd-personal):not(.rd-search) #rdMore{display:none}#rdPersonal{position
     const all=[...p.children],menu=el("div","rd-row");menu.hidden=true;
     const names=["ثبت شعر","مخزن شخصی را وارد کنید (JSON)","مخزن شخصی را ذخیره کنید (JSON)","ساخت کتاب"];all.forEach((b,i)=>{if(i){b.textContent=names[i];menu.append(b)}});
     p.append(el("button","","⚙ تنظیمات مخزن شخصی",()=>{menu.hidden=!menu.hidden}),menu);
-    const more=el("button","","فیلتر",()=>document.body.classList.toggle("rd-more"));more.id="rdMore";$("smartForm")?.prepend(more)},50);
+    document.body.classList.add("rd-more")},50);
 });
 })();
 
