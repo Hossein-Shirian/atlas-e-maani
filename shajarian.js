@@ -6,6 +6,8 @@ let data;
 window.atlasShajarian=async music=>{
   document.head.append(css);
   const o=el("div","atlas-favs sj"),c=el("div");o.append(c);document.body.append(o);
+  // همیشه بالاتر از صفحهٔ «شعر و موسیقی» باز شود
+  o.style.zIndex=Math.max(10000,(music&&+getComputedStyle(music).zIndex)||0);
   let pop;
   const view=(title,back,...nodes)=>{c.textContent="";c.append(el("button","","→ بازگشت",back),el("h3","",title),...nodes);o.scrollTop=0;pop?.remove()};
   const icon={آواز:"🎤",تصنیف:"🎶",ساز:"🎻"},fa=n=>n.toLocaleString("fa-IR");

@@ -1,9 +1,11 @@
-const C="atlas-v25";
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","offline.js","music.js","redesign.js","extras.js","lame.min.js","shajarian.js","shajarian.json?v=3"])));});
+const C="atlas-v26";
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","offline.js","music.js","redesign.js","extras.js","lame.min.js","shajarian.js","shajarian.js?v=5","shajarian.json?v=3"])));});
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 self.addEventListener("fetch",e=>{
   const r=e.request;
   if(r.url.includes("/api/ganjoor/poet/image/")){e.respondWith(caches.open("atlas-faces").then(async c=>await c.match(r)||fetch(r).then(res=>{c.put(r,res.clone());return res})));return;}
+  // فهرست خوانندهٔ محبوب: اول از حافظه
+  if(r.url.includes("shajarian.json?v=")){e.respondWith(caches.open(C).then(async c=>await c.match(r)||fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res})));return;}
   if(r.method!=="GET"||r.url.endsWith(".epub")||new URL(r.url).origin!==location.origin)return;
   e.respondWith(fetch(r.url,{cache:"no-cache"}).then(res=>{
     if(res.ok){const copy=res.clone();caches.open(C).then(c=>c.put(r,copy));}

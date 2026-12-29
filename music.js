@@ -810,8 +810,12 @@
     const body=plain(entry.fullText||entry.text||"");
     return[...new Set(ix.openings.filter(([k])=>body.includes(k)).map(x=>x[1]))];
   };
-  window.atlasMusicFor=async(url,after)=>{try{const ix=await buildIndex(),paths=matches(ix,{url,text:""});
-    if(paths.length&&after.isConnected)after.before(el("button","gm-link","🎵 آواز و موسیقی مرتبط با این شعر",()=>{open(new Set(paths),mainQuery());const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10001}))}catch{}};
+  window.atlasMusicFor=async(url,after,d)=>{try{const ix=await buildIndex(),paths=matches(ix,{url,text:""});
+    if(paths.length&&after.isConnected)after.before(el("button","gm-link","🎵 آواز و موسیقی مرتبط با این شعر",()=>{
+      // مصرع‌های انتخاب‌شده، وگرنه بیت اول شعر، در صفحهٔ موسیقی زرد می‌شود
+      const lines=(d?.text||"").split("\n").filter(Boolean),all=plain(lines.join("")),main=mainQuery();
+      const found=main.split(/[،,]+/).map(plain).some(w=>w.length>1&&all.includes(w));
+      open(new Set(paths),found?main:lines.slice(0,2).join("،"));const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10001}))}catch{}};
   async function link(grid){
     const cards=[...grid.querySelectorAll("article")].filter(a=>!a.dataset.music);
     if(!cards.length)return;

@@ -1993,11 +1993,11 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
 <link rel="icon" href="icon-192.png?v=2" />
 <link rel="apple-touch-icon" href="icon-192.png?v=2" />
     <meta name="theme-color" content="#14213d" />
-    <script src="offline.js?v=24"></script>
+    <script src="offline.js?v=25"></script>
     <script src="extras.js?v=7"></script>
-    <script src="music.js?v=23"></script>
+    <script src="music.js?v=24"></script>
     <script src="redesign.js?v=8"></script>
-    <script src="shajarian.js?v=4"></script>
+    <script src="shajarian.js?v=5"></script>
   <style>.atlas-foot{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;width:100%;overflow-x:auto}.atlas-foot>*{flex:0 0 auto;flex-wrap:nowrap}.atlas-foot .ganjoor-badge-row{flex-wrap:nowrap}.atlas-foot button,.atlas-foot span{white-space:nowrap;font-size:12px;padding:4px 8px;min-height:0}</style>
   <style>
 .smart-hint{font-size:.62rem!important;margin-top:2px!important;line-height:1.6}
@@ -4143,7 +4143,7 @@ body.rd-home .container{padding-bottom:56px}
 
             const isGanjoorCard = activeView === "ganjoor";
             const isOpenForActions = isExpanded || !canCollapse;
-            const canSelectLines = isGanjoorCard && isOpenForActions;
+            const canSelectLines = isOpenForActions;
             const formatVerseLine = (line, i, showSep, forceNum = false) => {
               const beytNum = (Math.floor(i / 2) + 1).toLocaleString("fa-IR");
               const showNumber = isGanjoorCard && (i % 2 === 0 || forceNum);
