@@ -26,7 +26,7 @@
 .al-up{position:fixed!important;bottom:84px!important;left:14px!important;z-index:10005;width:46px!important;height:46px;min-height:0;padding:0!important;border-radius:50%!important;background:#2c4a3e!important;color:#fff!important;border:1px solid #b08d57!important;font-size:22px}.al-up[hidden]{display:none!important}
 .gm-extra>button,.gm-extra summary,.atlas-foot .gm-extra button{background:var(--surface,#fffdf9)!important;color:var(--accent,#2c4a3e)!important;border:1px solid var(--gold,#b08d57)!important;border-radius:12px!important;font-weight:700}
 .gm-extra>*,.atlas-foot button,.ganjoor-result-card .atlas-foot button{white-space:normal!important;overflow-wrap:anywhere;max-width:100%;height:auto!important;line-height:1.6}.gm-extra>.gm-link{flex:1 0 100%!important}
-.gm-track>span,.gm-card>strong,.of .row span{min-width:0;overflow-wrap:anywhere}mark.al-hit{background:#ffe766;color:#2a2118;border-radius:4px}.al-hitline{background:#fff6bf!important;color:#2a2118}`;document.head.append(st);
+.gm-track>span,.gm-card>strong,.of .row span{min-width:0;overflow-wrap:anywhere}mark.al-hit{background:#ffe766;color:#2a2118;border-radius:4px}.al-hitline{background:#ffe766!important;color:#2a2118}`;document.head.append(st);
   window.atlasUp=upFor;window.atlasPick={lines,saveBtns};
   const list=()=>{
     const box=document.createElement("div");box.className="atlas-favs";box.style.cssText="position:fixed;inset:0;z-index:9998;overflow:auto;direction:rtl;padding:14px;background:var(--bg,#f6f3ec);color:var(--text,#1f1d1a)";
@@ -39,7 +39,7 @@
       for(const[name,items]of[...groups].sort((a,b)=>a[0].localeCompare(b[0],"fa"))){
         const g=document.createElement("details"),gt=document.createElement("summary");g.style.cssText=card;g.open=opened.has(name);g.ontoggle=()=>g.open?opened.add(name):opened.delete(name);gt.textContent=name+" — "+items.length.toLocaleString("fa-IR")+" پسندیده";g.append(gt);
         for(const f of items){const d=document.createElement("details"),t=document.createElement("summary"),v=lines(f.title,f.text.split("\n")),p=v.box;d.style.cssText=card;t.textContent=f.text.split("\n")[0].slice(0,50);p.style.lineHeight="2.2";p.prepend(Object.assign(document.createElement("small"),{textContent:f.title+" — برای انتخاب، روی مصرع‌ها بزنید."}));
-          d.append(t,p,tools(v.d,add=>{saveBtns(add,v.d,f.text);add("حذف از فهرست",()=>{toggle(f);draw()})}),window.atlasPoemTools?.("",f.title,f.text.split("\n"))||"");g.append(d)}
+          d.append(t,p,tools(v.d,add=>{saveBtns(add,v.d,f.text);add("حذف از فهرست",()=>{toggle(f);draw()})}),window.atlasPoemTools?.("",f.title,f.text.split("\n"))||"");window.atlasMusicFor?.("",p);g.append(d)}
         box.append(g)}};
     draw();document.body.append(box);upFor(box);
   };

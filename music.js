@@ -591,11 +591,11 @@
     }
     c.append(show,text);return c;
   }
-  function open(only){
+  function open(only,initialQuery=""){
     // کلاس atlas-favs تا دکمهٔ بازگشت گوشی همین پنجره را ببندد (offline.js)
     const box=el("div","atlas-favs gm"),head=el("header"),find=el("input"),msg=el("p","","در حال دریافت فهرست از گنجور…"),main=el("div"),keep=el("button"),note=el("p");
     head.append(el("h2","","🎵 شعر و موسیقی"),el("button","","بستن",()=>box.remove()));
-    find.type="search";find.placeholder="واژه، مصرع، خواننده، شاعر یا برنامه (چند مورد با «،»)";find.hidden=true;
+    find.type="search";find.placeholder="واژه، مصرع، خواننده، شاعر یا برنامه (چند مورد با «،»)";find.value=String(initialQuery||"");find.hidden=true;
     const panel=el("div"),tabs=el("div"),arcs=el("div"),reading=el("div");
     const renew=el("button","","🔄 به‌روزرسانی فهرست موسیقی از گنجور",async()=>{renew.disabled=true;renew.textContent="در حال دریافت…";try{await fetchList(true);index=null;box.remove();open()}catch{renew.disabled=false;renew.textContent="نشد؛ دوباره بزنید (داده‌های قبلی محفوظ است)"}});
     const status=el("p","gm-status");
@@ -801,8 +801,25 @@
     const body=plain(entry.fullText||entry.text||"");
     return[...new Set(ix.openings.filter(([k])=>body.includes(k)).map(x=>x[1]))];
   };
-  window.atlasMusicFor=async(url,after)=>{try{const ix=await buildIndex(),paths=matches(ix,{url,text:""});
-    if(paths.length&&after.isConnected)after.before(el("button","gm-link","🎵 آواز و موسیقی مرتبط با این شعر",()=>{open(new Set(paths));const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10001}))}catch{}};
+  const currentSearch=()=>{
+    const candidates=[document.getElementById("smartQ"),...document.querySelectorAll('input[type="search"],input[placeholder*="جستجو"],input[placeholder*="جست‌وجو"]')].filter(Boolean);
+    for(const input of candidates){if(input.value?.trim()&&!input.disabled&&!input.closest("[hidden]")&&input.getClientRects().length)return input.value.trim()}
+    return "";
+  };
+  window.atlasMusicFor=async(url,after)=>{try{const ix=await buildIndex(),entry={url,text:after?.closest?.("article")?.innerText||after?.innerText||""},paths=matches(ix,entry);
+    if(paths.length&&after.isConnected){
+      const path=paths[0],name=(entry.text||"").split("\\n").find(Boolean)||"شعر";
+      // در علاقه‌مندی‌ها نیز خوانش‌های گنجور برای شعری که تطبیق آن پیدا شده در دسترس است.
+      if(!url&&after.dataset?.atlasRecitations!=="1"){
+        after.dataset.atlasRecitations="1";
+        const rec=el("details","gm-card gm-rec"),body=el("div");
+        rec.append(el("summary","","🎧 خوانش‌های گنجور"));
+        rec.ontoggle=()=>{if(rec.open&&!rec.dataset.done){rec.dataset.done="1";poemRecitations(path,name,body);rec.append(body)}};
+        after.append(rec);
+      }
+      after.before(el("button","gm-link","🎵 آواز و موسیقی مرتبط با این شعر",()=>{open(new Set(paths),currentSearch());const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10001}));
+    }
+  }catch{}};
   async function link(grid){
     const cards=[...grid.querySelectorAll("article")].filter(a=>!a.dataset.music);
     if(!cards.length)return;
