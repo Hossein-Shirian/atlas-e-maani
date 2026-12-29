@@ -603,7 +603,7 @@
     const panel=el("div"),tabs=el("div"),arcs=el("div"),reading=el("div");
     const renew=el("button","","🔄 به‌روزرسانی فهرست موسیقی از گنجور",async()=>{renew.disabled=true;renew.textContent="در حال دریافت…";try{await fetchList(true);index=null;box.remove();open()}catch{renew.disabled=false;renew.textContent="نشد؛ دوباره بزنید (داده‌های قبلی محفوظ است)"}});
     const status=el("p","gm-status");
-    box.append(head,window.atlasMusicTop(renew,myList,()=>window.atlasShajarian(box)),status,arcs,find,panel,tabs,msg,keep,note,main,reading);
+    box.append(head,window.atlasMusicTop(renew,myList,()=>window.atlasShajarian(box),()=>singerDir()),status,arcs,find,panel,tabs,msg,keep,note,main,reading);
     upButton(box);document.body.append(box);
     let poems=[],shown=[],timer,auto,job=0,running=false;
     keep.hidden=true;navigator.storage?.persist?.();
@@ -783,6 +783,30 @@
     const remember=(path,lines)=>{const t=lines.join(" ");texts.set(path,{plain:plain(t),words:" "+norm(t)})};
     find.onkeydown=e=>{if(e.key==="Enter"){find.blur();clearTimeout(timer);focus=null;asked=[];tools();draw()}};
     find.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{focus=null;asked=[];tools();draw()},300)};
+    // «منبع خوانندگان»: همهٔ خوانندگان همین فهرست موسیقی، دسته‌بندی‌شده
+    const singerDir=()=>{
+      const o=el("div","atlas-favs gm gm-top"),head=el("header"),body=el("div");
+      const view=(title,back,...nodes)=>{head.textContent="";head.append(el("button","","→ بازگشت",back),el("h2","",title));body.textContent="";body.append(...nodes);o.scrollTop=0};
+      const all=new Map();
+      for(const p of poems)for(const t of p.tracks)for(const s of t.singers){if(!all.has(s))all.set(s,[]);all.get(s).push({p,t})}
+      const group=(items,key)=>{const m=new Map();for(const x of items)for(const k of new Set(key(x))){if(!m.has(k))m.set(k,[]);m.get(k).push(x)}return[...m].sort((a,b)=>b[1].length-a[1].length)};
+      const fold=(title,fill)=>{const d=el("details","gm-card");d.append(el("summary","",title));d.ontoggle=()=>{if(d.open&&d.childNodes.length===1)fill(d)};return d};
+      const track=({p,t})=>{const b=el("button","gm-item",p.title,()=>{open(new Set([p.path]));const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10002});b.append(el("small","",t.info));b.lastChild.style.display="block";return b};
+      let query="",abc=false;
+      const home=()=>{
+        const f=el("input"),bar=el("div","gm-chips"),list=el("div");f.type="search";f.placeholder="نام خواننده";f.value=query;f.style.width="100%";
+        const draw=()=>{query=f.value;bar.textContent="";list.textContent="";
+          for(const[v,n]of[[false,"بیشترین آثار"],[true,"الفبا"]])bar.append(el("button",abc===v?"on":"",n,()=>{abc=v;draw()}));
+          const hit=[...all].filter(([s])=>plain(s).includes(plain(query))).sort((a,b)=>abc?a[0].localeCompare(b[0],"fa"):b[1].length-a[1].length);
+          list.append(el("p","",fa(hit.length)+" خواننده"),...hit.map(([s,items])=>el("button","gm-item","🎙 "+s+" ("+fa(items.length)+")",()=>singer(s,items))))};
+        f.oninput=draw;view("منبع خوانندگان",()=>o.remove(),...(all.size?[f,bar,list]:[el("p","","فهرست هنوز دریافت نشده؛ چند لحظه بعد دوباره وارد شوید.")]));if(all.size)draw()};
+      const singer=(name,items)=>{
+        const arch=x=>[ARCHIVES.find(a=>a[0]===x.t.arch)?.[1]||"سایر"];
+        const cats=[["📚 آرشیوها",arch],["✒️ شاعران",x=>[poet(x.p)]],["🎼 دستگاه و آواز",x=>[...x.t.modes]],["🎹 آهنگسازان",x=>fields(x.t.info,"آهنگساز(?: آواز| ترانه)?")],["🎻 نوازندگان",x=>fields(x.t.info,"نوازندگان(?: آواز| ترانه)?")]];
+        view(name,home,el("p","",fa(items.length)+" اجرا · "+fa(new Set(items.map(x=>x.p.path)).size)+" شعر"),
+          ...cats.map(([title,key])=>[title,group(items,key)]).filter(c=>c[1].length).map(([title,g])=>fold(title+" ("+fa(g.length)+")",d=>d.append(...g.map(([k,set])=>fold(k+" ("+fa(set.length)+")",e=>e.append(...set.map(track))))))))};
+      o.append(head,body);document.body.append(o);home();
+    };
     const start=()=>fetchList().then(all=>{
       return run("t","readonly",s=>s.getAll()).catch(()=>[]).then(saved=>{
         for(const t of saved)remember(t.path,t.verses);

@@ -15,10 +15,10 @@ function favs(){const o=el("div","rd-sheet"),c=el("div"),list=Object.values(read
   c.append(el("strong","","علاقه‌مندی‌های موسیقی"));if(!list.length)c.append(el("p","","هنوز موسیقی‌ای نپسندیده‌اید."));
   for(const x of list){c.append(el("button","","▶ "+x.title,()=>{o.remove();window.atlasReplay(x)}));if(x.note)c.append(el("small","",x.note))}
   c.append(el("button","","بستن",()=>o.remove()));o.append(c);document.body.append(o)}
-window.atlasMusicTop=(renew,myList,singer)=>{const wrap=el("div"),about=el("div","rd-about");about.hidden=true;
+window.atlasMusicTop=(renew,myList,singer,directory)=>{const wrap=el("div"),about=el("div","rd-about");about.hidden=true;
   about.append(el("p","","آوازها، ترانه‌ها و خوانش‌هایی که در گنجور ثبت شده‌اند. صدا از سایت هر آرشیو پخش می‌شود."),renew);
   const nav=el("div","rd-tools");for(const[i,t,f]of[["♥","علاقه‌مندی‌ها",favs],["🎧","خوانش‌های من",myList],["🔄","به‌روزرسانی",()=>{about.hidden=!about.hidden}]]){const b=el("button","","",f);b.append(el("b","",i),el("span","",t));nav.append(b)}
-  const sb=el("button","","",singer);sb.innerHTML='<b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9C6 1 18 1 17.5 9M7 9c0 10 10 10 10 0M7.5 10h3.5v2H8zM13 10h3.5L16 12h-3zM11 10.5h2M10.5 15q1.5 1.5 3 0M4 23c1-5 5-5 8-3 3-2 7-2 8 3"/></svg></b><span>خوانندهٔ محبوب من</span>';nav.insertBefore(sb,nav.children[2]);wrap.append(el("p","rd-lead","دسترسی به گنجینهٔ شنیداری و آوازی ادبیات فارسی"),nav,about);return wrap};
+  const sb=el("button","","",singer);sb.innerHTML='<b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9C6 1 18 1 17.5 9M7 9c0 10 10 10 10 0M7.5 10h3.5v2H8zM13 10h3.5L16 12h-3zM11 10.5h2M10.5 15q1.5 1.5 3 0M4 23c1-5 5-5 8-3 3-2 7-2 8 3"/></svg></b><span>خوانندهٔ محبوب من</span>';nav.insertBefore(sb,nav.children[2]);const dir=el("button","","",directory);dir.append(el("b","","🎙"),el("span","","منبع خوانندگان"));nav.insertBefore(dir,nav.children[3]);nav.style.flexWrap="wrap";wrap.append(el("p","rd-lead","دسترسی به گنجینهٔ شنیداری و آوازی ادبیات فارسی"),nav,about);return wrap};
 
 addEventListener("DOMContentLoaded",()=>{
   const css=el("style");css.textContent=`
@@ -39,20 +39,11 @@ body:not(.rd-more) #smart .smart-picks,body.rd-personal:not(.rd-more) #smartKind
 body:not(.rd-personal):not(.rd-search) #rdMore{display:none}#rdPersonal{position:relative}#rdList details{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:10px}#rdList summary{font-weight:700;cursor:pointer}#rdList details>.p{margin-top:8px;width:100%}`;
   document.head.append(css);
   const exp=$("exportPersonalJsonBtn"),imp=$("importFileInput");
-  // هر تنظیمی که در نسخه‌های بعدی با پیشوند atlas_ ساخته شود نیز خودکار پشتیبان‌گیری می‌شود.
-  const snapshotSettings=()=>{const out={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith("atlas_")){const v=localStorage.getItem(k);if(v!=null)out[k]=v}}return out};
-  if(exp)exp.onclick=async()=>{const settings=snapshotSettings();
-    downloadJson("atlas-personal.json",{scope:"personal",version:2,entries:state.entries,favorites:window.atlasFav?.all()||[],golha:await window.atlasGolha?.dump(),settings});showToast("مخزن شخصی و تنظیمات ذخیره شد.")};
-  imp?.addEventListener("change",async()=>{const f=imp.files?.[0];if(!f)return;let data;try{data=JSON.parse(await f.text())}catch{return}const s=data?.settings;if(!s)return;
-    for(const [k,v] of Object.entries(s)){if(!k.startsWith("atlas_")||typeof v!=="string")continue;
-      try{const n=JSON.parse(v),o=read(k,null);
-        if(k==="atlas_reciters"||k==="atlas_favorites")write(k,[...new Set([...(Array.isArray(o)?o:[]),...(Array.isArray(n)?n:[])])]);
-        else if(n&&o&&typeof n==="object"&&!Array.isArray(n))write(k,{...n,...o});
-        else localStorage.setItem(k,v);
-      }catch{if(localStorage.getItem(k)==null)localStorage.setItem(k,v)}
-    }
-    if(data.golha)await window.atlasGolha?.merge(data.golha);
-  });
+  if(exp)exp.onclick=async()=>{const settings={};for(const k of KEYS){const v=localStorage.getItem(k);if(v!=null)settings[k]=v}
+    downloadJson("atlas-personal.json",{scope:"personal",entries:state.entries,favorites:window.atlasFav?.all()||[],golha:await window.atlasGolha?.dump(),settings});showToast("مخزن شخصی ذخیره شد.")};
+  imp?.addEventListener("change",async()=>{const f=imp.files?.[0];if(!f)return;let s;try{s=JSON.parse(await f.text()).settings}catch{return}if(!s)return;
+    for(const k of KEYS){if(typeof s[k]!=="string")continue;try{const n=JSON.parse(s[k]),o=read(k,null);
+      if(k===R)write(k,[...new Set([...(o||[]),...n])]);else if(k===M||k==="atlas_notes")write(k,{...n,...o});else if(o==null)localStorage.setItem(k,s[k])}catch{if(localStorage.getItem(k)==null)localStorage.setItem(k,s[k])}}});
   const tidy=()=>{for(const a of document.querySelectorAll("#entriesGrid article,.card")){const foot=a.querySelector(".atlas-foot");if(!foot)continue;
       for(const x of a.querySelectorAll(":scope > details.more,:scope > .card-actions,:scope > * > details.more,:scope > * > .card-actions"))foot.append(x);
       for(const b of a.querySelectorAll(".gm-extra button"))if(b.textContent.includes("یادداشت"))foot.append(b)}
