@@ -84,6 +84,12 @@ for(const[t,i]of[["+ ثبت شعر","openAddBtn"],["ورودی JSON","importFile
 const home=el("div");home.id="rdHome";
 const form=el("form","rd-row"),q=el("input"),go=el("button","on","جست‌وجو");go.type="submit";q.type="search";q.placeholder="شعر، واژه، مضمون";q.setAttribute("aria-label",q.placeholder);
 form.append(el("button","","جستجوی پیشرفته",()=>mode("search")),q,go);
+// واژه‌های جست‌وجو به صورت برچسب زرد زیر کادر
+const chips=el("div");chips.style.cssText="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0";
+const words=()=>q.value.split(/[،,]+/).map(w=>w.trim()).filter(Boolean);
+const paint=()=>{chips.textContent="";words().forEach((w,i)=>{const b=el("button","",w+" ✕",()=>{q.value=words().filter((x,j)=>j!==i).join("، ");paint()});b.type="button";b.style.cssText="background:#f8e27a;color:#2a2118;border:1px solid #b08d57;border-radius:999px;padding:3px 12px;max-width:100%;white-space:normal;overflow-wrap:anywhere";chips.append(b)})};
+q.addEventListener("input",paint);
+setTimeout(()=>form.after(chips));
 form.onsubmit=e=>{e.preventDefault();mode("search");$("smartReset")?.click();if(q.value.trim()){$("smartQ").value=q.value;$("smartForm").requestSubmit()}};
 const bar=el("div","rd-row"),find=el("input"),list=el("div"),pages=el("div","rd-row");list.id="rdList";find.type="search";find.placeholder="نام شاعر";find.hidden=true;
 let page=0,job=0,open_=false;

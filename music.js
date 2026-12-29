@@ -214,6 +214,18 @@
     window.openModal({id:"",bucket,kind:"شعر",source:parts[0],edition:parts.slice(1).join(" » "),text,traits:[]});
   }
   // متن شعر به همراه ابزارها؛ با زدن روی هر مصرع، ابزارها فقط روی مصرع‌های انتخاب‌شده کار می‌کنند
+  // برجسته‌کردن واژه یا مصرعِ جست‌وجوشده در متن شعر
+  let hits=[];
+  const SKIP="[^\\u0621-\\u063A\\u0641-\\u064A\\u067E\\u0686\\u0698\\u06A9\\u06AF\\u06CC]*";
+  const rx=w=>new RegExp([...w].map(c=>c==="ی"?"[یيى]":c==="ک"?"[کك]":c).join(SKIP),"g");
+  function mark(line,v){
+    const s=plain(v),found=hits.filter(w=>s.includes(w)||(s.length>10&&w.includes(s)));
+    if(!found.length)return;line.classList.add("al-hitline");
+    const spans=found.flatMap(w=>[...v.matchAll(rx(w))].map(x=>[x.index,x.index+x[0].length])).sort((a,b)=>a[0]-b[0]);
+    if(!spans.length)return;line.textContent="";let at=0;
+    for(const[a,b]of spans){if(a<at)continue;line.append(v.slice(at,a),el("mark","al-hit",v.slice(a,b)));at=b}
+    line.append(v.slice(at));
+  }
   async function fill(p,box){
     if(box.dataset.state)return;box.dataset.state="loading";
     box.textContent="در حال دریافت متن…";
@@ -227,9 +239,10 @@
         add("➕ شعر کامل",()=>save(p,lines.join("\n"),"full"));
       });
       box.append(el("small","","برای انتخاب، روی مصرع‌ها بزنید."));
-      lines.forEach((v,i)=>{const line=el("div","gm-line",v,()=>{picked.has(i)?picked.delete(i):picked.add(i);line.classList.toggle("on",picked.has(i))});box.append(line)});
+      lines.forEach((v,i)=>{const line=el("div","gm-line",v,()=>{picked.has(i)?picked.delete(i):picked.add(i);line.classList.toggle("on",picked.has(i))});mark(line,v);box.append(line)});
       if(tools){tools.classList.add("gm-tools");box.append(tools)}
       box.dataset.state="done";
+      setTimeout(()=>box.querySelector(".al-hitline")?.scrollIntoView({block:"center",behavior:"smooth"}),100);
     }catch{
       delete box.dataset.state;box.textContent="متن این شعر هنوز ذخیره نشده و دریافتش ممکن نشد. ";
       box.append(el("button","","تلاش دوباره",()=>fill(p,box)));
@@ -705,6 +718,7 @@
       main.textContent="";halt();clearTimeout(auto);tabs.textContent="";
       const terms=find.value.split(/[،,]+/).map(plain).filter(Boolean);
       archives();
+      hits=[...terms,...[...picks.theme].map(plain)];
       // همه‌چیز به‌جز دستگاه
       const base=[];
       for(const p of poems){
@@ -787,6 +801,8 @@
     const body=plain(entry.fullText||entry.text||"");
     return[...new Set(ix.openings.filter(([k])=>body.includes(k)).map(x=>x[1]))];
   };
+  window.atlasMusicFor=async(url,after)=>{try{const ix=await buildIndex(),paths=matches(ix,{url,text:""});
+    if(paths.length&&after.isConnected)after.before(el("button","gm-link","🎵 آواز و موسیقی مرتبط با این شعر",()=>{open(new Set(paths));const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10001}))}catch{}};
   async function link(grid){
     const cards=[...grid.querySelectorAll("article")].filter(a=>!a.dataset.music);
     if(!cards.length)return;

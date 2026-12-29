@@ -15,20 +15,33 @@
     if(window.atlasShareModal)add("ارسال تصویر",()=>{const m=document.getElementById("shareModal");if(m)m.style.zIndex=10001;window.atlasShareModal({id:"x"+id(d.text),kind:"شعر",source:d.title,edition:"",text:d.text,fullText:d.text,traits:[]})});
     if(extra)extra(add,row);else if(window.atlasSave)add("➕ مخزن",()=>window.atlasSave({title:d.title},d.text,"full"));return row;
   };
+  // متن انتخاب‌پذیر: با زدن روی هر مصرع، ابزارها فقط روی انتخاب‌ها کار می‌کنند
+  const lines=(title,verses)=>{const box=document.createElement("div"),picked=new Set();box.className="al-poem";
+    verses.forEach((v,i)=>{const p=document.createElement("p");p.className="al-line";p.textContent=v;p.onclick=()=>p.classList.toggle("on",!picked.delete(i)&&!!picked.add(i));box.append(p)});
+    return{box,d:{title,get text(){return verses.filter((v,i)=>!picked.size||picked.has(i)).join("\n")}}}};
+  const saveBtns=(add,d,all)=>{if(!window.atlasSave)return;add("➕ گزیده‌ها",()=>window.atlasSave({title:d.title},d.text,"excerpts"));add("➕ شعر کامل",()=>window.atlasSave({title:d.title},all,"full"))};
+  // دکمهٔ بازگشت به بالا برای پنجره‌هایی که اسکرول جدا دارند
+  const upFor=box=>{const b=document.createElement("button");let t;b.type="button";b.className="al-up";b.textContent="↑";b.hidden=true;b.setAttribute("aria-label","بازگشت به بالا");b.onclick=()=>t?.scrollTo({top:0,behavior:"smooth"});box.addEventListener("scroll",e=>{t=e.target;b.hidden=t.scrollTop<300},true);box.append(b);return b};
+  const st=document.createElement("style");st.textContent=`.al-line{cursor:pointer;border-radius:8px;margin:2px 0;padding:2px 6px;text-align:center;overflow-wrap:anywhere}.al-line.on{background:var(--accent-soft,#e6efe9);font-weight:700}
+.al-up{position:fixed!important;bottom:84px!important;left:14px!important;z-index:10005;width:46px!important;height:46px;min-height:0;padding:0!important;border-radius:50%!important;background:#2c4a3e!important;color:#fff!important;border:1px solid #b08d57!important;font-size:22px}.al-up[hidden]{display:none!important}
+.gm-extra>button,.gm-extra summary,.atlas-foot .gm-extra button{background:var(--surface,#fffdf9)!important;color:var(--accent,#2c4a3e)!important;border:1px solid var(--gold,#b08d57)!important;border-radius:12px!important;font-weight:700}
+.gm-extra>*,.atlas-foot button,.ganjoor-result-card .atlas-foot button{white-space:normal!important;overflow-wrap:anywhere;max-width:100%;height:auto!important;line-height:1.6}.gm-extra>.gm-link{flex:1 0 100%!important}
+.gm-track>span,.gm-card>strong,.of .row span{min-width:0;overflow-wrap:anywhere}mark.al-hit{background:#ffe766;color:#2a2118;border-radius:4px}.al-hitline{background:#fff6bf!important;color:#2a2118}`;document.head.append(st);
+  window.atlasUp=upFor;window.atlasPick={lines,saveBtns};
   const list=()=>{
     const box=document.createElement("div");box.className="atlas-favs";box.style.cssText="position:fixed;inset:0;z-index:9998;overflow:auto;direction:rtl;padding:14px;background:var(--bg,#f6f3ec);color:var(--text,#1f1d1a)";
     const opened=new Set();
-    const draw=()=>{box.textContent="";const x=document.createElement("button");x.className="small";x.textContent="بستن";x.onclick=()=>box.remove();const h=document.createElement("h2");h.textContent="♥ علاقه‌مندی‌ها";box.append(x,h);
+    const draw=()=>{const up=box.querySelector(":scope>.al-up");box.textContent="";if(up)box.append(up);const x=document.createElement("button");x.className="small";x.textContent="بستن";x.onclick=()=>box.remove();const h=document.createElement("h2");h.textContent="♥ علاقه‌مندی‌ها";box.append(x,h);
       const all=read();if(!all.length)box.append("هنوز چیزی پسند نکرده‌اید.");
       const author=f=>{const p=f.title.split(/ [·»] /);return p[0]==="فال حافظ"?"حافظ":p[0]||"سایر"},groups=new Map();
       for(const f of all){const a=author(f);if(!groups.has(a))groups.set(a,[]);groups.get(a).push(f)}
       const card="background:var(--surface,#fffdf9);border:1px solid var(--border,#dfd7c8);border-radius:14px;padding:12px;margin:8px 0";
       for(const[name,items]of[...groups].sort((a,b)=>a[0].localeCompare(b[0],"fa"))){
         const g=document.createElement("details"),gt=document.createElement("summary");g.style.cssText=card;g.open=opened.has(name);g.ontoggle=()=>g.open?opened.add(name):opened.delete(name);gt.textContent=name+" — "+items.length.toLocaleString("fa-IR")+" پسندیده";g.append(gt);
-        for(const f of items){const d=document.createElement("details"),t=document.createElement("summary"),p=document.createElement("div");d.style.cssText=card;t.textContent=f.text.split("\n")[0].slice(0,50);p.style.cssText="white-space:pre-wrap;text-align:center;line-height:2.2";p.textContent=f.title+"\n\n"+f.text;
-          d.append(t,p,tools(f,(add)=>add("حذف از فهرست",()=>{toggle(f);draw()})));g.append(d)}
+        for(const f of items){const d=document.createElement("details"),t=document.createElement("summary"),v=lines(f.title,f.text.split("\n")),p=v.box;d.style.cssText=card;t.textContent=f.text.split("\n")[0].slice(0,50);p.style.lineHeight="2.2";p.prepend(Object.assign(document.createElement("small"),{textContent:f.title+" — برای انتخاب، روی مصرع‌ها بزنید."}));
+          d.append(t,p,tools(v.d,add=>{saveBtns(add,v.d,f.text);add("حذف از فهرست",()=>{toggle(f);draw()})}),window.atlasPoemTools?.("",f.title,f.text.split("\n"))||"");g.append(d)}
         box.append(g)}};
-    draw();document.body.append(box);
+    draw();document.body.append(box);upFor(box);
   };
   const merge=l=>{if(!Array.isArray(l))return;const all=read(),have=new Set(all.map(f=>f.id));for(const f of l)if(typeof f?.text==="string"){const k=id(f.text);if(!have.has(k)){have.add(k);all.push({id:k,title:String(f.title||""),text:f.text})}}try{localStorage.setItem("atlas_favorites",JSON.stringify(all))}catch{alert("حافظه پر است؛ پسندها وارد نشدند.")}};
   window.atlasFav={bind,tools,list,all:read,merge};
@@ -267,6 +280,9 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
   };
   async function read(x){
     const poems=(await load(x.id)).poems.sort((a,b)=>a.id-b.id).map(m=>({...m,path:m.fullTitle.split(" » ").slice(1,-1).join(" - ").split(" - ").filter(Boolean)}));
+    // دسته‌بندی بر پایهٔ نشانی گنجور تا باب‌ها و بخش‌ها داخل کتاب خودشان باشند
+    const BOOK={golestan:"گلستان",boostan:"بوستان",divan:"دیوان اشعار",mavaez:"مواعظ",masnavi:"مثنوی معنوی",shams:"دیوان شمس",shahname:"شاهنامه"},ORD=Object.values(BOOK);
+    for(const m of poems){const b=BOOK[(m.fullUrl||"").split("/")[2]];if(b)m.path=[b,...m.path.filter(s=>s!==b)]}
     const folder=(path,limit=100)=>{
       screen(path.at(-1)||x.name,path.length?()=>folder(path.slice(0,-1)):home);
       const inside=poems.filter(m=>path.every((s,i)=>m.path[i]===s)),subs=new Map();
@@ -274,28 +290,28 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
         if(!direct)main.append(searchBox(id));
         row("🗑 حذف از گوشی","",async()=>{if(confirm("حذف "+x.name+"؟")){await del(x.id);home()}})}
       for(const m of inside){const s=m.path[path.length];if(s)subs.set(s,(subs.get(s)||0)+1)}
-      for(const[s,n]of subs)row("📖 "+s,fa(n),()=>folder([...path,s]));
+      for(const[s,n]of[...subs].sort((a,b)=>path.length?0:(ORD.indexOf(a[0])+1||99)-(ORD.indexOf(b[0])+1||99)))row("📖 "+s,fa(n),()=>folder([...path,s]));
       const here=inside.filter(m=>m.path.length===path.length);
       here.slice(0,limit).forEach((m,i)=>row(m.title,m.verses[0]?.slice(0,30),()=>poem(here,i,path)));
       if(here.length>limit)row("موارد بیشتر…","",()=>folder(path,limit+200));
     };
     const poem=(list,i,path)=>{
       const m=list[i];screen(m.title,()=>folder(path,i+100));
-      const t=el("div","","poem");t.style.fontSize=size+"px";for(const v of m.verses)t.append(el("p",v));
-      const text=m.fullTitle+"\n\n"+m.verses.join("\n");
-      const copy=()=>navigator.clipboard.writeText(text).then(()=>alert("کپی شد"),()=>alert("کپی نشد"));
+      const v=window.atlasPick.lines(m.fullTitle,m.verses),t=v.box;t.classList.add("poem");t.style.fontSize=size+"px";
+      const text={toString:()=>m.fullTitle+"\n\n"+v.d.text};
+      const copy=()=>navigator.clipboard.writeText(String(text)).then(()=>alert("کپی شد"),()=>alert("کپی نشد"));
       const go=d=>{if(list[i+d])poem(list,i+d,path)};
       const bar=el("div","","bar"),btn=(icon,label,fn,off)=>{const b=el("button",icon,"",fn);b.setAttribute("aria-label",label);b.disabled=!!off;bar.append(b)};
       btn("❯","قبلی",()=>go(-1),!i);
       btn("⧉","کپی",copy);
-      btn("➦","ارسال",()=>navigator.share?navigator.share({text}).catch(()=>{}):copy());
+      btn("➦","ارسال",()=>navigator.share?navigator.share({text:String(text)}).catch(()=>{}):copy());
       btn("A+","بزرگ‌تر",()=>{size+=2;t.style.fontSize=size+"px"});
       btn("A−","کوچک‌تر",()=>{size-=2;t.style.fontSize=size+"px"});
       btn("❮","بعدی",()=>go(1),i>=list.length-1);
       let x0,y0;
       t.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
       t.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*2)go(dx>0?1:-1)};
-      t.style.minHeight="100%";main.append(window.atlasFav.tools({title:m.fullTitle,text:m.verses.join("\n")}),window.atlasPoemTools?.(m.fullUrl,m.fullTitle,m.verses)||"",t);box.querySelector(".bar")?.remove();box.append(bar);
+      t.style.minHeight="100%";main.append(window.atlasFav.tools(v.d,add=>window.atlasPick.saveBtns(add,v.d,m.verses.join("\n"))),window.atlasPoemTools?.(m.fullUrl,m.fullTitle,m.verses)||"",t);box.querySelector(".bar")?.remove();box.append(bar);window.atlasMusicFor?.(m.fullUrl,t);
     };
     folder([]);
   }
@@ -304,7 +320,7 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
   open.onclick=async()=>{box.hidden=false;navigator.storage?.persist?.();
     try{catalog=await(await fetch("epub/list.json")).json();msg.textContent=""}catch{msg.textContent="فهرست دانلود در دسترس نیست."}
     loadPoets().catch(()=>{});home()};
-  document.head.append(css);document.body.append(box);(document.querySelector(".hero-toolbar-right")||document.body).append(open);
+  document.head.append(css);document.body.append(box);window.atlasUp(box);(document.querySelector(".hero-toolbar-right")||document.body).append(open);
   const add=[...document.querySelectorAll("button")].find(b=>b!==open&&/ثبت (شعر|متن)/.test(b.textContent));
   const favBtn=el("button","♥ علاقه‌مندی‌ها","",()=>window.atlasFav.list());
   if(add){open.textContent="+ محتوای آفلاین";const group=el("div");group.style.cssText="display:inline-flex;align-items:stretch;max-width:100%;border:1px solid var(--border,#dfd7c8);border-radius:12px;overflow:hidden;background:var(--surface-2,#efeae0)";
