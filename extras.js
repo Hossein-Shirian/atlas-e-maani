@@ -96,6 +96,5 @@ ${F} button{white-space:normal!important;overflow-wrap:normal!important;word-bre
 .gm-extra>button,.gm-extra>details.gm-rec>summary{box-sizing:border-box;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--gold,#b08d57)!important;border-radius:12px!important;box-shadow:none!important;list-style:none}
 .gm-extra>details.gm-rec>summary::-webkit-details-marker{display:none}
 #entriesGrid .verse-line{cursor:pointer}
-#entriesGrid .verse-line-text{flex:0 1 auto!important}
 #entriesGrid .verse-line.selected-line{background:#fbeec4!important;border-radius:6px}
 `;document.head.append(s)})();

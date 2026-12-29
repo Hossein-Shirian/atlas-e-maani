@@ -1994,7 +1994,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
 <link rel="apple-touch-icon" href="icon-192.png?v=2" />
     <meta name="theme-color" content="#14213d" />
     <script src="offline.js?v=25"></script>
-    <script src="extras.js?v=10"></script>
+    <script src="extras.js?v=11"></script>
     <script src="music.js?v=29"></script>
     <script src="redesign.js?v=8"></script>
     <script src="shajarian.js?v=6"></script>
@@ -4250,6 +4250,23 @@ ${showCopyShare ? `<div class="source-row-btns">
 
         renderPagination(filtered.length);
 
+        const paintPicks = (id) => {
+          const set = selectedVersesByEntry.get(id) || new Set();
+          let card;
+          el("entriesGrid").querySelectorAll("[data-line-select]").forEach((b) => {
+            if (b.dataset.lineSelect !== id) return;
+            card = b.closest("article");
+            const on = set.has(Number(b.dataset.lineIdx));
+            b.classList.toggle("checked", on);
+            b.closest(".verse-line").classList.toggle("selected-line", on);
+          });
+          const bar = card?.querySelector(".verse-selector");
+          if (!bar) return;
+          bar.classList.toggle("open", selectorOpenIds.has(id));
+          const count = bar.querySelector(".muted-note");
+          if (count) count.textContent = set.size.toLocaleString("fa-IR") + " مصرع انتخاب شده";
+        };
+
         el("entriesGrid").querySelectorAll("[data-line-select]").forEach((lineEl) => {
           lineEl.onclick = (ev) => {
             ev.stopPropagation();
@@ -4265,7 +4282,7 @@ ${showCopyShare ? `<div class="source-row-btns">
             if (set.has(idx)) set.delete(idx);
             else set.add(idx);
             selectedVersesByEntry.set(id, set);
-            renderEntries();
+            paintPicks(id);
           };
         });
 
@@ -4273,7 +4290,7 @@ ${showCopyShare ? `<div class="source-row-btns">
           btn.onclick = () => {
             const id = btn.dataset.closeSelector;
             selectorOpenIds.delete(id);
-            renderEntries();
+            paintPicks(id);
           };
         });
 
@@ -4315,9 +4332,11 @@ ${showCopyShare ? `<div class="source-row-btns">
               beyt.forEach((n) => (all ? set.delete(n) : set.add(n)));
               selectedVersesByEntry.set(id, set);
               selectorOpenIds.add(id);
-              renderEntries();
+              paintPicks(id);
               return;
             }
+            // بین مصرع‌ها شعر بسته نمی‌شود
+            if (expandedIds.has(box.dataset.toggleVerse) && ev.target.closest(".verse-lines")) return;
             toggleCardExpand(box.dataset.toggleVerse);
           };
         });
@@ -4327,7 +4346,8 @@ ${showCopyShare ? `<div class="source-row-btns">
           const id = box.dataset.toggleVerse;
           box.closest("article").onclick = (ev) => {
             if (!expandedIds.has(id) || String(window.getSelection())) return;
-            if (ev.target.closest("button, a, input, select, textarea, label, summary, details, iframe, audio, .verse-wrap, .verse-selector")) return;
+            if (ev.clientY >= box.getBoundingClientRect().top) return;
+            if (ev.target.closest("button, a, input, select, textarea, label, summary, details")) return;
             toggleCardExpand(id);
           };
         });
@@ -4359,7 +4379,7 @@ ${showCopyShare ? `<div class="source-row-btns">
             if (!item) return;
             const { lines } = splitPoemSections(item);
             selectedVersesByEntry.set(id, new Set(lines.map((_, i) => i)));
-            renderEntries();
+            paintPicks(id);
           };
         });
 
@@ -4367,7 +4387,7 @@ ${showCopyShare ? `<div class="source-row-btns">
           btn.onclick = () => {
             const id = btn.dataset.selectNone;
             selectedVersesByEntry.set(id, new Set());
-            renderEntries();
+            paintPicks(id);
           };
         });
 
