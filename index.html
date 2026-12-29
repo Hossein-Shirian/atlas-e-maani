@@ -1994,7 +1994,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
 <link rel="apple-touch-icon" href="icon-192.png?v=2" />
     <meta name="theme-color" content="#14213d" />
     <script src="offline.js?v=25"></script>
-    <script src="extras.js?v=9"></script>
+    <script src="extras.js?v=10"></script>
     <script src="music.js?v=29"></script>
     <script src="redesign.js?v=8"></script>
     <script src="shajarian.js?v=6"></script>
@@ -4301,12 +4301,12 @@ ${showCopyShare ? `<div class="source-row-btns">
         el("entriesGrid").querySelectorAll("[data-toggle-verse]").forEach((box) => {
           box.onclick = (ev) => {
             if (ev.target.closest("[data-line-select]")) return;
-            const row = ev.target.closest(".verse-line");
+            const row = ev.target.closest(".verse-line-text")?.closest(".verse-line");
             const pick = row && row.querySelector("[data-line-select]");
             if (pick) {
               const id = pick.dataset.lineSelect;
               const i = Number(pick.dataset.lineIdx);
-              const item = ganjoorState.entries.find((x) => x.id === id);
+              const item = entries.find((x) => x.id === id);
               if (!item) return;
               const { lines } = splitPoemSections(item);
               const beyt = lines[i].includes("   /   ") ? [i] : [i - (i % 2), i - (i % 2) + 1].filter((n) => n < lines.length);
@@ -4319,6 +4319,16 @@ ${showCopyShare ? `<div class="source-row-btns">
               return;
             }
             toggleCardExpand(box.dataset.toggleVerse);
+          };
+        });
+
+        // لمس حاشیه و جای خالی کارتِ باز، آن را می‌بندد
+        el("entriesGrid").querySelectorAll("[data-toggle-verse]").forEach((box) => {
+          const id = box.dataset.toggleVerse;
+          box.closest("article").onclick = (ev) => {
+            if (!expandedIds.has(id) || String(window.getSelection())) return;
+            if (ev.target.closest("button, a, input, select, textarea, label, summary, details, iframe, audio, .verse-wrap, .verse-selector")) return;
+            toggleCardExpand(id);
           };
         });
 
@@ -4345,7 +4355,7 @@ ${showCopyShare ? `<div class="source-row-btns">
         el("entriesGrid").querySelectorAll("[data-select-all]").forEach((btn) => {
           btn.onclick = () => {
             const id = btn.dataset.selectAll;
-            const item = ganjoorState.entries.find((x) => x.id === id);
+            const item = entries.find((x) => x.id === id);
             if (!item) return;
             const { lines } = splitPoemSections(item);
             selectedVersesByEntry.set(id, new Set(lines.map((_, i) => i)));
