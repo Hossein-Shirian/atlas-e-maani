@@ -438,7 +438,7 @@
     row.append(el("button","","🎙 خوانش من",()=>myVoice(key,name,lines)),el("button","","📝 یادداشت",()=>noteBox(key,name,lines)));
     if(path){const d=el("details","gm-card gm-rec");d.append(el("summary","","🎧 خوانش‌های گنجور"));d.ontoggle=()=>{if(d.open&&!d.dataset.done){d.dataset.done=1;poemRecitations(path,name,d)}};row.append(d)}return row};
   window.atlasReplay=x=>x.info?view(x.url,{info:x.info,url:x.url},[]):recite({mp3:x.url,title:x.poem,artist:x.artist});
-  window.atlasSave=save;window.atlasPoemTools=(url,name,lines)=>tools(url?poemPath(url):"",name,lines);
+  window.atlasSave=save;window.atlasMyReads=()=>myList();window.atlasPoemTools=(url,name,lines)=>tools(url?poemPath(url):"",name,lines);
 
   // شاعران و نویسندگان؛ پاسخ‌ها برای استفادهٔ بدون اینترنت نگه داشته می‌شوند
   const cached=async u=>{let d=await kvGet("c:"+u);if(d)return d;d=await getJson(API+u);kvPut("c:"+u,d).catch(()=>{});return d};
@@ -537,12 +537,12 @@
    const liked=x=>+window.atlasReciters.has(x.artist);list=[...list].sort((a,b)=>liked(b)-liked(a));
     msg.textContent=list.length?"":"خوانشی دریافت نشد.";if(!list.length)delete box.dataset.done;
     for(const x of list){
-      const row=el("div","gm-track"),own=saved.find(y=>y.id===x.id),url=String(x.mp3||"").replace(/^http:/i,"https:");let blob=own?.blob;
-      const dl=el("button","",blob?"✓ ذخیره":"⬇ ذخیره",async()=>{dl.disabled=true;dl.textContent="…";
-        try{const r=await fetch(url);if(!r.ok)throw 0;blob=await r.blob();await kvPut("dl:"+x.id,{id:x.id,path,title:name,artist:x.artist,blob});dl.textContent="✓ ذخیره"}
-        catch{dl.textContent="ذخیره نشد";dl.disabled=false}});
+      const row=el("div","gm-track gm-rc"),own=saved.find(y=>y.id===x.id),url=String(x.mp3||"").replace(/^http:/i,"https:");let blob=own?.blob;
+      const dl=el("button","",blob?"✓":"⬇",async()=>{dl.disabled=true;dl.textContent="…";
+        try{const r=await fetch(url);if(!r.ok)throw 0;blob=await r.blob();await kvPut("dl:"+x.id,{id:x.id,path,title:name,artist:x.artist,blob});dl.textContent="✓"}
+        catch{dl.textContent="⚠";dl.disabled=false}});
       dl.disabled=!!blob;
-      row.append(window.atlasReciters.heart(x.artist,()=>window.atlasReciters.has(x.artist)&&box.querySelector(".gm-track")?.before(row)),el("span","",x.artist),el("button","gm-play","▶",()=>recite({id:x.id,artist:x.artist,title:name,url:path,mp3:blob?URL.createObjectURL(blob):url})),dl);box.append(row);
+      dl.title="ذخیره";row.append(el("span","",x.artist),dl,el("button","gm-play","▶",()=>recite({id:x.id,artist:x.artist,title:name,url:path,mp3:blob?URL.createObjectURL(blob):url})),window.atlasReciters.heart(x.artist,()=>window.atlasReciters.has(x.artist)&&box.querySelector(".gm-track")?.before(row)));box.append(row);
     }
   }
 
@@ -586,7 +586,7 @@
     const panel=el("div"),tabs=el("div"),arcs=el("div"),reading=el("div");
     const renew=el("button","","🔄 به‌روزرسانی فهرست موسیقی از گنجور",async()=>{renew.disabled=true;renew.textContent="در حال دریافت…";try{await fetchList(true);index=null;box.remove();open()}catch{renew.disabled=false;renew.textContent="نشد؛ دوباره بزنید (داده‌های قبلی محفوظ است)"}});
     const status=el("p","gm-status");
-    box.append(head,window.atlasMusicTop(renew,myList),el("button","","⭐ خوانندهٔ مورد علاقهٔ من",()=>window.atlasShajarian(box)),status,arcs,find,panel,tabs,msg,keep,note,main,reading);
+    box.append(head,window.atlasMusicTop(renew,myList,()=>window.atlasShajarian(box)),status,arcs,find,panel,tabs,msg,keep,note,main,reading);
     upButton(box);document.body.append(box);
     let poems=[],shown=[],timer,auto,job=0,running=false;
     keep.hidden=true;navigator.storage?.persist?.();

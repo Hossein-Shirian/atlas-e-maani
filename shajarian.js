@@ -10,19 +10,20 @@ window.atlasShajarian=async music=>{
   const view=(title,back,...nodes)=>{c.textContent="";c.append(el("button","","→ بازگشت",back),el("h3","",title),...nodes);o.scrollTop=0;pop?.remove()};
   const icon={آواز:"🎤",تصنیف:"🎶",ساز:"🎻"},fa=n=>n.toLocaleString("fa-IR");
   const label=a=>a.cat==="رادیو"?"برنامهٔ رادیویی":a.cat==="تک"?"قطعه":"آلبوم";
-  const home=()=>view("خوانندهٔ مورد علاقهٔ من",()=>o.remove(),el("button","","🎙 محمدرضا شجریان · استاد آواز ایران",singer));
-  let order="year",query="",opened=new Set();
+  const home=()=>view("خوانندهٔ مورد علاقهٔ من",()=>o.remove(),el("button","","🎙 محمدرضا شجریان · استاد آواز ایران",()=>pick(false)),el("button","","🎙 همایون شجریان",()=>pick(true)));
+  let order="year",query="",opened=new Set(),son=false;
+  const pick=v=>{son=v;query="";opened=new Set(v?["همایون"]:[]);singer()};
   const singer=()=>{const f=el("input"),bar=el("div"),list=el("div");f.type="search";f.value=query;f.placeholder="آلبوم، قطعه، شاعر، دستگاه یا بخشی از شعر";f.style.cssText="width:100%;font:inherit;padding:8px";bar.style.cssText="display:flex;gap:6px";
     const draw=()=>{query=f.value.trim();list.textContent="";bar.textContent="";
       for(const[k,n]of[["year","بر اساس سال اجرا"],["abc","بر اساس الفبا"]])bar.append(el("button",order===k?"on":"",n,()=>{order=k;draw()}));
-      for(const[cat,name]of[["آلبوم","💿 آلبوم‌ها"],["سایر","📀 سایر آثار و کنسرت‌ها"],["تک","🎵 تک‌اجراها"],["رادیو","📻 برنامه‌های رادیویی (گل‌ها)"],["خصوصی","🏠 اجراهای خصوصی"],["همایون","👤 آثار همایون شجریان"]]){
+      for(const[cat,name]of[["آلبوم","💿 آلبوم‌ها"],["سایر","📀 سایر آثار و کنسرت‌ها"],["تک","🎵 تک‌اجراها"],["رادیو","📻 برنامه‌های رادیویی (گل‌ها)"],["خصوصی","🏠 اجراهای خصوصی"],["همایون","💿 آثار"]].filter(c=>(c[0]==="همایون")===son)){
         const hit=data.filter(a=>a.cat===cat&&(!query||[a.name,...Object.values(a.meta),...a.tracks.flatMap(t=>[t.title,t.poet,...t.lines.map(l=>l.join(" "))])].join(" ").includes(query)));
         const year=a=>+a.meta["سال اجرا"]||9999;hit.sort((x,y)=>(order==="year"&&year(x)-year(y))||x.name.localeCompare(y.name,"fa"));
         const g=el("details"),h=el("summary","",name+" ("+fa(hit.length)+")");g.append(h);g.open=opened.has(cat)||(!!query&&hit.length>0);h.onclick=()=>g.open?opened.delete(cat):opened.add(cat);
         for(const a of hit){const b=el("button","",a.name,()=>album(a)),info=[a.meta["سال اجرا"],a.meta["دستگاه"],fa(a.tracks.length)+" قطعه"].filter(Boolean);b.append(el("small","",info.join(" · ")));g.append(b)}
         if(cat==="خصوصی")g.append(el("small","","در فایل PDF اجرای خصوصی ثبت نشده است."));
         list.append(g)}};
-    f.oninput=draw;view("آثار استاد",home,f,bar,list);draw()};
+    f.oninput=draw;view(son?"همایون شجریان":"آثار استاد",home,f,bar,list);draw()};
   const album=a=>{const who=a.meta["آهنگساز"],count=["آواز","تصنیف","ساز"].map(k=>[k,a.tracks.filter(t=>t.kind.includes(k)).length]).filter(x=>x[1]).map(([k,n])=>icon[k]+" "+fa(n)+" "+k);
     view(label(a)+": "+a.name,singer,...[a.meta["دستگاه"]&&"دستگاه و آواز: "+a.meta["دستگاه"],who&&"آهنگساز: "+who,a.meta["سال اجرا"]&&"سال اجرا: "+a.meta["سال اجرا"],a.meta["سال انتشار"]&&"سال انتشار: "+a.meta["سال انتشار"],count.join("  ")].filter(Boolean).map(x=>el("small","",x)),
       ...a.tracks.map(t=>{const b=el("button","",(icon[t.kind]||"🎵")+" "+t.kind+": "+t.title+(t.lines.length?" 📜":""),()=>track(a,t));if(t.poet)b.append(el("small","","کلام: "+t.poet));if(t.lines[0])b.append(el("small","",t.lines[0][0]+" …"));return b}))};

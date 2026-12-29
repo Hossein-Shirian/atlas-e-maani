@@ -15,10 +15,10 @@ function favs(){const o=el("div","rd-sheet"),c=el("div"),list=Object.values(read
   c.append(el("strong","","علاقه‌مندی‌های موسیقی"));if(!list.length)c.append(el("p","","هنوز موسیقی‌ای نپسندیده‌اید."));
   for(const x of list){c.append(el("button","","▶ "+x.title,()=>{o.remove();window.atlasReplay(x)}));if(x.note)c.append(el("small","",x.note))}
   c.append(el("button","","بستن",()=>o.remove()));o.append(c);document.body.append(o)}
-window.atlasMusicTop=(renew,myList)=>{const wrap=el("div"),about=el("div","rd-about");about.hidden=true;
+window.atlasMusicTop=(renew,myList,singer)=>{const wrap=el("div"),about=el("div","rd-about");about.hidden=true;
   about.append(el("p","","آوازها، ترانه‌ها و خوانش‌هایی که در گنجور ثبت شده‌اند. صدا از سایت هر آرشیو پخش می‌شود."),renew);
   const nav=el("div","rd-tools");for(const[i,t,f]of[["♥","علاقه‌مندی‌ها",favs],["🎧","خوانش‌های من",myList],["🔄","به‌روزرسانی",()=>{about.hidden=!about.hidden}]]){const b=el("button","","",f);b.append(el("b","",i),el("span","",t));nav.append(b)}
-  wrap.append(el("p","rd-lead","دسترسی به گنجینهٔ شنیداری و آوازی ادبیات فارسی"),nav,about);return wrap};
+  const sb=el("button","","",singer);sb.innerHTML='<b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9C6 1 18 1 17.5 9M7 9c0 10 10 10 10 0M7.5 10h3.5v2H8zM13 10h3.5L16 12h-3zM11 10.5h2M10.5 15q1.5 1.5 3 0M4 23c1-5 5-5 8-3 3-2 7-2 8 3"/></svg></b><span>خوانندهٔ محبوب من</span>';nav.insertBefore(sb,nav.children[2]);wrap.append(el("p","rd-lead","دسترسی به گنجینهٔ شنیداری و آوازی ادبیات فارسی"),nav,about);return wrap};
 
 addEventListener("DOMContentLoaded",()=>{
   const css=el("style");css.textContent=`
@@ -47,7 +47,7 @@ body:not(.rd-personal):not(.rd-search) #rdMore{display:none}#rdPersonal{position
   const tidy=()=>{for(const a of document.querySelectorAll("#entriesGrid article,.card")){const foot=a.querySelector(".atlas-foot");if(!foot)continue;
       for(const x of a.querySelectorAll(":scope > details.more,:scope > .card-actions,:scope > * > details.more,:scope > * > .card-actions"))foot.append(x);
       for(const b of a.querySelectorAll(".gm-extra button"))if(b.textContent.includes("یادداشت"))foot.append(b)}
-    for(const x of document.querySelectorAll(".gm-extra")){const link=x.parentElement.querySelector(":scope > .gm-link");if(link){link.textContent="🎵 آواز و موسیقی";x.append(link)}}
+    for(const x of document.querySelectorAll(".gm-extra")){const link=x.parentElement.querySelector(":scope > .gm-link");if(link){link.textContent="🎵 آواز و موسیقی مرتبط با این شعر";x.append(link)}}
     for(const a of document.querySelectorAll("article.ganjoor-result-card")){const line=a.querySelector(".tags"),meta=a.querySelector(".source-meta"),btns=a.querySelector(".source-row-btns");
       if(line&&meta&&meta.parentElement!==line){line.classList.add("rd-line");for(const t of line.querySelectorAll(".tag-btn"))if(t.textContent.trim()==="گنجور")t.classList.add("rd-dup");
         const badges=a.querySelector(".ganjoor-badge-row");if(badges)line.prepend(badges);line.append(meta)}
@@ -56,7 +56,7 @@ body:not(.rd-personal):not(.rd-search) #rdMore{display:none}#rdPersonal{position
   setTimeout(()=>{const p=$("rdPersonal"),back=$("rdBack");if(!p||!back)return;
     const all=[...p.children],menu=el("div","rd-row");menu.hidden=true;
     const names=["ثبت شعر","مخزن شخصی را وارد کنید (JSON)","مخزن شخصی را ذخیره کنید (JSON)","ساخت کتاب"];all.forEach((b,i)=>{if(i){b.textContent=names[i];menu.append(b)}});
-    p.append(el("button","","⚙ تنظیمات مخزن شخصی",()=>{menu.hidden=!menu.hidden}),menu);
+    const mr=el("button","","",()=>window.atlasMyReads?.());mr.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="vertical-align:middle"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8"/></svg> خوانش‌های من';p.append(mr);p.append(el("button","","⚙ تنظیمات مخزن شخصی",()=>{menu.hidden=!menu.hidden}),menu);
     document.body.classList.add("rd-more")},50);
 });
 })();
