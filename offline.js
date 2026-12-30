@@ -278,7 +278,7 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
     for(const c of todo){if(stop)break;msg.textContent=fa(++n)+" از "+fa(todo.length)+": "+c.name;try{await get(c)}catch{bad++}}
     busy=false;all.textContent="دانلود همه";msg.textContent=(stop?"متوقف شد.":"تمام شد.")+(bad?" "+fa(bad)+" مورد ناموفق؛ دوباره بزنید.":"");if(!find.hidden)home();
   };
-  async function read(x){
+  async function read(x,target){
     const poems=(await load(x.id)).poems.sort((a,b)=>a.id-b.id).map(m=>({...m,path:m.fullTitle.split(" » ").slice(1,-1).join(" - ").split(" - ").filter(Boolean)}));
     // دسته‌بندی بر پایهٔ نشانی گنجور تا باب‌ها و بخش‌ها داخل کتاب خودشان باشند
     const BOOK={golestan:"گلستان",boostan:"بوستان",divan:"دیوان اشعار",mavaez:"مواعظ",masnavi:"مثنوی معنوی",shams:"دیوان شمس",shahname:"شاهنامه"},ORD=Object.values(BOOK);
@@ -313,10 +313,11 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
       t.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*2)go(dx>0?1:-1)};
       t.style.minHeight="100%";main.append(window.atlasFav.tools(v.d,add=>window.atlasPick.saveBtns(add,v.d,m.verses.join("\n"))),window.atlasPoemTools?.(m.fullUrl,m.fullTitle,m.verses)||"",t);box.querySelector(".bar")?.remove();box.append(bar);window.atlasMusicFor?.(m.fullUrl,t,v.d);
     };
-    folder([]);
+    const clean=u=>String(u||"").replace(/^https?:\/\/[^/]+/,"").replace(/\/+$/,""),m=target&&poems.find(y=>clean(y.fullUrl)===clean(target));
+    if(m){const here=poems.filter(y=>y.path.join("/")===m.path.join("/"));poem(here,here.indexOf(m),m.path)}else folder([]);
   }
   find.oninput=()=>{page=0;home()};window.atlasOpenLib=()=>{direct=false;open.click()};
-  window.atlasOpenPoet=async c=>{const find1=async()=>(await metas()).find(p=>key(p.name)===key(c.name));const p=await find1()||await window.atlasLib.grab(c);direct=true;box.hidden=false;find.hidden=all.hidden=msg.hidden=true;await read(p)};open.style.display="none";
+  window.atlasOpenPoet=async(c,url)=>{const find1=async()=>(await metas()).find(p=>key(p.name)===key(c.name));const p=await find1()||await window.atlasLib.grab(c.file?c:(await catalog()||[]).find(x=>key(x.name)===key(c.name)));direct=true;box.hidden=false;find.hidden=all.hidden=msg.hidden=true;await read(p,url);if(url)box.animate?.([{opacity:0,transform:"translateY(24px)"},{opacity:1,transform:"none"}],{duration:450,easing:"ease-out"})};open.style.display="none";
   open.onclick=async()=>{box.hidden=false;navigator.storage?.persist?.();
     try{catalog=await(await fetch("epub/list.json")).json();msg.textContent=""}catch{msg.textContent="فهرست دانلود در دسترس نیست."}
     loadPoets().catch(()=>{});home()};
