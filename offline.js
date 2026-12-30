@@ -27,9 +27,32 @@
 .gm-extra>button,.gm-extra summary,.atlas-foot .gm-extra button{background:var(--surface,#fffdf9)!important;color:var(--accent,#2c4a3e)!important;border:1px solid var(--gold,#b08d57)!important;border-radius:12px!important;font-weight:700}
 .gm-extra>*,.atlas-foot button,.ganjoor-result-card .atlas-foot button{white-space:normal!important;overflow-wrap:anywhere;max-width:100%;height:auto!important;line-height:1.6}.gm-extra>.gm-link{flex:1 0 100%!important}
 .gm-track>span,.gm-card>strong,.of .row span{min-width:0;overflow-wrap:anywhere}mark.al-hit{background:#ffe766;color:#2a2118;border-radius:4px}.al-hitline{background:#fff6bf!important;color:#2a2118}`;document.head.append(st);
+  st.textContent+=`
+.al-fav .al-acts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important}
+.al-fav .al-acts button,.al-fav .gm-extra button,.al-fav .gm-rec>summary,.al-fav .gm-link{font:12px/1.6 Vazirmatn,sans-serif!important;min-height:34px!important;height:auto!important;margin:0!important;padding:4px 6px!important;border-radius:10px!important;border:1px solid var(--border,#dfd7c8)!important;background:var(--surface,#fffdf9)!important;box-shadow:none!important}
+.al-fav .gm-extra{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.al-fav .gm-extra>button{flex:1}.al-fav .gm-rec{margin:0 0 6px;padding:0;border:0;box-shadow:none}.al-fav .gm-rec>summary{text-align:center}.al-fav .gm-link{display:block;width:100%;text-align:center;margin-bottom:6px!important}`;
   window.atlasUp=upFor;window.atlasPick={lines,saveBtns};
+  // نشانی گنجور شعرِ پسندیده: اول از آثار دانلودشده، وگرنه از جست‌وجوی گنجور
+  const bare=s=>String(s).replace(/[^\p{L}\p{N}]/gu,"");
+  const findUrl=async f=>{
+    const line=f.text.split("\n")[0];
+    try{const L=window.atlasLib,poet=bare(f.title.split(/ [·»] /)[0]);
+      for(const m of await L.metas()){if(bare(m.name)!==poet||!L.load)continue;
+        const q=(await L.load(m.id)).poems.find(q=>bare(q.fullTitle)===bare(f.title));if(q)return q.fullUrl}}catch{}
+    // XHR تا روی نتایج و دسته‌های صفحهٔ جست‌وجو اثر نگذارد
+    return new Promise(done=>{const x=new XMLHttpRequest();x.open("GET","https://api.ganjoor.net/api/ganjoor/poems/search?pageNumber=1&pageSize=20&term="+encodeURIComponent(line));x.timeout=15000;
+      x.onload=()=>{try{const d=JSON.parse(x.responseText);done((d.items||d).find(i=>bare(i.fullTitle)===bare(f.title))?.fullUrl||"")}catch{done("")}};
+      x.onerror=x.ontimeout=()=>done("");x.send()})};
+  const links=async(d,f,data)=>{
+    const wrap=document.createElement("div"),end=document.createElement("span");wrap.textContent="در حال یافتن خوانش‌ها…";d.append(wrap);
+    const url=await findUrl(f);wrap.textContent="";
+    const rec=url&&window.atlasPoemTools?.(url,f.title,f.text.split("\n")).querySelector(".gm-rec");
+    if(rec)wrap.append(rec);else wrap.append(Object.assign(document.createElement("small"),{textContent:"خوانش گنجور برای این شعر پیدا نشد (یا اینترنت قطع است)."}));
+    wrap.append(end);if(url)await window.atlasMusicFor?.(url,end,data);
+    if(!wrap.querySelector(".gm-link")){const b=document.createElement("button");b.type="button";b.className="gm-link";b.textContent="🎵 رفتن به شعر و موسیقی";b.onclick=()=>{document.querySelector(".gm-home button")?.click();const w=[...document.querySelectorAll(".gm:not(.gm-view)")].pop();if(w)w.style.zIndex=10001};end.before(b)}
+  };
   const list=()=>{
-    const box=document.createElement("div");box.className="atlas-favs";box.style.cssText="position:fixed;inset:0;z-index:9998;overflow:auto;direction:rtl;padding:14px;background:var(--bg,#f6f3ec);color:var(--text,#1f1d1a)";
+    const box=document.createElement("div");box.className="atlas-favs al-fav";box.style.cssText="position:fixed;inset:0;z-index:9998;overflow:auto;direction:rtl;padding:14px;background:var(--bg,#f6f3ec);color:var(--text,#1f1d1a)";
     const opened=new Set();
     const draw=()=>{const up=box.querySelector(":scope>.al-up");box.textContent="";if(up)box.append(up);const x=document.createElement("button");x.className="small";x.textContent="بستن";x.onclick=()=>box.remove();const h=document.createElement("h2");h.textContent="♥ علاقه‌مندی‌ها";box.append(x,h);
       const all=read();if(!all.length)box.append("هنوز چیزی پسند نکرده‌اید.");
@@ -39,7 +62,7 @@
       for(const[name,items]of[...groups].sort((a,b)=>a[0].localeCompare(b[0],"fa"))){
         const g=document.createElement("details"),gt=document.createElement("summary");g.style.cssText=card;g.open=opened.has(name);g.ontoggle=()=>g.open?opened.add(name):opened.delete(name);gt.textContent=name+" — "+items.length.toLocaleString("fa-IR")+" پسندیده";g.append(gt);
         for(const f of items){const d=document.createElement("details"),t=document.createElement("summary"),v=lines(f.title,f.text.split("\n")),p=v.box;d.style.cssText=card;t.textContent=f.text.split("\n")[0].slice(0,50);p.style.lineHeight="2.2";p.prepend(Object.assign(document.createElement("small"),{textContent:f.title+" — برای انتخاب، روی مصرع‌ها بزنید."}));
-          d.append(t,p,tools(v.d,add=>{saveBtns(add,v.d,f.text);add("حذف از فهرست",()=>{toggle(f);draw()})}),window.atlasPoemTools?.("",f.title,f.text.split("\n"))||"");g.append(d)}
+          const acts=tools(v.d,add=>{saveBtns(add,v.d,f.text);add("حذف از فهرست",()=>{toggle(f);draw()})});acts.className="al-acts";d.append(t,p,acts,window.atlasPoemTools?.("",f.title,f.text.split("\n"))||"");d.addEventListener("toggle",()=>{if(d.open&&!d.dataset.links){d.dataset.links=1;links(d,f,v.d)}});g.append(d)}
         box.append(g)}};
     draw();document.body.append(box);upFor(box);
   };
