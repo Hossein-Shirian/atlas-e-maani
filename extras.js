@@ -57,7 +57,7 @@ body:not(.rd-personal):not(.rd-search) #rdMore{display:none}#rdPersonal{position
   let wait;new MutationObserver(()=>{clearTimeout(wait);wait=setTimeout(tidy,120)}).observe(document.body,{childList:true,subtree:true});
   setTimeout(()=>{const p=$("rdPersonal"),back=$("rdBack");if(!p||!back)return;
     const all=[...p.children],menu=el("div","rd-row");menu.hidden=true;
-    const names=["ثبت شعر","مخزن شخصی را وارد کنید (JSON)","مخزن شخصی را ذخیره کنید (JSON)","ساخت کتاب"];all.forEach((b,i)=>{if(i){b.textContent=names[i];menu.append(b)}});
+    all.forEach((b,i)=>{if(i)menu.append(b)});
     const mr=el("button","","",()=>window.atlasMyReads?.());mr.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="vertical-align:middle"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8"/></svg> خوانش‌های من';p.append(mr);p.append(el("button","","⚙ تنظیمات مخزن شخصی",()=>{menu.hidden=!menu.hidden}),menu);
     document.body.classList.add("rd-more")},50);
 });

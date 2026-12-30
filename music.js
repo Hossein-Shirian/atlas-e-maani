@@ -476,7 +476,7 @@
         msg.textContent="فایل MP3 در پوشهٔ دانلودها (Download) ذخیره شد."}catch{msg.textContent="ساخت MP3 انجام نشد."}});
     box.append(save3,el("strong","",name),audio,msg,el("small","","هنگام ضبط، در آغاز هر مصرع دکمهٔ «شروع مصرع» یا خود آن مصرع را بزنید."),poem,el("p","","یا انتخاب فایل ضبط‌شده از گوشی (بعد «زمان‌بندی» را بزنید):"),pick,del,bar);
     const show=async()=>{const v=await voice("readonly",s=>s.get(key));data=v instanceof Blob?{blob:v}:v;audio.hidden=del.hidden=time.hidden=!data;if(audio.src)URL.revokeObjectURL(audio.src);if(data)audio.src=URL.createObjectURL(data.blob);else audio.removeAttribute("src");shown=data?.lines||lines;paint();label()};
-    const put=async v=>{await voice("readwrite",s=>s.put({...v,name},key));navigator.storage?.persist?.();msg.textContent="ذخیره شد.";await show()};
+    const put=async v=>{await voice("readwrite",s=>s.put({...v,name},key));navigator.storage?.persist?.();msg.textContent="ذخیره شد.";await show();window.atlasBackup?.recorded()};
     const save=async v=>{try{if(data&&!confirm("خوانش قبلی جایگزین شود؟"))return;await put(v)}catch{msg.textContent="ذخیره نشد؛ شاید حافظه پر است."}};
     audio.ontimeupdate=()=>{if(marks||!data?.marks)return;let n=-1,best=-1;data.marks.forEach((m,i)=>{if(m!=null&&m<=audio.currentTime*1000&&m>best){best=m;n=i}});light(n)};
     time.onclick=async()=>{
