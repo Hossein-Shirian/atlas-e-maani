@@ -1994,13 +1994,13 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
 <link rel="apple-touch-icon" href="icon-192.png?v=2" />
     <meta name="theme-color" content="#14213d" />
     <script src="crumbs.js?v=3"></script>
-    <script src="offline.js?v=31"></script>
+    <script src="offline.js?v=32"></script>
     <script src="extras.js?v=16"></script>
-    <script src="music.js?v=38"></script>
-    <script src="redesign.js?v=9"></script>
+    <script src="backup.js?v=1"></script>
+    <script src="music.js?v=39"></script>
+    <script src="redesign.js?v=10"></script>
     <script src="shajarian.js?v=7"></script>
-    <script src="podcasts.js?v=4"></script>
-    <script src="navaak.js?v=2"></script>
+    <script src="podcasts.js?v=5"></script>
   <style>.atlas-foot{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;width:100%;overflow-x:auto}.atlas-foot>*{flex:0 0 auto;flex-wrap:nowrap}.atlas-foot .ganjoor-badge-row{flex-wrap:nowrap}.atlas-foot button,.atlas-foot span{white-space:nowrap;font-size:12px;padding:4px 8px;min-height:0}</style>
   <style>
 .smart-hint{font-size:.62rem!important;margin-top:2px!important;line-height:1.6}
@@ -2023,7 +2023,7 @@ body.rd-home .container,body.rd-personal .container{padding-bottom:56px}
         <span id="updateBannerText">نسخهٔ جدید «اطلس معانی» آماده است.</span>
       </div>
       <div class="update-banner-actions">
-        <button type="button" class="small update-apply" id="applyUpdateBtn">آخرین نسخه را اعمال کنید</button>
+        <button type="button" class="small update-apply" id="applyUpdateBtn">متوجه شدم</button>
       </div>
     </div>
     <div class="container">
@@ -5701,45 +5701,21 @@ el("ganjoorSearchBtn").onclick = () => searchGanjoor();
       };
 
       /* بررسی نسخه و نمایش نوار به‌روزرسانی در بالای صفحه */
-      const APP_VERSION = "2026.12.28.4";
+      const APP_VERSION = "2026.12.30.1";
       const VERSION_STORAGE_KEY = "atlas_e_maani_version";
       function checkAppUpdate() {
         const banner = el("updateBanner");
         const applyBtn = el("applyUpdateBtn");
         if (!banner || !applyBtn) return;
 
-        const savedVersion = localStorage.getItem(VERSION_STORAGE_KEY);
-        if (savedVersion !== APP_VERSION) {
-          el("updateBannerText").textContent = "نسخهٔ جدید «اطلس معانی» آماده است.";
-          banner.classList.add("show");
-        }
+        const save = () => { try { localStorage.setItem(VERSION_STORAGE_KEY, APP_VERSION); } catch {} };
+        let savedVersion = null;
+        try { savedVersion = localStorage.getItem(VERSION_STORAGE_KEY); } catch {}
+        if (!savedVersion) save();
+        else if (savedVersion !== APP_VERSION) banner.classList.add("show");
 
-        if (location.protocol === "http:" || location.protocol === "https:") {
-          fetch(location.href.split("#")[0], { method: "HEAD", cache: "no-store" })
-            .then((res) => {
-              const serverTag = res.headers.get("etag") || res.headers.get("last-modified");
-              const lastTagKey = "atlas_e_maani_server_tag";
-              const prevTag = localStorage.getItem(lastTagKey);
-              if (serverTag) {
-                if (prevTag && prevTag !== serverTag) {
-                  el("updateBannerText").textContent = "نسخهٔ جدید سایت منتشر شده است.";
-                  banner.classList.add("show");
-                }
-                localStorage.setItem(lastTagKey, serverTag);
-              }
-            })
-            .catch(() => {});
-        }
-
-        applyBtn.onclick = () => {
-          localStorage.setItem(VERSION_STORAGE_KEY, APP_VERSION);
-          banner.classList.remove("show");
-          if ("caches" in window) {
-            caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).finally(() => location.reload());
-          } else {
-            location.reload();
-          }
-        };
+        banner.style.cursor = "pointer";
+        banner.onclick = () => { save(); banner.classList.remove("show"); };
       }
 
       window.atlasEntry = (id) => [...ganjoorState.entries, ...state.entries].find((x) => x.id === id);

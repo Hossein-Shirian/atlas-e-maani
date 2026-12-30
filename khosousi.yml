@@ -1,0 +1,32 @@
+name: khosousi-youtube
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -U yt-dlp
+      - name: Build khosousi.json
+        run: |
+          yt-dlp --flat-playlist --print "%(id)s	%(title)s" "https://www.youtube.com/@khosousii/videos" > list.tsv
+          yt-dlp --flat-playlist --print "%(id)s	%(title)s" "https://www.youtube.com/@khosousii/streams" >> list.tsv || true
+          python3 - <<'PY'
+          import json
+          rows = [l.rstrip("\n").split("\t", 1) for l in open("list.tsv", encoding="utf-8") if "\t" in l]
+          assert rows, "no videos"
+          json.dump(list(dict(rows).items()), open("khosousi.json", "w", encoding="utf-8"), ensure_ascii=False)
+          print(len(rows), "videos")
+          PY
+      - name: Commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add khosousi.json
+          git diff --cached --quiet || (git commit -m "update khosousi list" && git push)
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true

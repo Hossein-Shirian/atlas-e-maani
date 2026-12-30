@@ -163,7 +163,7 @@ window.fetch=async(input,opt)=>{
   const squeeze=t=>norm(t).replace(/ /g,""),parts=(q.get("term")||"").split(/[،,]+/).map(squeeze);
   const keep=(name,id,make)=>{let m=pool.get(name);if(!m)pool.set(name,m=new Map());if(m.size<200)m.set(id,make)};
   const add=(name,id)=>{let f=facets.get(name);if(!f)facets.set(name,f=new Set());if(f.size<201)f.add(id)};
-  source=mine.length?"جست‌وجو در محتوای آفلاین ("+mine.length.toLocaleString("fa-IR")+" اثر دانلودشده)":"جست‌وجوی آنلاین از گنجور";
+  source=mine.length?"جست‌وجو در محتوای آفلاین ("+mine.length.toLocaleString("fa-IR")+" اثر دانلودشده)":"";
   if(!mine.length){
     const all=[];
     for(let page=1;page<=2;page++){

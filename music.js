@@ -59,7 +59,7 @@
   // برای خروجی و ورودی JSON مخزن شخصی
   async function dump(){
     const list=await readList(),texts=await run("t","readonly",s=>s.getAll()).catch(()=>[]);
-    return{list,texts};
+    return{list,texts,recits:await run("kv","readonly",s=>s.get("recits")).catch(()=>undefined)};
   }
   async function merge(data){
     const list=data?.list;
@@ -67,8 +67,9 @@
       const poems=list.poems.filter(p=>typeof p?.path==="string"&&typeof p.title==="string"&&Array.isArray(p.tracks))
         .map(p=>({path:p.path,title:p.title,tracks:p.tracks.filter(t=>typeof t?.info==="string"&&safeUrl(t.url||"")).map(t=>({info:t.info,url:safeUrl(t.url)}))}));
       const old=await readList();
-      if(poems.length&&(!old||old.at<list.at))await writeList({at:Number(list.at)||0,v:list.v,poems});
+      if(poems.length){const all=new Map((old?.poems||[]).map(p=>[p.path,p]));for(const p of poems){const had=all.get(p.path);all.set(p.path,had?{...had,tracks:[...new Map([...p.tracks,...had.tracks].map(t=>[t.url+t.info,t])).values()]}:p)}await writeList({at:Math.max(old?.at||0,Number(list.at)||0),v:old?.v||list.v,poems:[...all.values()]})}
     }
+    if(Array.isArray(data?.recits?.items)){const old=await run("kv","readonly",s=>s.get("recits")).catch(()=>undefined);const all=new Map([...data.recits.items,...(old?.items||[])].map(x=>[x.id,x]));await run("kv","readwrite",s=>s.put({...(old||data.recits),items:[...all.values()]},"recits")).catch(()=>{})}
     for(const t of Array.isArray(data?.texts)?data.texts:[])
       if(typeof t?.path==="string"&&Array.isArray(t.verses))await run("t","readwrite",s=>s.put({path:t.path,title:String(t.title||""),verses:t.verses.map(String)})).catch(()=>{});
   }

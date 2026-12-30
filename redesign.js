@@ -39,7 +39,7 @@ const byText=t=>[...document.querySelectorAll("button")].find(b=>!b.closest("#rd
 let cur=null;
 const mode=m=>{B.classList.remove("rd-home","rd-personal","rd-search","rd-poet");B.classList.add("rd-"+m);if(m==="personal"){cur=null;back.textContent="→ صفحهٔ اصلی"}if(m==="personal")press("stagePersonalBtn")();if(m==="search")press("stageGanjoorBtn")();scrollTo(0,0)};
 
-const settings=()=>sheet([el("button","","تنظیمات AI",press("openAiSettingsBtn")),el("button","","راهنما",press("helpBtn")),el("button","","دانلود همه و مدیریت محتوای آفلاین",()=>window.atlasOpenLib()),el("button","","ورودی نتایج گنجور (JSON)",press("importGanjoorFileInput")),el("button","","خروجی جستجوی گنجور (JSON)",press("exportGanjoorJsonBtn")),el("button","","اعمال آخرین نسخه",press("applyUpdateBtn")),el("button","","ℹ️ دربارهٔ ما",()=>window.atlasAbout()),el("button","","🤍 حمایت (Donate)",()=>window.atlasDonate())]);
+const settings=()=>sheet([el("button","","تنظیمات AI",press("openAiSettingsBtn")),el("button","","راهنما",press("helpBtn")),el("button","","دانلود فایل epub همهٔ شاعران",()=>window.atlasOpenLib()),el("button","","ورودی نتایج گنجور (JSON)",press("importGanjoorFileInput")),el("button","","خروجی جستجوی گنجور (JSON)",press("exportGanjoorJsonBtn")),el("button","","دانلود تنظیمات و دیتاهای شخصی (JSON)",()=>window.atlasBackup.download()),el("button","","آپلود تنظیمات و دیتاهای شخصی (JSON)",()=>window.atlasBackup.upload()),el("button","","بازیابی نسخهٔ خودکار روزانه",()=>window.atlasBackup.restore()),el("button","","اعمال آخرین نسخه",press("applyUpdateBtn")),el("button","","ℹ️ دربارهٔ ما",()=>window.atlasAbout()),el("button","","🤍 حمایت (Donate)",()=>window.atlasDonate())]);
 const music=()=>document.querySelector(".gm-home button")?.click();
 const notes=()=>{let n={};try{n=JSON.parse(localStorage.getItem("atlas_notes"))||{}}catch{}
   const list=Object.values(n).map(x=>{const d=el("details");d.append(el("summary","",x.name),el("p","",x.note));for(const v of x.lines||[])d.append(el("div","",v));return d});
@@ -80,6 +80,7 @@ window.atlasBack=()=>{const s=document.querySelector(".rd-sheet");if(s){s.remove
   if(B.classList.contains("rd-home"))return false;back.click();return true}
 const personal=el("div","rd-row");personal.id="rdPersonal";
 for(const[t,i]of[["+ ثبت شعر","openAddBtn"],["ورودی JSON","importFileInput"],["خروجی JSON","exportPersonalJsonBtn"],["ساخت کتاب","openBookStudioBtn"]])personal.append(el("button","",t,press(i)));
+  personal.append(el("button","","دانلود تنظیمات و داده‌ها",()=>window.atlasBackup.download()),el("button","","آپلود تنظیمات و داده‌ها",()=>window.atlasBackup.upload()));
 
 const home=el("div");home.id="rdHome";
 const form=el("form","rd-row"),q=el("input"),go=el("button","on","جست‌وجو");go.type="submit";q.type="search";q.placeholder="شعر، واژه، مضمون";q.setAttribute("aria-label",q.placeholder);

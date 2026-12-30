@@ -1,7 +1,7 @@
 // پادکست: ده سرویس؛ با باز کردن هر کدام بقیه بسته می‌شوند و پخش در پایین صفحه می‌ماند
 (()=>{
 const el=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(f)e.onclick=f;if(t==="button")e.type="button";return e};
-const css=el("style");css.textContent=`.pod{width:100%;flex:0 0 auto;margin:6px 0;font:12px/1.8 Vazirmatn,sans-serif;direction:rtl}.pod>summary,.svc>summary{cursor:pointer}.pod>summary{color:var(--gold,#b08d57)}
+const css=el("style");css.textContent=`.gm-extra>.pod,.gm-extra>details.pod[open]{flex:1 0 100%!important;order:0}.pod{width:100%;flex:0 0 auto;margin:6px 0;font:12px/1.8 Vazirmatn,sans-serif;direction:rtl}.pod>summary,.svc>summary{cursor:pointer}.pod>summary{color:var(--gold,#b08d57)}
 .hub form{display:flex;gap:6px;margin:6px 0}.hub input{flex:1;min-width:0;font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--border,#dfd7c8);background:var(--surface,#fffdf9);color:var(--text,#1f1d1a)}
 .hub button,.pbar button,.hub a{font:inherit;padding:3px 10px;min-height:32px;border-radius:10px;border:1px solid var(--border,#dfd7c8);background:var(--surface,#fffdf9);color:var(--text,#1f1d1a);text-decoration:none;display:inline-block}
 .svc{border:1px solid var(--border,#dfd7c8);border-radius:10px;padding:6px 10px;margin:5px 0}.svc .it{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--border,#dfd7c8)}.svc .it span{flex:1;min-width:0;overflow-wrap:anywhere}.svc .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
@@ -61,13 +61,11 @@ const section=query=>{
   d.ontoggle=e=>{if(e.target===d&&d.open)h.set(query().trim().replace(/[،,»·]+/g," "))};
   d.refresh=()=>{d.open=false};return d};
 addEventListener("DOMContentLoaded",()=>setTimeout(()=>{
-  const form=document.getElementById("smartForm"),q=document.getElementById("smartQ");
-  if(form&&q){const s=section(()=>q.value);form.after(s);form.addEventListener("submit",s.refresh)}
   new MutationObserver(()=>{for(const box of document.querySelectorAll(".atlas-favs.gm:not([data-pod])")){
     const find=box.querySelector(":scope>input[type=search]");if(!find)continue;box.dataset.pod=1;
     (box.children[1]||find).after(section(()=>[...box.querySelectorAll("input[type=search]")].find(i=>!i.closest(".pod")&&i.value.trim())?.value||""))}
   }).observe(document.body,{childList:true,subtree:true});
   const base=window.atlasPoemTools;
-  if(base)window.atlasPoemTools=(url,name,lines)=>{const row=base(url,name,lines),p=String(name).split(/ [»·] /);row.append(section(()=>p.length>1?p[0]+" "+p.at(-1):p[0]));return row};
+  if(base)window.atlasPoemTools=(url,name,lines)=>{const row=base(url,name,lines),p=String(name).split(/ [»·] /);row.insertBefore(section(()=>p.length>1?p[0]+" "+p.at(-1):p[0]),row.querySelector(":scope>.gm-rec"));return row};
 }));
 })();
