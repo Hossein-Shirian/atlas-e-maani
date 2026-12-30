@@ -423,7 +423,7 @@
       const chosen=el("div","gm-chips");for(const a of artists)chosen.append(el("button","on",a+" ✕",toggle(artists,a)));panel.append(chosen);
       msg.textContent=items.length?fa(found.length)+" خوانش":"هنوز فهرستی ذخیره نشده؛ «به‌روزرسانی» را بزنید (بار اول ممکن است چند دقیقه طول بکشد).";
       body.textContent="";
-      if(folder.length)body.append(el("button","gm-item","→ "+[poetSel,...folder].join(" » "),()=>{folder.pop();from=0;draw()}));
+      if(folder.length){const n=window.atlasCrumbBar([poetSel,...folder].map((s,i)=>[s,()=>{folder.length=i;from=0;draw()}]));n.classList.add("local");body.append(n)}
       for(const[name,n]of subs)body.append(el("button","gm-item","📖 "+name+" ("+fa(n)+")",()=>{folder.push(name);from=0;draw();tabs.scrollIntoView()}));
       for(const x of shown.slice(from,from+20))body.append(recitRow(x,true));
       const nav=el("div","gm-chips"),go=d=>()=>{from+=d;draw();tabs.scrollIntoView()};
@@ -520,7 +520,7 @@
     const box=el("div","atlas-favs gm"),head=el("header"),title=el("h2"),back=el("button"),main=el("div");
     head.append(title,back);box.append(head,main);document.body.append(box);
     let job=0;
-    const screen=(t,up)=>{job++;title.textContent=t;back.textContent=up?"بازگشت":"بستن";back.onclick=up||(()=>box.remove());main.textContent="";box.scrollTop=0};
+    const screen=(t,up)=>{box.atlasTrail=null;job++;title.textContent=t;back.textContent=up?"بازگشت":"بستن";back.onclick=up||(()=>box.remove());main.textContent="";box.scrollTop=0};
     const item=(into,text,click)=>into.append(el("button","gm-item",text,click));
     const load=async(into,fn)=>{const mine=job,wait=el("p","","در حال دریافت…");into.append(wait);try{await fn(()=>mine===job&&into.isConnected);wait.remove()}catch{wait.textContent="دریافت نشد؛ اینترنت را بررسی کنید."}};
     const CEN="اول دوم سوم چهارم پنجم ششم هفتم هشتم نهم دهم یازدهم دوازدهم سیزدهم چهاردهم".split(" ");
@@ -557,11 +557,12 @@
     // آثار ذخیره‌شده، بدون اینترنت
     async function localWorks(p,x,into,path){
       const poems=(await L.load(x.id)).poems.map(q=>({...q,path:q.fullTitle.split(" » ").slice(1,-1).join(" - ").split(" - ").filter(Boolean)}));
+      const trail=path=>[...base(p),...path.map((s,i)=>[s,()=>{screen(s,()=>poetPage(p));box.atlasTrail=trail(path.slice(0,i+1));folder(main,path.slice(0,i+1))}])];
       const folder=(into,path)=>{
         const inside=poems.filter(q=>path.every((s,i)=>q.path[i]===s)),subs=new Set(inside.map(q=>q.path[path.length]).filter(Boolean));
-        for(const s of subs)item(into,"📖 "+s,()=>{screen(s,()=>path.length?(screen(path.at(-1),()=>poetPage(p)),folder(main,path)):poetPage(p));folder(main,[...path,s])});
+        for(const s of subs)item(into,"📖 "+s,()=>{screen(s,()=>path.length?(screen(path.at(-1),()=>poetPage(p)),folder(main,path)):poetPage(p));box.atlasTrail=trail([...path,s]);folder(main,[...path,s])});
         for(const q of inside.filter(q=>q.path.length===path.length))item(into,q.title+" — "+(q.verses[0]||"").slice(0,30),()=>{
-          screen(q.title,()=>{screen(path.at(-1)||p.name,()=>poetPage(p));folder(main,path)});
+          screen(q.title,()=>{screen(path.at(-1)||p.name,()=>poetPage(p));box.atlasTrail=trail(path);folder(main,path)});box.atlasTrail=[...trail(path),[q.title]];
           show1(q.fullTitle,poemPath(q.fullUrl),q.verses)});
       };
       folder(into,path);
@@ -572,7 +573,7 @@
       for(const v of lines)main.append(el("div","gm-poem",v));
     }
     function poetPage(p,start="works"){
-      screen(p.name,home);const tabs=el("div","gm-tabs"),body=el("div");main.append(tabs,body);
+      screen(p.name,home);box.atlasTrail=base(p);const tabs=el("div","gm-tabs"),body=el("div");main.append(tabs,body);
       const views={works:["📚 آثار",()=>load(body,async alive=>{const x=await localOf(p);if(x){if(alive())await localWorks(p,x,body,[]);return}const d=await cached("/poet/"+p.id);if(alive())category(p,d.cat,body,()=>poetPage(p))})],
         bio:["👤 زندگینامه",()=>load(body,async alive=>{const d=await cached("/poet/"+p.id);if(alive())body.append(el("p","gm-bio",d.poet?.description||"زندگینامه‌ای ثبت نشده است."))})],
         search:["🔍 جستجو",()=>{const find=el("input"),out=el("div");find.type="search";find.placeholder="جستجو در آثار "+p.name+" (سپس Enter)";body.append(find,out);
@@ -584,17 +585,18 @@
       for(const[id,[label]]of Object.entries(views)){const b=el("button","",label,()=>show(id));b.dataset.id=id;tabs.append(b)}
       show(start);
     }
-    function category(p,cat,into,up){
-      const open=c=>{screen(c.title,up);load(main,async alive=>{const d=await cached("/cat/"+c.id+"?poems=true&mainSections=false");if(alive())category(p,d.cat,main,()=>open(c))})};
+    const base=p=>[["شاعران/نویسندگان",home],[p.name,()=>poetPage(p)]];
+    function category(p,cat,into,up,chain=[]){
+      const open=c=>{const next=[...chain,[c.title,()=>open(c)]];screen(c.title,up);box.atlasTrail=[...base(p),...next];load(main,async alive=>{const d=await cached("/cat/"+c.id+"?poems=true&mainSections=false");if(alive())category(p,d.cat,main,()=>open(c),next)})};
       for(const c of cat?.children||[])item(into,"📖 "+c.title,()=>open(c));
-      for(const m of cat?.poems||[])item(into,m.title+(m.excerpt?" — "+m.excerpt:""),()=>poem(p,m.id,up));
+      for(const m of cat?.poems||[])item(into,m.title+(m.excerpt?" — "+m.excerpt:""),()=>poem(p,m.id,up,chain));
     }
-    function poem(p,id,up){
-      screen(p.name,up);
+    function poem(p,id,up,chain=[]){
+      screen(p.name,up);box.atlasTrail=[...base(p),...chain,["شعر"]];
       load(main,async alive=>{
         const d=await cached("/poem/"+id);if(!alive())return;
         const lines=(d.verses||[]).map(v=>v.text),name=d.fullTitle||p.name,path=poemPath(d.fullUrl||""),text=lines.join("\n");
-        title.textContent=d.title||p.name;
+        title.textContent=d.title||p.name;box.atlasTrail=[...base(p),...chain,[d.title||"شعر"]];
         show1(name,path,lines);
       });
     }

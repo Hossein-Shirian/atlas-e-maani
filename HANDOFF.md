@@ -5,6 +5,7 @@
 ## فایل‌ها
 - index.html: ظاهر و منطق اصلی، مخزن شخصی، انتخاب مصرع و بیت، راهنما
 - redesign.js: صفحهٔ اصلی و جابه‌جایی صفحه‌ها (atlasBack، atlasHome)
+- crumbs.js: مسیرنمای بالای صفحه‌ها (box.atlasTrail)
 - offline.js: محتوای آفلاین، آثار شاعران (atlasOpenPoet با نشانی شعر)، فال، دکمهٔ بازگشت گوشی
 - music.js: شعر و موسیقی، خوانش‌ها، پخش، لیست خوانندگان، جست‌وجوی بیت، پیوند به آثار
 - extras.js: پسند و یادداشت، خوانشگران دلخواه، پشتیبان، دربارهٔ ما، دکمهٔ صفحهٔ اصلی، استایل لمس مصرع
@@ -19,7 +20,7 @@
 - localStorage: atlas_favorites، atlas_hidden_traits، atlas_poets، atlas_notes، atlas_reciters، atlas_musicfav، atlas_fav_singers، atlas_view4، atlas_per، atlas_music_size، atlas_kh_* و داده‌های مخزن
 
 ## هنگام تغییر
-- عدد ?v= فایل تغییرکرده در index.html و نام کش در sw.js (اکنون atlas-v41) بالا برود.
+- عدد ?v= فایل تغییرکرده در index.html و نام کش در sw.js (اکنون atlas-v42) بالا برود.
 - دو بار بستن و باز کردن اپ برای دیدن نسخهٔ تازه.
 
 ## محدودیت‌ها

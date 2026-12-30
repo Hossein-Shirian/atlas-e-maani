@@ -221,7 +221,7 @@ addEventListener("DOMContentLoaded",()=>{
   const head=el("header"),title=el("h2"),back=el("button"),find=el("input"),all=el("button","دانلود همه"),msg=el("small"),main=el("main");
   find.type="search";find.placeholder="نام نویسنده/شاعر";head.append(title,back);box.append(head,find,all,msg,main);
   let catalog=[],busy=false,stop=false,size=19;
-  const screen=(t,onBack,list)=>{title.textContent=t;back.textContent=onBack?"بازگشت":"بستن";back.onclick=onBack||(()=>document.querySelector(".gm-view")?box.hidden=true:location.reload());find.hidden=all.hidden=msg.hidden=!list;main.textContent="";main.scrollTop=0;box.querySelector(".bar")?.remove()};
+  const screen=(t,onBack,list)=>{box.atlasTrail=null;title.textContent=t;back.textContent=onBack?"بازگشت":"بستن";back.onclick=onBack||(()=>document.querySelector(".gm-view")?box.hidden=true:location.reload());find.hidden=all.hidden=msg.hidden=!list;main.textContent="";main.scrollTop=0;box.querySelector(".bar")?.remove()};
   const row=(text,note,click,btn)=>{const r=el("div","","row"),s=el("span",text,"",click);if(note)s.append(el("small",note));r.append(s);if(btn)r.append(btn);main.append(r)};
   const save=async file=>{const p=await parse(file),m=await metas(),x=meta(p);p.id=x.id=m.find(y=>key(y.name)===key(p.name))?.id??match(x,poetList())?.id??-p.poems[0].id;await run("p","readwrite",s=>s.put(p));await run("m","readwrite",s=>s.put(x));};
   const get=async c=>{const r=await fetch("epub/"+c.file);if(!r.ok)throw Error(r.status);await save(await r.blob())};
@@ -283,8 +283,10 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
     // دسته‌بندی بر پایهٔ نشانی گنجور تا باب‌ها و بخش‌ها داخل کتاب خودشان باشند
     const BOOK={golestan:"گلستان",boostan:"بوستان",divan:"دیوان اشعار",mavaez:"مواعظ",masnavi:"مثنوی معنوی",shams:"دیوان شمس",shahname:"شاهنامه"},ORD=Object.values(BOOK);
     for(const m of poems){const b=BOOK[(m.fullUrl||"").split("/")[2]];if(b)m.path=[b,...m.path.filter(s=>s!==b)]}
+    const trail=path=>[...(direct?[]:[["شاعران",home]]),[x.name,()=>folder([])],...path.map((s,i)=>[s,()=>folder(path.slice(0,i+1))])];
     const folder=(path,limit=100)=>{
       screen(path.at(-1)||x.name,path.length?()=>folder(path.slice(0,-1)):home);
+      box.atlasTrail=trail(path);
       const inside=poems.filter(m=>path.every((s,i)=>m.path[i]===s)),subs=new Map();
       if(!path.length){const id=match(x,poetList())?.id??x.id;
         if(!direct)main.append(searchBox(id));
@@ -296,7 +298,7 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
       if(here.length>limit)row("موارد بیشتر…","",()=>folder(path,limit+200));
     };
     const poem=(list,i,path)=>{
-      const m=list[i];screen(m.title,()=>folder(path,i+100));
+      const m=list[i];screen(m.title,()=>folder(path,i+100));box.atlasTrail=[...trail(path),[m.title]];
       const v=window.atlasPick.lines(m.fullTitle,m.verses),t=v.box;t.classList.add("poem");t.style.fontSize=size+"px";
       const text={toString:()=>m.fullTitle+"\n\n"+v.d.text};
       const copy=()=>navigator.clipboard.writeText(String(text)).then(()=>alert("کپی شد"),()=>alert("کپی نشد"));
