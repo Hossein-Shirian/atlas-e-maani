@@ -2003,10 +2003,10 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
 .smart-hint{font-size:.62rem!important;margin-top:2px!important;line-height:1.6}
 .rd-more-poets{min-height:0!important;max-height:44px;overflow:hidden}
 .rd-veil{flex-direction:row!important;font-size:11px!important;padding:0!important}.rd-veil *{font-size:11px!important;margin:0!important}
-:is(body.rd-home,body.rd-search) .site-footer{position:fixed;bottom:0;left:0;right:0;margin:0!important;padding:4px 8px calc(4px + env(safe-area-inset-bottom))!important;background:#1e3a30;border-radius:0;opacity:1;z-index:50;font-size:11px}
-body.rd-home .container{padding-bottom:56px}
+:is(body.rd-home,body.rd-search,body.rd-personal) .site-footer{position:fixed;bottom:0;left:0;right:0;margin:0!important;padding:4px 8px calc(4px + env(safe-area-inset-bottom))!important;background:#1e3a30;border-radius:0;opacity:1;z-index:50;font-size:11px}
+body.rd-home .container,body.rd-personal .container{padding-bottom:56px}
 </style>
-  <style>:is(body.rd-home,body.rd-search) .site-footer *{margin-top:0!important;margin-bottom:0!important}:is(body.rd-home,body.rd-search) .site-footer,:is(body.rd-home,body.rd-search) .site-footer *{flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}:is(body.rd-home,body.rd-search) .site-footer a{padding:2px 8px!important}</style>
+  <style>:is(body.rd-home,body.rd-search,body.rd-personal) .site-footer *{margin-top:0!important;margin-bottom:0!important}:is(body.rd-home,body.rd-search,body.rd-personal) .site-footer,:is(body.rd-home,body.rd-search,body.rd-personal) .site-footer *{flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}:is(body.rd-home,body.rd-search,body.rd-personal) .site-footer a{padding:2px 8px!important}</style>
   <style>
 .gm-extra{flex-wrap:wrap}.gm-extra>details,.gm-extra>.gm-link{flex:1 1 100%;min-width:0;box-sizing:border-box}.gm-rec summary{white-space:normal}
 .gm .gm-track.gm-rc,.gm-track.gm-rc{grid-template-columns:minmax(0,1fr) auto auto auto!important;gap:4px}
@@ -4300,7 +4300,13 @@ ${showCopyShare ? `<div class="source-row-btns">
           const top = () => [...grid.querySelectorAll("[data-toggle-verse]")].find((x) => x.dataset.toggleVerse === id)?.closest("article").getBoundingClientRect().top;
           const before = top();
           grid.style.minHeight = grid.offsetHeight + "px";
+          const key = (card) => card.querySelector("[data-toggle-verse]")?.dataset.toggleVerse;
+          const kept = new Map([...grid.querySelectorAll("article")].map((c) => [key(c), c]));
           renderEntries();
+          grid.querySelectorAll("article").forEach((c) => {
+            const k = key(c);
+            if (k && k !== id && kept.has(k)) c.replaceWith(kept.get(k));
+          });
           const fix = () => { const now = top(); if (before != null && now != null) window.scrollBy({ top: now - before, behavior: "instant" }); };
           fix();
           requestAnimationFrame(() => { grid.style.minHeight = ""; fix(); });
@@ -4330,7 +4336,7 @@ ${showCopyShare ? `<div class="source-row-btns">
         el("entriesGrid").querySelectorAll("[data-toggle-verse]").forEach((box) => {
           box.onclick = (ev) => {
             if (ev.target.closest("[data-line-select]")) return;
-            const row = ev.target.closest(".verse-line-text")?.closest(".verse-line");
+            const row = ev.target.closest(".verse-line");
             const pick = row && row.querySelector("[data-line-select]");
             if (pick) {
               const id = pick.dataset.lineSelect;
@@ -4347,7 +4353,26 @@ ${showCopyShare ? `<div class="source-row-btns">
               paintPicks(id);
               return;
             }
-            // بین مصرع‌ها شعر بسته نمی‌شود
+            // لمس فاصلهٔ بین مصرع‌ها: کل بیت انتخاب (یا برداشته) می‌شود؛ شعر بسته نمی‌شود
+            const area = ev.target.closest(".verse-lines");
+            if (area && box.querySelector("[data-line-select]")) {
+              const rows = [...area.querySelectorAll(".verse-line")];
+              const dist = (r) => { const b = r.getBoundingClientRect(); return Math.max(b.top - ev.clientY, ev.clientY - b.bottom, 0); };
+              const near = rows.indexOf(rows.reduce((x, r) => (dist(r) < dist(x) ? r : x)));
+              // هر دو مصرعِ پشت سر هم یک بیت‌اند؛ اگر هر سطر خودش دو مصرع است («/») فقط همان سطر
+              const whole = /\/|\s{3}/.test(rows[near].querySelector(".verse-line-text").textContent);
+              const from = whole ? near : near - (near % 2), to = whole ? near : from + 1;
+              const picks = rows.slice(from, to + 1).map((r) => r.querySelector("[data-line-select]")).filter(Boolean);
+              if (!picks.length) return;
+              const id = picks[0].dataset.lineSelect;
+              if (!selectedVersesByEntry.has(id)) selectedVersesByEntry.set(id, new Set());
+              const set = selectedVersesByEntry.get(id);
+              const all = picks.every((p) => set.has(Number(p.dataset.lineIdx)));
+              picks.forEach((p) => set[all ? "delete" : "add"](Number(p.dataset.lineIdx)));
+              selectorOpenIds.add(id);
+              paintPicks(id);
+              return;
+            }
             if (expandedIds.has(box.dataset.toggleVerse) && ev.target.closest(".verse-lines")) return;
             toggleCardExpand(box.dataset.toggleVerse);
           };
