@@ -5,11 +5,11 @@ const css=document.createElement("style");css.textContent=`.crumbs{flex:0 0 100%
 .crumbs button:last-child{color:var(--gold,#b08d57);font-weight:700;cursor:default}.crumbs i{font-style:normal;opacity:.45;color:var(--text)}
 @media(prefers-color-scheme:dark){.crumbs button{color:var(--text)}}.atlas-favs>header,.of>header{flex-wrap:wrap}`;
 document.head.append(css);
-const bar=items=>{const n=document.createElement("nav");n.className="crumbs";n.setAttribute("aria-label","مسیر");
-  items.forEach(([t,f],i)=>{if(i){const s=document.createElement("i");s.textContent="‹";n.append(s)}const b=document.createElement("button");b.type="button";b.textContent=t;b.title=t;if(i<items.length-1&&f)b.onclick=e=>{e.stopPropagation();f()};n.append(b)});
+const bar=items=>{const n=document.createElement("nav");n.className="crumbs";n.dir="rtl";n.setAttribute("aria-label","مسیر");
+  items.forEach(([t,f],i)=>{if(i){const s=document.createElement("i");s.textContent="›";n.append(s)}const b=document.createElement("button");b.type="button";b.textContent=t;b.title=t;if(i<items.length-1&&f)b.onclick=e=>{e.stopPropagation();f()};n.append(b)});
   setTimeout(()=>n.scrollLeft=-n.scrollWidth);return n};
 window.atlasCrumbBar=bar;
-const layers=()=>[...document.querySelectorAll(".atlas-favs,.gm,.of,.sj")].filter(n=>!n.hidden&&n.getClientRects().length).sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0));
+const layers=()=>[...document.querySelectorAll(".atlas-favs,.gm,.of,.sj")].filter(n=>!n.hidden&&!n.matches(".gm-view.min")&&n.getClientRects().length).sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0));
 const close=list=>{for(const n of list){if(n.matches(".of")){n.atlasUnhook?.();n.hidden=true}else if(n.matches(".gm-view"))(n.querySelector("header button:last-child")?.click(),n.remove(),document.body.classList.remove("has-player"));else n.remove()}};
 const home=()=>{close(layers());document.querySelectorAll(".rd-sheet,.fal").forEach(n=>n.remove());document.body.classList.remove("lib-search");window.atlasHome?.();scrollTo(0,0)};
 function paint(){
@@ -24,6 +24,8 @@ function paint(){
     if(n.atlasTrail)for(const[t,f]of n.atlasTrail)path.push([t,f&&(()=>{up();f()})]);
     else{const t=n.querySelector("h2,h3,strong")?.textContent.trim();if(t)path.push([t,up]);const tab=n.querySelector(".gm-tabs button.on");if(tab)path.push([tab.textContent.trim(),up])}
   });
+  const seen=new Set(),norm=s=>s.replace(/[^\p{L}\p{N}]/gu,"");
+  path.splice(0,path.length,...path.filter(([t])=>!seen.has(norm(t))&&seen.add(norm(t))));
   const top=L.at(-1);
   const host=top?(top.querySelector("header")||top.firstElementChild||top):document.querySelector(".hero-header");
   const old=document.querySelectorAll(".crumbs:not(.local)"),sig=path.map(p=>p[0]).join("|");

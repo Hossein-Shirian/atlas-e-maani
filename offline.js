@@ -283,7 +283,7 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
     // دسته‌بندی بر پایهٔ نشانی گنجور تا باب‌ها و بخش‌ها داخل کتاب خودشان باشند
     const BOOK={golestan:"گلستان",boostan:"بوستان",divan:"دیوان اشعار",mavaez:"مواعظ",masnavi:"مثنوی معنوی",shams:"دیوان شمس",shahname:"شاهنامه"},ORD=Object.values(BOOK);
     for(const m of poems){const b=BOOK[(m.fullUrl||"").split("/")[2]];if(b)m.path=[b,...m.path.filter(s=>s!==b)]}
-    const trail=path=>[...(direct?[]:[["شاعران",home]]),[x.name,()=>folder([])],...path.map((s,i)=>[s,()=>folder(path.slice(0,i+1))])];
+    const trail=path=>[...(direct?[]:[["شاعران",home]]),[x.name,()=>folder([])],...(direct?[["آثار",()=>folder([])]]:[]),...path.map((s,i)=>[s,()=>folder(path.slice(0,i+1))])];
     const folder=(path,limit=100)=>{
       screen(path.at(-1)||x.name,path.length?()=>folder(path.slice(0,-1)):home);
       box.atlasTrail=trail(path);

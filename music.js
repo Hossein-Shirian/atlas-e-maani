@@ -157,7 +157,7 @@
     document.body.classList.add("has-player");
     const box=el("div","gm gm-view"),head=el("header"),mini=el("div","gm-mini"),label=el("span","",title),actions=el("div","gm-actions");
     const stop=()=>{box.remove();document.body.classList.remove("has-player","has-mini")};
-    const size=min=>{box.classList.toggle("min",min);document.body.classList.toggle("has-mini",min)};
+    const size=min=>{if(min)box.scrollTop=box.scrollLeft=0;box.classList.toggle("min",min);document.body.classList.toggle("has-mini",min)};
     actions.append(el("button","gm-minimize","▾ کوچک کن",()=>size(true)),el("button","","✕ توقف",stop));
     head.append(el("h2","","در حال پخش"),actions);
     mini.append(el("button","","▲ باز کن",()=>size(false)),label,el("button","","✕",stop));
