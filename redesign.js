@@ -48,7 +48,7 @@ const nav=el("nav");nav.id="rdNav";
 for(const[t,d,f]of[["تنظیمات","M4 7h16M4 12h16M4 17h16",settings],["مخزن شخصی","M4 8h16v12H4zM3 4h18v4H3zM10 12h4",()=>mode("personal")],["شعر و موسیقی","M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0",music],["علاقه‌مندی","M12 20S3 15 3 9c0-5 7-6 9-2 2-4 9-3 9 2 0 6-9 11-9 11z",()=>window.atlasFav.list()],["یادداشت","M5 3h14v18H5zM8 8h8M8 12h8M8 16h5",notes],["فال حافظ","M12 6C9 4 5 4 3 5v14c2-1 6-1 9 1 3-2 7-2 9-1V5c-2-1-6-1-9 1v14",()=>byText("فال حافظ")?.click()]]){
   const b=el("button","","",f);b.innerHTML=svg(d)+`<span>${t}</span>`;nav.append(b)}
 
-const back=el("button","","→ صفحهٔ اصلی",()=>cur&&B.classList.contains("rd-search")?showPoet():goHome());back.id="rdBack";
+const back=el("button","","→ صفحهٔ اصلی",()=>cur&&B.classList.contains("rd-search")?showPoet():goHome());back.id="rdBack";window.atlasHome=()=>{cur=null;goHome()};
 const page_=el("div");page_.id="rdPoet";
 const goHome=()=>{if(cur){cur=null;$("smartReset")?.click()}back.textContent="→ صفحهٔ اصلی";mode("home")};
 const showPoet=()=>{back.textContent="→ صفحهٔ اصلی";mode("poet")};

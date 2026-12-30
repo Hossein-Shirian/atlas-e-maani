@@ -103,3 +103,17 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-
 .al-line.on:not(.al-hitline),.gm-line.on:not(.al-hitline):not(.now){font-weight:inherit!important}
 #entriesGrid .verse-line.selected-line{background:#fbeec4!important;border-radius:6px}
 `;document.head.append(s)})();
+// دکمهٔ «صفحهٔ اصلی» روی همهٔ صفحه‌های شعر و موسیقی
+(()=>{
+  const pages=".gm:not(.min),.sj",b=document.createElement("button");b.type="button";b.textContent="🏠 صفحهٔ اصلی";
+  b.style.cssText="position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:8px;z-index:10003;font:inherit;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--gold,#b08d57);background:var(--surface,#fff);color:var(--text,#222)";
+  b.onclick=()=>{
+    document.querySelector(".gm-view:not(.min) .gm-minimize")?.click();
+    document.querySelectorAll(".gm:not(.gm-view),.sj").forEach(n=>n.remove());
+    const works=document.querySelector(".of");if(works)works.hidden=true;
+    window.atlasHome?.();
+  };
+  const sync=()=>{const on=!!document.querySelector(pages);if(on&&!b.isConnected)document.body.append(b);else if(!on&&b.isConnected)b.remove()};
+  const watch=()=>new MutationObserver(sync).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+  document.body?watch():addEventListener("DOMContentLoaded",watch);
+})();

@@ -377,7 +377,7 @@
   }
   function recitations(){
     const box=el("div"),find=el("input"),panel=el("div"),tabs=el("div"),msg=el("p"),body=el("div");
-    let items=[],poetSel="",artists=new Set(),themes=new Set(),openPick="",from=0,random=null,timer;
+    let items=[],poetSel="",artists=new Set(),themes=new Set(),openPick="",from=0,random=null,timer,folder=[],folderOf="";
     find.type="search";find.placeholder="شاعر، خوانشگر یا عنوان شعر (چند مورد با «،»)";
     const update=el("button","","🔄 به‌روزرسانی از سایت گنجور",async()=>{
       update.disabled=true;
@@ -393,6 +393,14 @@
       const terms=find.value.split(/[،,]+/).map(plain).filter(Boolean),mask=[...themes].reduce((m,i)=>m|1<<i,0);
       const base=items.filter(x=>(!artists.size||artists.has(x.artist))&&(!mask||x.th&mask)&&terms.every(w=>x.p.includes(w)));
       const found=random?[random]:base.filter(x=>!poetSel||who(x)===poetSel).sort((a,b)=>window.atlasReciters.has(b.artist)-window.atlasReciters.has(a.artist));
+      if(folderOf!==poetSel){folder=[];folderOf=poetSel}
+      let shown=found,subs=[];
+      if(poetSel&&!random){
+        const parts=x=>x.title.split(" » ").slice(1,-1),ORDER=["گلستان","بوستان","دیوان اشعار","مواعظ"],rank=n=>ORDER.indexOf(n)+1||99;
+        const inside=found.filter(x=>folder.every((s,i)=>parts(x)[i]===s));
+        subs=count(inside.filter(x=>parts(x).length>folder.length),x=>parts(x)[folder.length]).sort((a,b)=>rank(a[0])-rank(b[0]));
+        shown=inside.filter(x=>parts(x).length<=folder.length);
+      }
       // ۱) طبقه‌بندی شاعران
       const scroll=tabs.firstChild?.scrollLeft||0,row=el("div","gm-tabs");
       const tab=(label,v,n)=>row.append(el("button",poetSel===v?"on":"",label+" ("+fa(n)+")",()=>{poetSel=v;from=0;random=null;draw()}));
@@ -414,10 +422,13 @@
       }
       const chosen=el("div","gm-chips");for(const a of artists)chosen.append(el("button","on",a+" ✕",toggle(artists,a)));panel.append(chosen);
       msg.textContent=items.length?fa(found.length)+" خوانش":"هنوز فهرستی ذخیره نشده؛ «به‌روزرسانی» را بزنید (بار اول ممکن است چند دقیقه طول بکشد).";
-      body.textContent="";for(const x of found.slice(from,from+20))body.append(recitRow(x,true));
+      body.textContent="";
+      if(folder.length)body.append(el("button","gm-item","→ "+[poetSel,...folder].join(" » "),()=>{folder.pop();from=0;draw()}));
+      for(const[name,n]of subs)body.append(el("button","gm-item","📖 "+name+" ("+fa(n)+")",()=>{folder.push(name);from=0;draw();tabs.scrollIntoView()}));
+      for(const x of shown.slice(from,from+20))body.append(recitRow(x,true));
       const nav=el("div","gm-chips"),go=d=>()=>{from+=d;draw();tabs.scrollIntoView()};
       if(from)nav.append(el("button","","→ قبلی",go(-20)));
-      if(from+20<found.length)nav.append(el("button","","بعدی ←",go(20)));
+      if(from+20<shown.length)nav.append(el("button","","بعدی ←",go(20)));
       body.append(nav);
     }
     async function load(){
@@ -835,13 +846,24 @@
       const paint=()=>{const on=favSingers().includes(s);b.textContent=on?"♥":"♡";b.setAttribute("aria-label",(on?"حذف از":"افزودن به")+" خوانندگان محبوب: "+s)};paint();return b};
     let verseQuery="";
     const showPoem=(p,q)=>{open(new Set([p.path]),q);const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10002};
-    // شعرِ بیت را در فهرست اجراها پیدا می‌کند؛ اگر نبود، همان قطعهٔ آلبوم باز می‌شود
-    const openBeyt=async(l,fallback)=>{
-      for(const term of[...l,verseQuery])try{
-        const res=await getJson(API+"/poems/search?term="+encodeURIComponent(term)+"&pageNumber=1&pageSize=50");
-        for(const r of res){const p=poems.find(x=>poemPath(x.path)===poemPath(r.fullUrl));if(p)return showPoem(p,[verseQuery,...l].join("،"))}
-      }catch{}
-      fallback();
+    // شعرِ بیت را در فهرست اجراها پیدا می‌کند و نتیجه را نگه می‌دارد تا با لمس فوری باز شود
+    const found=new Map(),searchUrl=t=>API+"/poems/search?term="+encodeURIComponent(t)+"&pageNumber=1&pageSize=50";
+    const inList=(res,test)=>{for(const r of res){if(!test(r))continue;const p=poems.find(x=>poemPath(x.path)===poemPath(r.fullUrl));if(p)return p}};
+    const locate=(l,search)=>{
+      const key=l.join("|");
+      if(!found.has(key))found.set(key,(async()=>{
+        const res=await search.catch(()=>[]),has=r=>l.some(m=>plain(m).length>8&&plain(r.plainText||"").includes(plain(m)));
+        let p=inList(res,has);
+        for(const term of l){if(p)break;try{p=inList(await getJson(searchUrl(term)),()=>true)}catch{}}
+        if(!p)setTimeout(()=>found.delete(key));
+        return p;
+      })());
+      return found.get(key);
+    };
+    const openBeyt=async(l,fallback,search,btn)=>{
+      btn.style.opacity=".5";
+      const p=await locate(l,search);btn.style.opacity="";
+      p?showPoem(p,[verseQuery,...l].join("،")):fallback();
     };
     const verseSearch=()=>{
       const wrap=el("div"),f=el("input"),out=el("div");f.type="search";f.placeholder="🔎 بیت، مصرع یا واژه‌های شعر";f.value=verseQuery;f.style.width="100%";wrap.append(f,out);
@@ -854,17 +876,19 @@
         const status=el("p","","در حال جست‌وجو…");out.append(status);
         let first=true,count=0;
         const add=n=>{out.append(n);count++;if(first&&scroll){first=false;n.scrollIntoView({block:"center",behavior:"smooth"})}};
+        const search=getJson(API+"/poems/search?term="+encodeURIComponent(q)+"&pageNumber=1&pageSize=100"),early=[];search.catch(()=>{});
         try{
           const data=await(await fetch("shajarian.json?v=3")).json();if(my!==token)return;
           for(const a of data)for(const t of a.tracks){const l=t.lines.find(x=>match(x.join(" ")));if(!l)continue;
-            add(card(a.cat==="همایون"?"همایون شجریان":"محمدرضا شجریان",a.name+" · "+t.kind+": "+t.title,l.join("  /  "),()=>openBeyt(l,()=>window.atlasShajarian(box,singerDir,favSingers(),verseSearch,{album:a.name,track:t.title,match}))))}
+            add(card(a.cat==="همایون"?"همایون شجریان":"محمدرضا شجریان",a.name+" · "+t.kind+": "+t.title,l.join("  /  "),e=>openBeyt(l,()=>window.atlasShajarian(box,singerDir,favSingers(),verseSearch,{album:a.name,track:t.title,match}),search,e.currentTarget)));if(early.length<8)early.push(l)}
         }catch{}
         try{
-          const res=await getJson(API+"/poems/search?term="+encodeURIComponent(q)+"&pageNumber=1&pageSize=100");if(my!==token)return;
+          const res=await search;if(my!==token)return;
           for(const r of res){const p=poems.find(x=>poemPath(x.path)===poemPath(r.fullUrl));if(!p)continue;
             const lines=String(r.plainText||"").split("\n").filter(Boolean);let beyt="";
             for(let i=0;i<lines.length&&!beyt;i+=2){const s=lines.slice(i,i+2).join("  /  ");if(match(s))beyt=s}
             add(card([...new Set(p.tracks.flatMap(t=>t.singers))].join("، ")||"خوانندهٔ نامشخص",p.title,beyt||q,()=>showPoem(p,q)))}
+          (async()=>{for(const l of early){if(my!==token)break;await locate(l,search)}})();
           status.textContent=count?fa(count)+" نتیجه":"در آثار اجراشده چیزی پیدا نشد.";
         }catch{if(my===token)status.textContent=fa(count)+" نتیجه از آثار شجریان؛ برای بقیهٔ خوانندگان اینترنت لازم است."}
       };
