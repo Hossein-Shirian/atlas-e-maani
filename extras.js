@@ -3,9 +3,11 @@
 const $=id=>document.getElementById(id),el=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(f)e.onclick=f;if(t==="button")e.type="button";return e};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const R="atlas_reciters",M="atlas_musicfav",KEYS=["atlas_notes",R,M,"atlas_view4","atlas_per","atlas_fav_singers"];
-window.atlasReciters={has:a=>read(R,[]).includes(a),
-  heart(a,after){const b=el("button","rd-heart","",e=>{e.preventDefault();const l=read(R,[]);write(R,l.includes(a)?l.filter(x=>x!==a):[a,...l]);paint();after?.()});
-    const paint=()=>{const on=this.has(a);b.textContent=on?"♥":"♡";b.setAttribute("aria-label",(on?"حذف از":"افزودن به")+" خوانشگران دلخواه")};paint();return b}};
+const rcKey=n=>String(n).replace(/[\u064B-\u065F\u0670\u0654]/g,"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u200c\s]+/g," ").replace(/استاد /g,"").replace(/محمد رضا/g,"محمدرضا").trim().split(" ").sort().join(" ");
+window.atlasReciters={has:a=>read(R,[]).some(x=>rcKey(x)===rcKey(a)),
+  heart(a,after){const b=el("button","rd-heart","",e=>{e.preventDefault();const on=this.has(a),l=read(R,[]).filter(x=>rcKey(x)!==rcKey(a));write(R,on?l:[a,...l]);
+      for(const h of document.querySelectorAll(".rd-heart"))h.paintReciter?.();after?.()});
+    b.paintReciter=()=>{const on=this.has(a);b.textContent=on?"♥":"♡";b.setAttribute("aria-label",(on?"حذف از":"افزودن به")+" خوانشگران دلخواه")};b.paintReciter();return b}};
 window.atlasMusicBar=item=>{const row=el("div","rd-row"),all=()=>read(M,{}),id=item.url+"|"+item.title;
   const save=p=>{const a=all(),v={...item,...a[id],...p};v.liked||v.note?a[id]=v:delete a[id];write(M,a);paint()};
   const like=el("button","","",()=>save({liked:!all()[id]?.liked})),note=el("textarea");note.placeholder="یادداشت دربارهٔ این موسیقی…";note.value=all()[id]?.note||"";note.hidden=true;note.onchange=()=>save({note:note.value.trim()});
@@ -66,13 +68,13 @@ body:not(.rd-personal):not(.rd-search) #rdMore{display:none}#rdPersonal{position
 const el=(t,x,f)=>{const e=document.createElement(t);if(x)e.textContent=x;if(f){e.type="button";e.onclick=f}return e};
 function sheet(nodes){const o=el("div"),c=el("div");o.className="rd-sheet";o.onclick=e=>{if(e.target===o)o.remove()};c.style.lineHeight="2";c.append(...nodes,el("button","بستن",()=>o.remove()));o.append(c);document.body.append(o)}
 const mail=()=>{const a=el("a","✉️ Gmail: h.shirian@gmail.com");a.href="mailto:h.shirian@gmail.com";a.dir="auto";return a};
-window.atlasAbout=()=>sheet([Object.assign(el("a","","📷 اینستاگرام حسین شیریان"),{href:"https://www.instagram.com/hossein_shirian?dmpr=cXBhZWM0bjAwYm80",target:"_blank",rel:"noopener"}),el("h3","درباره اطلس معانی"),...`اطلس معانی؛ کتابخانه‌ای برای کشف جهان شعر، ادب، موسیقی و اندیشه
+window.atlasAbout=()=>sheet([Object.assign(el("a","📷 اینستاگرام: hossein_shirian"),{href:"https://www.instagram.com/hossein_shirian?dmpr=cXBhZWM0bjAwYm80",target:"_blank",rel:"noopener"}),el("h3","درباره اطلس معانی"),...`اطلس معانی؛ کتابخانه‌ای برای کشف جهان شعر، ادب، موسیقی و اندیشه
 اطلس معانی تلاشی است برای گردآوری، حفظ و فراهم‌آوردن دسترسی آسان به گنجینه‌ای از میراث ادبی، هنری و فکری؛ جایی برای آن‌ها که در واژه‌ها، نغمه‌ها و اندیشه‌ها به دنبال معنایی فراتر از روزمرگی می‌گردند.
 در این مجموعه، شعر فارسی و آثار شاعران بزرگ، در کنار موسیقی و نغمه‌های پیوندخورده با شعر قرار گرفته‌اند. همچنین آثاری از ادبیات عرفانی و فلسفی، کتاب‌ها، حکمت‌ها و سخنان بزرگان، بخشی از جهان گسترده‌ای هستند که اطلس معانی در پی گردآوری و معرفی آن است.
 هدف ما تنها جمع‌آوری آثار نیست؛ بلکه فراهم‌کردن بستری برای جست‌وجو، کشف، مطالعه و شنیدن است؛ بستری که در آن بتوان میان یک بیت شعر، یک قطعه موسیقی، یک کتاب و یک اندیشه پیوند برقرار کرد.
 اطلس معانی، دعوتی است به مکث، تأمل و بازکشف آنچه در میراث فرهنگی و معنوی ما به یادگار مانده است.
 از شعر تا موسیقی، از ادبیات تا عرفان، و از حکمت گذشتگان تا اندیشه‌های ماندگار؛ اینجا تلاشی است برای کنار هم نشاندن جهان‌های گوناگون معنا.
-اطلس معانی؛ گنجینه‌ای برای خواندن، شنیدن و اندیشیدن.`.split("\n").map(t=>el("p",t)),el("strong","سازنده: حسین شیریان"),mail()]);
+اطلس معانی؛ گنجینه‌ای برای خواندن، شنیدن و اندیشیدن.`.split("\n").map(t=>el("p",t)),el("strong","سازنده: حسین شیریان"),el("br"),mail()]);
 window.atlasDonate=()=>{
   const secret=(label,value,hint)=>{const box=el("div"),out=el("div");out.hidden=true;
     const code=el("p",value);code.dir="ltr";code.style.cssText="word-break:break-all;user-select:all;text-align:center";
@@ -103,17 +105,21 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-
 .al-line.on:not(.al-hitline),.gm-line.on:not(.al-hitline):not(.now){font-weight:inherit!important}
 #entriesGrid .verse-line.selected-line{background:#fbeec4!important;border-radius:6px}
 `;document.head.append(s)})();
-// دکمهٔ «صفحهٔ اصلی» روی همهٔ صفحه‌های شعر و موسیقی
+// دکمهٔ «صفحهٔ اصلی» داخل سربرگ صفحه‌های شعر و موسیقی
 (()=>{
-  const pages=".gm:not(.min),.sj",b=document.createElement("button");b.type="button";b.textContent="🏠 صفحهٔ اصلی";
-  b.style.cssText="position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:8px;z-index:10003;font:inherit;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--gold,#b08d57);background:var(--surface,#fff);color:var(--text,#222)";
-  b.onclick=()=>{
+  const home=()=>{
     document.querySelector(".gm-view:not(.min) .gm-minimize")?.click();
     document.querySelectorAll(".gm:not(.gm-view),.sj").forEach(n=>n.remove());
     const works=document.querySelector(".of");if(works)works.hidden=true;
     window.atlasHome?.();
   };
-  const sync=()=>{const on=!!document.querySelector(pages);if(on&&!b.isConnected)document.body.append(b);else if(!on&&b.isConnected)b.remove()};
-  const watch=()=>new MutationObserver(sync).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+  const sync=()=>{for(const page of document.querySelectorAll(".gm,.sj")){
+    const head=page.querySelector(":scope>header");
+    if((head||page).querySelector(":scope>.atlas-home"))continue;
+    const b=document.createElement("button");b.type="button";b.className="atlas-home";b.textContent="🏠 صفحهٔ اصلی";b.onclick=home;
+    b.style.cssText="flex:0 0 auto;width:auto;display:block;margin:0 0 6px;margin-inline-start:auto;font:inherit;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--gold,#b08d57);background:var(--surface,#fff);color:var(--text,#222)";
+    if(head){b.style.margin="0";head.style.flexWrap="wrap";head.append(b)}else page.prepend(b);
+  }};
+  const watch=()=>new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});
   document.body?watch():addEventListener("DOMContentLoaded",watch);
 })();

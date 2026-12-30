@@ -1,39 +1,28 @@
 # راهنمای تحویل پروژهٔ اطلس معانی
 سایت: https://hossein-shirian.github.io/atlas-e-maani/
-اپ اندروید: با PWABuilder از همین سایت ساخته شده (TWA)؛ تغییرات سایت APK تازه نمی‌خواهد.
+اپ اندروید: با PWABuilder از همین سایت (TWA)؛ تغییرات سایت APK تازه نمی‌خواهد.
 
-## فایل‌های مخزن atlas-e-maani
-- index.html: ظاهر و منطق اصلی (جست‌وجو، مخزن شخصی، پشتیبان، اشتراک تصویر، مضامین و پیشنهاد AI، راهنما)
-- offline.js: محتوای آفلاین و مطالعه، دانلود همه، جست‌وجوی آفلاین، زبانه‌های نویسنده‌ها با ترتیب اهمیت، علاقه‌مندی‌ها، فال حافظ، دکمهٔ بازگشت
-- music.js: شعر و موسیقی، خوانش‌ها و پخش هم‌زمان، شاعران/نویسندگان، خوانش من، یادداشت
-- sw.js, manifest.webmanifest, icon-192.png, icon-512.png, hero-bg.jpg, README.md
-- .github/workflows/epub.yml: دریافت epubها و ساخت epub/list.json (اجرای دستی؛ بعدش یک Commit دستی برای انتشار)
-- epub/: متن‌ها
-مخزن دوم hossein-shirian.github.io: .nojekyll و .well-known/assetlinks.json
+## فایل‌ها
+- index.html: ظاهر و منطق اصلی، مخزن شخصی، انتخاب مصرع و بیت، راهنما
+- redesign.js: صفحهٔ اصلی و جابه‌جایی صفحه‌ها (atlasBack، atlasHome)
+- offline.js: محتوای آفلاین، آثار شاعران (atlasOpenPoet با نشانی شعر)، فال، دکمهٔ بازگشت گوشی
+- music.js: شعر و موسیقی، خوانش‌ها، پخش، لیست خوانندگان، جست‌وجوی بیت، پیوند به آثار
+- extras.js: پسند و یادداشت، خوانشگران دلخواه، پشتیبان، دربارهٔ ما، دکمهٔ صفحهٔ اصلی، استایل لمس مصرع
+- shajarian.js و shajarian.json: خوانندهٔ محبوب و آثار شجریان
+- sw.js، manifest.webmanifest، lame.min.js، آیکون‌ها
+- .github/workflows/epub.yml: ساخت epub/ (اجرای دستی؛ منابع دستی را حذف می‌کند)
+- .github/workflows/khosousi.yml: ساخت khosousi.json از کانال یوتیوب khosousii (اجرای دستی)
+- مخزن دوم hossein-shirian.github.io: .nojekyll و .well-known/assetlinks.json
 
-## داده‌های روی گوشی (نام‌ها را تغییر ندهید)
-- IndexedDB «atlas-epub» (انبارهای p و m)
-- localStorage: atlas_favorites, atlas_hidden_traits, atlas_poets و داده‌های مخزن شخصی
+## داده‌های روی گوشی (نام‌ها بدون مهاجرت تغییر نکنند)
+- IndexedDB: atlas-epub، و انبار atlas-golha (موسیقی و خوانش‌ها)
+- localStorage: atlas_favorites، atlas_hidden_traits، atlas_poets، atlas_notes، atlas_reciters، atlas_musicfav، atlas_fav_singers، atlas_view4، atlas_per، atlas_music_size، atlas_kh_* و داده‌های مخزن
 
-## نکته‌ها
-- offline.js درخواست‌های api.ganjoor.net را رهگیری می‌کند و با توابع داخل index.html (window.atlas...) کار می‌کند؛ هر دو را با هم بررسی کنید.
-- پس از تغییر offline.js یا music.js عدد ?v= همان فایل را در index.html زیاد کنید.
-- بیشتر امکانات اخیر روی گوشی به‌طور کامل آزمایش رسمی نشده‌اند.
-- اجرای دوبارهٔ epub.yml فهرست را فقط از گنجور می‌سازد؛ منابع دستی را حذف می‌کند.
-- keystore، رمزها و کلیدهای API هرگز در مخزن یا گفت‌وگو قرار نگیرند.
-- redesign.js: چیدمان تازهٔ صفحهٔ اصلی (ردیف ابزار، جست‌وجو، کارت شاعران)؛ پس از تغییر، عدد ?v= آن را در index.html زیاد کنید.
-- lame.min.js (lamejs 1.2.1): ساخت MP3 از «خوانش من».
-- صفحهٔ شاعر و دکمهٔ بازگشت: redesign.js و offline.js (window.atlasBack). راهنمای داخل سایت در index.html است.
-- extras.js: علاقه‌مندی و یادداشت موسیقی، خوانشگران دلخواه، تنظیمات در پشتیبان JSON، مرتب‌سازی مخزن و نتایج.
+## هنگام تغییر
+- عدد ?v= فایل تغییرکرده در index.html و نام کش در sw.js (اکنون atlas-v41) بالا برود.
+- دو بار بستن و باز کردن اپ برای دیدن نسخهٔ تازه.
 
-## افزوده‌های ۲۹ دسامبر ۲۰۲۶
-- فایل‌های دیگر: shajarian.js و shajarian.json (خوانندهٔ محبوب).
-- ترتیب بارگذاری: offline، extras، music، redesign، shajarian.
-- `atlasPick.lines` و `saveBtns`: مصرع‌های انتخاب‌پذیر و دکمه‌های گزیده/شعر کامل.
-- `atlasFav.tools` و `atlasPoemTools`: پسند، کپی، ارسال، خوانش و یادداشت.
-- `atlasUp`: دکمهٔ بازگشت به بالا. `atlasMusicFor`: دکمهٔ موسیقی مرتبط.
-- هایلایت جست‌وجوی موسیقی: `mark()` و `hits` در music.js.
-- دسته‌بندی کتاب‌ها: نگاشت `BOOK` در تابع `read` در offline.js.
-- localStorage دیگر: atlas_notes. تغییر در ساختار داده‌ها بدون مهاجرت ممنوع.
-- پس از تغییر هر فایل js عدد `?v=` آن، و در sw.js نام کش (اکنون atlas-v22) را بالا ببرید.
-- هنوز با دادهٔ واقعی آزمایش نشده: دسته‌بندی آثار، هایلایت موسیقی، دکمهٔ موسیقی مرتبط.
+## محدودیت‌ها
+- khosousi.com در کادر باز نمی‌شود؛ ویدیو با تطبیق نام انتخاب می‌شود و گاهی اشتباه است.
+- جست‌وجوی خوانندگان دیگر از API گنجور است و اینترنت می‌خواهد؛ «مضمون» بر پایهٔ واژه است.
+- بسیاری از تغییرها روی گوشی واقعی و با دادهٔ زندهٔ گنجور آزمایش نشده‌اند.

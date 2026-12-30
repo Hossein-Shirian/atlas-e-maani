@@ -416,7 +416,7 @@
         const card=el("div","gm-card"),q=el("input"),chips=el("div","gm-chips gm-scroll");q.type="search";q.placeholder="جست‌وجوی سریع…";
         const paint=()=>{chips.textContent="";
           if(openPick==="theme")THEMES.forEach((t,i)=>{if(t.includes(norm(q.value)))chips.append(el("button",themes.has(i)?"on":"",t,toggle(themes,i)))});
-          else for(const[name,n]of count(items,x=>x.artist).filter(([a])=>norm(a).includes(norm(q.value))).slice(0,100))chips.append(el("button",artists.has(name)?"on":"",name+" ("+fa(n)+")",toggle(artists,name)));
+          else{const fav=a=>+window.atlasReciters.has(a);for(const[name,n]of count(items,x=>x.artist).filter(([a])=>norm(a).includes(norm(q.value))).sort((a,b)=>fav(b[0])-fav(a[0])).slice(0,100))chips.append(el("button",artists.has(name)?"on":"",(fav(name)?"♥ ":"")+name+" ("+fa(n)+")",toggle(artists,name)))}
         };
         q.oninput=paint;paint();card.append(q,chips);panel.append(card);
       }
@@ -627,9 +627,10 @@
     for(const k of keys){const v=await voice("readonly",s=>s.get(k)),lines=v.lines||[],name=v.name||lines[0]||String(k);item0(box,name,()=>myVoice(k,name,lines,true))}
     if(!keys.length)box.append(el("p","","هنوز ضبطی ندارید."));
     box.append(el("h3","","⬇ خوانش‌های ذخیره‌شده"));
-    for(const k of (await run("kv","readonly",s=>s.getAllKeys())).filter(k=>String(k).startsWith("dl:"))){
-      const x=await kvGet(k),d=el("div","gm-card"),a=el("audio");a.controls=true;a.src=URL.createObjectURL(x.blob);
-      d.append(el("strong","",x.title+" · "+x.artist),a,el("button","","حذف",async()=>{if(confirm("حذف شود؟")){await run("kv","readwrite",s=>s.delete(k));d.remove()}}));box.append(d)}
+    const mine=await Promise.all((await run("kv","readonly",s=>s.getAllKeys())).filter(k=>String(k).startsWith("dl:")).map(async k=>[k,await kvGet(k)]));
+    for(const[k,x]of mine.sort((a,b)=>window.atlasReciters.has(b[1].artist)-window.atlasReciters.has(a[1].artist))){
+      const d=el("div","gm-card"),a=el("audio");a.controls=true;a.src=URL.createObjectURL(x.blob);
+      d.append(el("strong","",x.title+" · "+x.artist),window.atlasReciters.heart(x.artist),a,el("button","","حذف",async()=>{if(confirm("حذف شود؟")){await run("kv","readwrite",s=>s.delete(k));d.remove()}}));box.append(d)}
   }
   const item0=(into,text,click)=>into.append(el("button","gm-item",text,click));
   function extras(grid){
@@ -701,7 +702,8 @@
       const paint=()=>{
         bar.textContent="";body.textContent="";bar.append(el("small","","نمایش:"));
         for(const n of["10","20","50","all"])bar.append(el("button",n===size?"on":"",n==="all"?"همه":fa(+n),()=>{size=n;from=0;try{localStorage.setItem("atlas_music_size",n)}catch{}paint()}));
-        const step=size==="all"?items.length:+size;
+        // هنگام تایپ، کارت‌ها صفحه‌به‌صفحه ساخته می‌شوند تا صفحه کند نشود
+        const max=find.value?20:items.length,step=Math.min(size==="all"?items.length:+size,max)||1;
         for(const p of items.slice(from,from+step))body.append(card(p,poems));
         // اولین شعری که عبارت جست‌وجو در متنش هست، خودکار باز می‌شود
         const words=[...find.value.split(/[،,]+/).map(plain),...asked].filter(w=>w.length>1);
@@ -815,7 +817,7 @@
       shown=found;keep.hidden=!found.length;refresh();
       if(active()){
         msg.textContent=fa(found.length)+" شعر پیدا شد";if(found.length)poetTabs(found);
-        if(terms.length&&found.length&&found.length<=100)auto=setTimeout(()=>{if(!running)store()},1500);
+        if(terms.length&&found.length&&found.length<=100)auto=setTimeout(()=>{if(!running)store()},4000);
         return;
       }
       const groups=new Map();
@@ -839,7 +841,7 @@
     };
     const remember=(path,lines)=>{const t=lines.join(" ");texts.set(path,{plain:plain(t),words:" "+norm(t)})};
     find.onkeydown=e=>{if(e.key==="Enter"){find.blur();clearTimeout(timer);focus=null;asked=[];tools();draw()}};
-    find.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{focus=null;asked=[];tools();draw()},300)};
+    find.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(norm(find.value).length===1)return;focus=null;asked=[];tools();draw()},650)};
     // «منبع خوانندگان»: همهٔ خوانندگان همین فهرست موسیقی، دسته‌بندی‌شده
     const favSingers=()=>{try{const v=JSON.parse(localStorage.getItem("atlas_fav_singers"));return Array.isArray(v)?v:[]}catch{return[]}};
     const heart=s=>{const b=el("button","rd-heart","",()=>{const l=favSingers();try{localStorage.setItem("atlas_fav_singers",JSON.stringify(l.includes(s)?l.filter(x=>x!==s):[...l,s]))}catch{}paint()});
