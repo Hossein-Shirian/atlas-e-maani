@@ -225,7 +225,7 @@
     {const card=el("div","gm-card"),row=(k,v)=>v&&card.append(el("p","",k+": "+v)),first=el("p","","");
       row("برنامه",current.info);row("دستگاه / آواز",[...modes(current.info)].join("، "));row("شعر",mine?.title);card.append(first);box.append(card);
       if(mine)verses(mine).then(l=>{if(l[0])first.textContent="مطلع شعر: "+l[0]}).catch(()=>{})}
-    if(mine){const now=block(mine,"📜 "+mine.title,true);now.classList.add("gm-card");box.append(now)}
+    if(mine){const now=block(mine,"📜 "+mine.title,true);now.classList.add("gm-card");box.append(poemLink(mine),now)}
     if(archiveOf(url)==="golha")box.append(parts);
     upButton(box);
   }
@@ -251,6 +251,7 @@
     }
     return found;
   }
+  const poemLink=p=>{const b=el("button","gm-link","📖 برو به صفحهٔ آثار "+poet(p)+" در مخزن شعر ↗",()=>goPoem(p));b.style.cssText="display:block;width:100%;margin:8px 0;padding:10px;font-weight:700;border:1px solid var(--gold,#b08d57);border-radius:12px";return b};
   // از صفحهٔ موسیقی به همان شعر در «آثار» شاعر
   async function goPoem(p){
     try{
@@ -625,7 +626,7 @@
   function card(p,poems){
     const c=el("div","gm-card"),text=el("div","gm-poem"),show=el("button","","متن شعر");
     show.onclick=()=>poemText(p,text);
-    const to=el("button","gm-link",p.title+" ↗",()=>goPoem(p));to.style.fontWeight="700";c.append(to);
+    c.append(el("strong","",p.title),poemLink(p));
     for(const t of p.tracks){
       const row=el("div","gm-track");
       row.append(el("span","",t.info),el("button","gm-play","▶ گوش دادن",()=>view(t.url,t,poems)));c.append(row);
