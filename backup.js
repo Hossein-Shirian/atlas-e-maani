@@ -1,7 +1,8 @@
 // پشتیبان تنظیمات و داده‌های شخصی (صدا فقط در فایل دانلودی؛ بدون epub)
 (()=>{
 const ENT="atlas_e_maani_entries_v2",GAN="atlas_e_maani_ganjoor_v2";
-const KEYS=["atlas_notes","atlas_reciters","atlas_musicfav","atlas_fav_singers","atlas_view2","atlas_view3","atlas_view4","atlas_per","atlas_sort","atlas_music_size","atlas_hidden_traits","atlas_guide_closed"];
+const SKIP=[ENT,GAN,"atlas_e_maani_ai_v1","atlas_favorites","atlas_backed","atlas_backup_later","atlas_e_maani_version"];
+const keys=list=>list.filter(k=>k.startsWith("atlas")&&!SKIP.includes(k));
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const say=t=>window.showToast?window.showToast(t):alert(t);
 let dbp;
@@ -13,7 +14,7 @@ const voice=async(mode,fn)=>{const d=await(vdbp||=new Promise((ok,no)=>{const o=
 const voices=async()=>{const out=[];for(const key of await voice("readonly",s=>s.getAllKeys())){const v=await voice("readonly",s=>s.get(key));out.push({key,v:v instanceof Blob?{blob:v}:v})}return out};
 const toUrl=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
 const sig=x=>JSON.stringify(x.key)+":"+(x.v.blob?.size||0)+":"+JSON.stringify(x.v.marks||[]).length;
-const build=async()=>{const settings={};for(const k of KEYS){const v=localStorage.getItem(k);if(v!=null)settings[k]=v}
+const build=async()=>{const settings={};for(const k of keys(Object.keys(localStorage))){const v=localStorage.getItem(k);if(v!=null)settings[k]=v}
   return{scope:"backup",at:Date.now(),entries:read(ENT)?.entries||[],ganjoor:read(GAN)?.entries||[],favorites:window.atlasFav?.all()||[],golha:await window.atlasGolha?.dump(),settings}};
 // شمار موردهای شخصی، برای مقایسهٔ نسخه‌ها
 const size=x=>Array.isArray(x)?x.length:x&&typeof x==="object"?Object.keys(x).length:0;
@@ -25,9 +26,9 @@ async function apply(d){
   if(d.voice?.length){const have=new Set((await voice("readonly",s=>s.getAllKeys())).map(k=>JSON.stringify(k)));
     for(const{key,v,audio}of d.voice){if(have.has(JSON.stringify(key)))continue;const blob=audio?await(await fetch(audio)).blob():undefined;await voice("readwrite",s=>s.put(blob?{...v,blob}:v,key))}}
   window.atlasFav?.merge(d.favorites);await window.atlasGolha?.merge(d.golha);
-  for(const k of KEYS){const v=d.settings?.[k];if(typeof v!=="string")continue;const n=read(k),o=localStorage.getItem(k);
+  for(const k of keys(Object.keys(d.settings||{}))){const v=d.settings[k];if(typeof v!=="string")continue;const n=read(k),o=localStorage.getItem(k);
     if(o==null){localStorage.setItem(k,v);continue}
-    try{const a=JSON.parse(v);if(Array.isArray(a)&&Array.isArray(n))localStorage.setItem(k,JSON.stringify([...new Set([...n,...a])]));
+    try{const a=JSON.parse(v);if(Array.isArray(a)&&Array.isArray(n))localStorage.setItem(k,JSON.stringify([...new Map([...n,...a].map(x=>[JSON.stringify(x),x])).values()]));
       else if(a&&typeof a==="object"&&n&&typeof n==="object")localStorage.setItem(k,JSON.stringify({...a,...n}))}catch{}}
   addEntries(ENT,d.entries);addEntries(GAN,d.ganjoor);location.reload();
 }
