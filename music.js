@@ -656,11 +656,11 @@
     }
     c.append(show,text);return c;
   }
-  function open(only,query=""){
+  function open(only,query="",text=""){
     // کلاس atlas-favs تا دکمهٔ بازگشت گوشی همین پنجره را ببندد (offline.js)
     const box=el("div","atlas-favs gm"),head=el("header"),find=el("input"),msg=el("p","","در حال دریافت فهرست از گنجور…"),main=el("div"),keep=el("button"),note=el("p");
     head.append(el("h2","","🎵 شعر و موسیقی"),el("button","","بستن",()=>box.remove()));
-    find.type="search";find.placeholder="واژه، مصرع، خواننده، شاعر یا برنامه (چند مورد با «،»)";find.hidden=true;
+    find.type="search";find.placeholder="واژه، مصرع، خواننده، شاعر یا برنامه (چند مورد با «،»)";find.hidden=true;find.value=text;
     const panel=el("div"),tabs=el("div"),arcs=el("div"),reading=el("div");
     const renew=el("button","","🔄 به‌روزرسانی فهرست موسیقی از گنجور",async()=>{renew.disabled=true;renew.textContent="در حال دریافت…";try{await fetchList(true);index=null;box.remove();open()}catch{renew.disabled=false;renew.textContent="نشد؛ دوباره بزنید (داده‌های قبلی محفوظ است)"}});
     const status=el("p","gm-status");
@@ -850,6 +850,8 @@
     const heart=s=>{const b=el("button","rd-heart","",()=>{const l=favSingers();try{localStorage.setItem("atlas_fav_singers",JSON.stringify(l.includes(s)?l.filter(x=>x!==s):[...l,s]))}catch{}paint()});
       const paint=()=>{const on=favSingers().includes(s);b.textContent=on?"♥":"♡";b.setAttribute("aria-label",(on?"حذف از":"افزودن به")+" خوانندگان محبوب: "+s)};paint();return b};
     let verseQuery="";
+    // شعری که در فهرست اجراها پیدا نشود: نتایج جست‌وجوی صفحهٔ «شعر و موسیقی»
+    const showSearch=q=>{open(null,"",q);const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10002};
     const showPoem=(p,q)=>{open(new Set([p.path]),q);const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10002};
     // شعرِ بیت را در فهرست اجراها پیدا می‌کند و نتیجه را نگه می‌دارد تا با لمس فوری باز شود
     const found=new Map(),searchUrl=t=>API+"/poems/search?term="+encodeURIComponent(t)+"&pageNumber=1&pageSize=50";
@@ -885,7 +887,7 @@
         try{
           const data=await(await fetch("shajarian.json?v=3")).json();if(my!==token)return;
           for(const a of data)for(const t of a.tracks){const l=t.lines.find(x=>match(x.join(" ")));if(!l)continue;
-            add(card(a.cat==="همایون"?"همایون شجریان":"محمدرضا شجریان",a.name+" · "+t.kind+": "+t.title,l.join("  /  "),e=>openBeyt(l,()=>window.atlasShajarian(box,singerDir,favSingers(),verseSearch,{album:a.name,track:t.title,match}),search,e.currentTarget)));if(early.length<8)early.push(l)}
+            add(card(a.cat==="همایون"?"همایون شجریان":"محمدرضا شجریان",a.name+" · "+t.kind+": "+t.title,l.join("  /  "),e=>openBeyt(l,()=>showSearch(q),search,e.currentTarget)));if(early.length<8)early.push(l)}
         }catch{}
         try{
           const res=await search;if(my!==token)return;

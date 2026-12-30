@@ -1,4 +1,4 @@
-// خوانندهٔ مورد علاقهٔ من
+// خوانندگان مورد علاقهٔ من
 (()=>{
 const el=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(f)e.onclick=f;if(t==="button")e.type="button";return e};
 const css=el("style");css.textContent=`.sj{position:fixed;inset:0;z-index:10000;overflow:auto;background:var(--bg);color:var(--text);padding:12px}.sj>div{max-width:700px;margin:auto}.sj button,.sj a{display:block;width:100%;font:inherit;text-align:center;margin:5px 0;padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);text-decoration:none}.sj .bt{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;cursor:pointer;margin:6px 0;font-family:"Noto Naskh Arabic",serif}.sj div[style*="wrap"] button{display:inline-block;width:auto;margin:0;padding:4px 12px;font-size:13px}.sj small{display:block;color:var(--muted)}.sj summary{cursor:pointer;padding:10px;margin:6px 0;border:1px solid var(--gold);border-radius:12px;font-weight:700}.sj button.on{border-color:var(--gold);font-weight:700}.sj>div{padding-bottom:55vh}.sj h3{color:var(--gold);text-align:center}`;
@@ -12,7 +12,7 @@ window.atlasShajarian=async(music,openSinger,favs=[],search,goto)=>{
   const view=(title,back,...nodes)=>{c.textContent="";c.append(el("button","","→ بازگشت",back),el("h3","",title),...nodes);o.scrollTop=0;pop?.remove()};
   const icon={آواز:"🎤",تصنیف:"🎶",ساز:"🎻"},fa=n=>n.toLocaleString("fa-IR");
   const label=a=>a.cat==="رادیو"?"برنامهٔ رادیویی":a.cat==="تک"?"قطعه":"آلبوم";
-  const home=()=>view("خوانندهٔ مورد علاقهٔ من",()=>o.remove(),search?.()||"",el("button","","🎙 محمدرضا شجریان · استاد آواز ایران",()=>pick(false)),el("button","","🎙 همایون شجریان",()=>pick(true)),...favs.map(n=>el("button","","♥ "+n,()=>openSinger(n))));
+  const home=()=>view("خوانندگان مورد علاقهٔ من",()=>o.remove(),search?.()||"",el("button","","🎙 محمدرضا شجریان · استاد آواز ایران",()=>pick(false)),el("button","","🎙 همایون شجریان",()=>pick(true)),...favs.map(n=>el("button","","♥ "+n,()=>openSinger(n))));
   let order="year",query="",opened=new Set(),son=false;
   const pick=v=>{son=v;query="";opened=new Set(v?["همایون"]:[]);singer()};
   const singer=()=>{const f=el("input"),bar=el("div"),list=el("div");f.type="search";f.value=query;f.placeholder="آلبوم، قطعه، شاعر، دستگاه یا بخشی از شعر";f.style.cssText="width:100%;font:inherit;padding:8px";bar.style.cssText="display:flex;gap:6px";
