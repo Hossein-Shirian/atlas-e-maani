@@ -1,6 +1,5 @@
-// مرهمِ شعر — هیچ پاسخی ذخیره نمی‌شود
-(()=>{
-const home=document.getElementById("rdHome");if(!home)return;
+// شعردرمانی — هیچ پاسخی ذخیره نمی‌شود
+addEventListener("DOMContentLoaded",()=>setTimeout(()=>{
 const el=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(f)e.onclick=f;return e};
 document.head.append(el("style","",`#th{position:fixed;inset:0;z-index:9999;overflow:auto;background:Canvas;color:CanvasText;color-scheme:light dark;direction:rtl;line-height:2;padding:calc(16px + env(safe-area-inset-top)) 16px 40px}#th>div{max-width:560px;margin:auto}#th button{font:inherit;cursor:pointer;border:1px solid var(--gold,#a8812f);border-radius:12px;background:none;color:inherit;padding:6px 14px;margin:3px}#th button.on{background:var(--gold,#a8812f);color:#fff}#th section{margin:14px 0;padding-bottom:10px;border-bottom:1px solid #8884}.th-v{white-space:pre-line;text-align:center;font-size:1.15em}`));
 let box;
@@ -23,7 +22,7 @@ const R=[
 ["بی‌معنایی","نمی‌دانم این همه تلاش برای چیست.",["معنی","مقصود","دریاب"],s=>s.O],
 ["دوری و فقدان","دلتنگ کسی یا چیزی هستم که از دست داده‌ام.",["صبر","وصال","بازآید"],()=>9]];
 const help=()=>screen("تنها نمان",p("خوشحالم که راستش را گفتی. الان مهم‌تر از شعر این است که با یک انسان حرف بزنی."),p("در ایران: اورژانس اجتماعی ۱۲۳، مشاورهٔ بهزیستی ۱۴۸۰، و اگر خطر فوری است اورژانس ۱۱۵. بیرون از ایران با شمارهٔ اورژانس محل زندگی‌ات تماس بگیر."),p("همین حالا به یک نفر نزدیک زنگ بزن و بگو کنارت باشد."));
-const start=()=>screen("مرهمِ شعر",p("چند پرسش کوتاه، و بعد شعرهایی متناسب با حالِ امروزت. این بخش تشخیص یا درمان روان‌شناسی نیست و جای متخصص را نمی‌گیرد. پاسخ‌هایت ذخیره نمی‌شود."),el("button","on","شروع",()=>form("شناخت خودت","خودم را آدمی می‌دانم که…",tipi,["اصلاً","کم","متوسط","زیاد","کاملاً"],a=>{
+const start=()=>screen("شعردرمانی",p("چند پرسش کوتاه، و بعد شعرهایی متناسب با حالِ امروزت. این بخش تشخیص یا درمان روان‌شناسی نیست و جای متخصص را نمی‌گیرد. پاسخ‌هایت ذخیره نمی‌شود."),el("button","on","شروع",()=>form("شناخت خودت","خودم را آدمی می‌دانم که…",tipi,["اصلاً","کم","متوسط","زیاد","کاملاً"],a=>{
  const m=(x,y)=>(a[x]+6-a[y])/2,s={E:m(0,5),A:m(6,1),C:m(2,7),N:m(3,8),O:m(4,9)};
  const top=[...R].sort((x,y)=>y[3](s)-x[3](s)).slice(0,5);
  screen("یک پرسش مهم",p("در دو هفتهٔ اخیر به مردن یا آسیب زدن به خودت فکر کرده‌ای؟"),el("button","","بله",help),el("button","","نه",()=>ask(top)));
@@ -47,6 +46,6 @@ async function poems(sel){
    catch{out.textContent="پاسخی از Gemini دریافت نشد.";b.disabled=false}
   }),out);return s}),el("button","on","شعرهای دیگر",()=>poems(sel)));
 }
-const open=el("button","","🌿 مرهمِ شعر",start);open.style.cssText="display:block;width:100%;margin:12px 0;padding:14px;font:inherit;border:1px solid var(--gold,#a8812f);border-radius:14px;background:none;color:inherit";home.append(open);
+window.atlasTherapy=start;
 const back=window.atlasBack;window.atlasBack=()=>box?(close(),true):!!back?.();
-})();
+},0));

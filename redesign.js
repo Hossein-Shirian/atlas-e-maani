@@ -25,7 +25,7 @@ body:not(.rd-home) #rdHome,body:not(.rd-personal) #rdPersonal,body.rd-home #rdBa
 css.textContent+=`
 body.rd-poet .container>*:not(.site-footer):not(.hero-header):not(#rdBack):not(#rdPoet),body:not(.rd-poet) #rdPoet{display:none!important}
 .rd-who{display:flex;align-items:center;gap:14px;margin:12px 4px}.rd-who .rd-face{width:72px;height:72px}.rd-who h2{margin:0;color:var(--gold)}#rdPoet hr{border:0;border-top:2px solid var(--gold);margin:8px 24px 16px}
-.rd-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rd-cards button{aspect-ratio:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:14px;border:1px solid var(--border);border-top:3px solid var(--gold);background:var(--surface);color:var(--accent);font:700 14px Vazirmatn,sans-serif}.rd-cards svg{width:34px;height:34px}
+.rd-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rd-cards button{aspect-ratio:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:14px;border:1px solid var(--border);border-top:3px solid var(--gold);background:var(--surface);color:var(--accent);font:700 14px Vazirmatn,sans-serif}.rd-cards svg{width:58px;height:58px;padding:14px;box-sizing:border-box;border-radius:50%;background:color-mix(in srgb,var(--gold) 14%,transparent);stroke-width:1.4}.rd-cards button{border-top-width:1px;border-radius:20px}.rd-peek{cursor:pointer;margin:0 4px 14px;max-height:4.2em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}.rd-peek.open{max-height:none;-webkit-mask-image:none;mask-image:none}
 @media(prefers-color-scheme:dark){.rd-cards button{color:var(--gold)}}.rd-bio{white-space:pre-line;line-height:2;text-align:justify}`;
 css.textContent+=`.rd-more-poets{grid-column:1/-1;position:relative;min-height:150px}.rd-more-poets>div{display:grid;gap:8px;opacity:.35;filter:blur(2px);pointer-events:none}
 .rd-veil{position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed var(--gold);border-radius:14px;background:linear-gradient(transparent,var(--bg));color:var(--text);font:14px Vazirmatn,sans-serif;cursor:pointer}
@@ -44,8 +44,9 @@ const music=()=>document.querySelector(".gm-home button")?.click();
 const notes=()=>{let n={};try{n=JSON.parse(localStorage.getItem("atlas_notes"))||{}}catch{}
   const list=Object.values(n).map(x=>{const d=el("details");d.append(el("summary","",x.name),el("p","",x.note));for(const v of x.lines||[])d.append(el("div","",v));return d});
   sheet([...(list.length?list:[el("p","","هنوز یادداشتی ثبت نشده است.")]),el("button","","بستن")])};
+const fal=byText("فال حافظ");
 const nav=el("nav");nav.id="rdNav";
-for(const[t,d,f]of[["تنظیمات","M4 7h16M4 12h16M4 17h16",settings],["مخزن شخصی","M4 8h16v12H4zM3 4h18v4H3zM10 12h4",()=>mode("personal")],["شعر و موسیقی","M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0",music],["علاقه‌مندی","M12 20S3 15 3 9c0-5 7-6 9-2 2-4 9-3 9 2 0 6-9 11-9 11z",()=>window.atlasFav.list()],["یادداشت","M5 3h14v18H5zM8 8h8M8 12h8M8 16h5",notes],["فال حافظ","M12 6C9 4 5 4 3 5v14c2-1 6-1 9 1 3-2 7-2 9-1V5c-2-1-6-1-9 1v14",()=>byText("فال حافظ")?.click()]]){
+for(const[t,d,f]of[["تنظیمات","M4 7h16M4 12h16M4 17h16",settings],["مخزن شخصی","M4 8h16v12H4zM3 4h18v4H3zM10 12h4",()=>mode("personal")],["شعر و موسیقی","M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0",music],["علاقه‌مندی","M12 20S3 15 3 9c0-5 7-6 9-2 2-4 9-3 9 2 0 6-9 11-9 11z",()=>window.atlasFav.list()],["یادداشت","M5 3h14v18H5zM8 8h8M8 12h8M8 16h5",notes],["سرگرمی","M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5",()=>sheet([el("button","","📖 فال حافظ",()=>fal?.click()),el("button","","🌿 شعردرمانی",()=>window.atlasTherapy?.()),el("button","","بستن")])]]){
   const b=el("button","","",f);b.innerHTML=svg(d)+`<span>${t}</span>`;nav.append(b)}
 
 const back=el("button","","→ صفحهٔ اصلی",()=>cur&&B.classList.contains("rd-search")?showPoet():goHome());back.id="rdBack";window.atlasHome=()=>{cur=null;goHome()};
@@ -58,8 +59,7 @@ const poetSearch=async()=>{const L=window.atlasLib;let id=cur.id;
   try{const all=await(await fetch("https://api.ganjoor.net/api/ganjoor/poets")).json();id=all.find(p=>L.key(p.name)===L.key(cur.name)||L.key(p.nickname||"")===L.key(cur.name)||p.fullUrl===cur.slug)?.id??id}catch{}
   if(id==null){alert("این شاعر هنوز در دسترس جست‌وجو نیست؛ اینترنت را بررسی کنید.");return}
   back.textContent="→ صفحهٔ "+cur.name;mode("search");$("smartReset")?.click();window.atlasPickPoet(String(id));scrollTo(0,0);$("smartQ").focus()};
-async function bio(c){
-  const box=el("p","rd-bio","در حال دریافت…");sheet([el("strong","","زندگینامهٔ "+c.name),box,el("button","","بستن")]);
+async function bio(c,box){
   const k="atlas_bio_"+c.name;let t=localStorage.getItem(k);
   if(!t)try{t=c.file&&await window.atlasBio(c.file);
     if(!t){const r=await fetch("https://api.ganjoor.net/api/ganjoor/poet/"+cur.id);t=(await r.json()).poet?.description}
@@ -68,14 +68,15 @@ async function bio(c){
 function openPoet(c,face_,id){
   cur={...c,id};page_.textContent="";
   const top=el("div","rd-who");top.append(face_.cloneNode(true),el("h2","",c.name));
+  const about=el("p","rd-bio rd-peek","در حال دریافت زندگینامه…",()=>about.setAttribute("aria-expanded",about.classList.toggle("open")));
+  about.tabIndex=0;about.setAttribute("role","button");about.onkeydown=e=>{if(e.key==="Enter")about.click()};bio(c,about);
   const grid=el("div","rd-cards"),mine=()=>Object.values(JSON.parse(localStorage.getItem("atlas_notes")||"{}")).filter(n=>n.name.includes(c.name));
   const card=(t,d,f)=>{const b=el("button","","",f);b.innerHTML=svg(d)+"<span>"+t+"</span>";grid.append(b)};
-  card("آثار","M5 3h14v18H5zM9 8h6M9 12h6",async()=>{try{await window.atlasOpenPoet(c)}catch{alert("برای دریافت آثار به اینترنت نیاز است.")}});
-  card("جست‌وجو","M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M16 16l5 5",poetSearch);
-  card("زندگینامه","M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c1-9 15-9 16 0",()=>bio(c));
-  card("علاقه‌مندی‌ها","M12 20S3 15 3 9c0-5 7-6 9-2 2-4 9-3 9 2 0 6-9 11-9 11z",()=>saved("علاقه‌مندی‌ها",(window.atlasFav.all()||[]).filter(f=>f.title.includes(c.name)).map(f=>({name:f.title,lines:f.text.split("\n")}))));
-  card("یادداشت‌ها","M4 20h4L19 9l-4-4L4 16zM13 7l4 4",()=>saved("یادداشت‌ها",mine()));
-  page_.append(top,el("hr"),grid);showPoet()}
+  card("آثار","M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM15 3v4h4M9 12h6M9 16h4",async()=>{try{await window.atlasOpenPoet(c)}catch{alert("برای دریافت آثار به اینترنت نیاز است.")}});
+  card("جست‌وجو","M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13M15.500 15.500L20 20M8 10.500a2.500 2.500 0 0 1 2.500-2.500",poetSearch);
+  card("علاقه‌مندی‌ها","M12 20c-5-3.500-8-6.800-8-10.500a4.300 4.300 0 0 1 8-2.200 4.300 4.300 0 0 1 8 2.200c0 3.700-3 7-8 10.500z",()=>saved("علاقه‌مندی‌ها",(window.atlasFav.all()||[]).filter(f=>f.title.includes(c.name)).map(f=>({name:f.title,lines:f.text.split("\n")}))));
+  card("یادداشت‌ها","M4 20c1-6 6-14 16-16-1 8-6 13-12 13M4 20l9-10",()=>saved("یادداشت‌ها",mine()));
+  page_.append(top,about,el("hr"),grid);showPoet()}
 window.atlasBack=()=>{const s=document.querySelector(".rd-sheet");if(s){s.remove();return true}
   if(B.classList.contains("rd-home"))return false;back.click();return true}
 const personal=el("div","rd-row");personal.id="rdPersonal";
