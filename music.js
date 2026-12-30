@@ -365,8 +365,8 @@
     for(const c of books){
       try{
         const m=(await lib.metas()).find(x=>lib.key(x.name)===lib.key(c.name));
-        say((m?"📖 خواندن از کتاب‌های همین گوشی: ":"📥 دانلود کتاب: ")+fa(++n)+" از "+fa(books.length)+" ("+c.name+")");
-        const book=await lib.load(m?m.id:(await lib.grab(c)).id);
+        say((m?"📖 خواندن از کتاب‌های همین گوشی: ":"")+fa(++n)+" از "+fa(books.length)+" ("+c.name+")");
+        if(!m)continue;const book=await lib.load(m.id);
         for(const v of book.poems){
           const p=want.get(poemPath(v.fullUrl));if(!p||!v.verses.length)continue;
           await run("t","readwrite",s=>s.put({path:p.path,title:p.title,verses:v.verses}));remember(p.path,v.verses);want.delete(poemPath(v.fullUrl));

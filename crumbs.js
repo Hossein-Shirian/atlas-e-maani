@@ -1,12 +1,12 @@
 // مسیرنما: «خانه ‹ شاعر ‹ بخش ‹ شعر» در همهٔ صفحه‌ها
 (()=>{
 const css=document.createElement("style");css.textContent=`.crumbs{flex:0 0 100%;width:100%;display:flex;gap:2px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;direction:rtl;font:11.5px/1.6 Vazirmatn,sans-serif;margin:2px 0 4px;order:9}.crumbs::-webkit-scrollbar{display:none}
-.crumbs button{all:unset;cursor:pointer;flex:none;padding:3px 5px;border-radius:6px;max-width:42vw;overflow:hidden;text-overflow:ellipsis;color:var(--accent,#2c4a3e)}
-.crumbs button:last-child{color:var(--gold,#b08d57);font-weight:700;cursor:default}.crumbs i{font-style:normal;opacity:.45;color:var(--text)}
-@media(prefers-color-scheme:dark){.crumbs button{color:var(--text)}}.atlas-favs>header,.of>header{flex-wrap:wrap}`;
+.crumbs span{all:unset;cursor:pointer;flex:none;padding:3px 5px;border-radius:6px;max-width:42vw;overflow:hidden;text-overflow:ellipsis;color:var(--accent,#2c4a3e)}
+.crumbs span:last-child{color:var(--gold,#b08d57);font-weight:700;cursor:default}.crumbs i{font-style:normal;opacity:.45;color:var(--text)}
+@media(prefers-color-scheme:dark){.crumbs span{color:var(--text)}}.atlas-favs>header,.of>header,.gm>header{flex-wrap:wrap}.gm,.of{overflow-x:hidden!important}.crumbs{min-width:0;max-width:100%;box-sizing:border-box}`;
 document.head.append(css);
-const bar=items=>{const n=document.createElement("nav");n.className="crumbs";n.dir="rtl";n.setAttribute("aria-label","مسیر");
-  items.forEach(([t,f],i)=>{if(i){const s=document.createElement("i");s.textContent="›";n.append(s)}const b=document.createElement("button");b.type="button";b.textContent=t;b.title=t;if(i<items.length-1&&f)b.onclick=e=>{e.stopPropagation();f()};n.append(b)});
+const bar=items=>{const n=document.createElement("div");n.setAttribute("role","navigation");n.className="crumbs";n.dir="rtl";n.setAttribute("aria-label","مسیر");
+  items.forEach(([t,f],i)=>{if(i){const s=document.createElement("i");s.textContent="›";n.append(s)}const b=document.createElement("span");b.setAttribute("role","button");b.tabIndex=0;b.textContent=t;b.title=t;if(i<items.length-1&&f)b.onclick=e=>{e.stopPropagation();f()};n.append(b)});
   setTimeout(()=>n.scrollLeft=-n.scrollWidth);return n};
 window.atlasCrumbBar=bar;
 const layers=()=>[...document.querySelectorAll(".atlas-favs,.gm,.of,.sj")].filter(n=>!n.hidden&&!n.matches(".gm-view.min")&&n.getClientRects().length).sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0));

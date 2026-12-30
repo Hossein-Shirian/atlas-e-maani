@@ -1,21 +1,37 @@
-// «پخش از نواک»: اولین گزینه زیر هر کادر جست‌وجوی «شعر و موسیقی»
+// «اجرای آنلاین»: نتیجه‌ها همین‌جا می‌آیند و در کادر پایین صفحه پخش می‌شوند
 (()=>{
-const SEL=".atlas-favs.gm input[type=search]";
-const css=document.createElement("style");css.textContent=`.nvk{display:flex;gap:6px;width:100%;flex:0 0 auto;margin:6px 0;direction:rtl;font:12px/1.8 Vazirmatn,sans-serif}.nvk[hidden]{display:none}
-.nvk a{padding:6px 10px;border-radius:10px;border:1.5px solid var(--gold,#b08d57);background:var(--surface,#fffdf9);color:var(--text,#1f1d1a);text-decoration:none}.nvk a:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`;
+const el=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(f)e.onclick=f;if(t==="button")e.type="button";return e};
+const css=el("style");css.textContent=`.onl{width:100%;flex:0 0 auto;box-sizing:border-box;margin:6px 0;padding:6px 10px;border-radius:12px;border:1.5px solid var(--gold,#b08d57);background:var(--surface,#fffdf9);color:var(--text,#1f1d1a);font:12px/1.8 Vazirmatn,sans-serif;direction:rtl;text-align:right}.onl[hidden]{display:none}.onl summary{cursor:pointer;font-weight:700}
+.onl .it{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--border,#dfd7c8)}.onl .it span{flex:1;min-width:0;overflow-wrap:anywhere}.onl h4{margin:8px 0 0;font-size:12px}
+.onl button,.onl a{font:inherit;min-height:32px;margin:3px 0;padding:3px 10px;border-radius:10px;border:1px solid var(--border,#dfd7c8);background:transparent;color:inherit;text-decoration:none;display:inline-block}`;
 document.head.append(css);
-const cards=new WeakMap();
-const update=i=>{
-  if(!i.matches?.(SEL)||i.closest(".pod,.hub"))return;
-  const q=i.value.trim();let c=cards.get(i);
-  if(!c){if(!q)return;c=document.createElement("div");c.className="nvk";
-    for(let n=0;n<2;n++){const a=document.createElement("a");a.target="_blank";a.rel="noopener";c.append(a)}
-    c.lastChild.href="https://navaak.com/";c.lastChild.textContent="سایت نواک ↗";cards.set(i,c)}
-  c.hidden=!q;c.firstChild.textContent="🎵 پخش «"+q+"» از نواک";
-  c.firstChild.href="https://www.google.com/search?q="+encodeURIComponent("site:navaak.com "+q);
-  if(!c.isConnected)(i.closest("form")||i).after(c)};
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+const row=(out,title,label,fn)=>{const r=el("div","it");r.append(el("span","",title),el("button","",label,fn));out.append(r)};
+const SOURCES=[
+  ["آپارات (اجرای کامل)",async(q,out)=>{const d=await get("https://www.aparat.com/etc/api/videoBySearch/text/"+encodeURIComponent(q)+"/perpage/8");
+    for(const x of d.videobysearch||[])row(out,x.title,"▶",()=>window.atlasPlay(x.title,"https://www.aparat.com/video/video/embed/videohash/"+x.uid+"/vt/frame",true))}],
+  ["اپل موزیک (نمونهٔ ۳۰ ثانیه‌ای)",async(q,out)=>{const d=await get("https://itunes.apple.com/search?media=music&entity=song&limit=8&term="+encodeURIComponent(q));
+    for(const x of d.results||[])if(x.previewUrl){const t=x.trackName+" — "+x.artistName+(x.collectionName?" («"+x.collectionName+"»)":"");row(out,t,"▶",()=>window.atlasPlay(t,x.previewUrl))}}]];
+const panel=query=>{
+  const d=el("details","onl"),body=el("div");d.append(el("summary","","🎵 اجرای آنلاین"),body);let shown=null;
+  const load=()=>{const q=query().replace(/[،,»·«]+/g," ").replace(/\s+/g," ").trim();if(!d.open||!q||q===shown)return;shown=q;body.textContent="";
+    for(const[name,search]of SOURCES){const sec=el("div"),out=el("div","","در حال جست‌وجو…");sec.append(el("h4","",name),out);body.append(sec);
+      const got=el("div");search(q,got).then(()=>{out.textContent="";out.append(got.children.length?got:el("small","","چیزی پیدا نشد."))},()=>out.textContent="این منبع در دسترس نبود.")}
+    const nv=el("button","","نواک داخل برنامه (آزمایشی)",()=>{navigator.clipboard?.writeText(q).catch(()=>{});window.atlasPlay("نواک — عبارت کپی شد؛ در جست‌وجوی نواک بچسبانید","https://navaak.com/",true)});
+    const a=el("a","","سایت نواک ↗");a.href="https://navaak.com/";a.target="_blank";a.rel="noopener";body.append(nv," ",a)};
+  d.ontoggle=load;
+  d.sync=()=>{const q=query().trim();d.hidden=!q;if(q!==shown){d.open=false;shown=null;body.textContent=""}};
+  return d};
+// زیر کادرهای جست‌وجو
+const SEL=".atlas-favs.gm input[type=search],#smartQ",panels=new WeakMap();
+const update=i=>{if(!i.matches?.(SEL)||i.closest(".pod,.hub"))return;let p=panels.get(i);
+  if(!p){if(!i.value.trim())return;p=panel(()=>i.value);panels.set(i,p)}
+  p.sync();if(!p.isConnected)(i.closest("form")||i).after(p)};
 const all=()=>document.querySelectorAll(SEL).forEach(update);
 document.addEventListener("input",e=>update(e.target),true);
-// انتخاب از پیشنهادها و برچسب‌ها
-document.addEventListener("click",()=>setTimeout(all,150),true);
+document.addEventListener("click",e=>{if(!e.target.closest?.(".onl,.pbar"))setTimeout(all,150)},true);
+document.addEventListener("submit",()=>setTimeout(all,150),true);
+// زیر هر شعر
+addEventListener("DOMContentLoaded",()=>setTimeout(()=>{const base=window.atlasPoemTools;
+  if(base)window.atlasPoemTools=(url,name,lines)=>{const r=base(url,name,lines),p=String(name).split(/ [»·] /);r.append(panel(()=>(lines?.[0]||p.at(-1))+" "+(p.length>1?p[0]:"")));return r}}));
 })();
