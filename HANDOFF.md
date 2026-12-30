@@ -21,7 +21,7 @@
 - localStorage: atlas_favorites، atlas_hidden_traits، atlas_poets، atlas_notes، atlas_reciters، atlas_musicfav، atlas_fav_singers، atlas_view4، atlas_per، atlas_music_size، atlas_kh_* و داده‌های مخزن
 
 ## هنگام تغییر
-- عدد ?v= فایل تغییرکرده در index.html و نام کش در sw.js (اکنون atlas-v46) بالا برود.
+- عدد ?v= فایل تغییرکرده در index.html و نام کش در sw.js (اکنون atlas-v47) بالا برود.
 - دو بار بستن و باز کردن اپ برای دیدن نسخهٔ تازه.
 
 ## محدودیت‌ها
