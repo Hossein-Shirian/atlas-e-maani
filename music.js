@@ -310,10 +310,16 @@
     const src=String(r.mp3Url||r.mp3||"").replace(/^http:/i,"https:"),title=r.poemFullTitle||r.title||r.audioTitle||"خوانش",artist=r.audioArtist||r.artist||"";
     const box=player(title+" · "+artist),audio=el("audio"),text=el("div","gm-poem");
     audio.controls=true;audio.autoplay=true;audio.src=src;
+    const bar=window.atlasMusicBar({url:src,title:title+" · "+artist,artist,poem:title});
     if("mediaSession"in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title,artist});
     const pause=el("button","","⏯",()=>audio.paused?audio.play():audio.pause());pause.setAttribute("aria-label","پخش یا مکث");
     box.querySelector(".gm-mini").lastChild.before(pause);
-    box.append(el("p","gm-now",title),el("p","","خوانش: "+artist),window.atlasReciters.heart(artist),window.atlasMusicBar({url:src,title:title+" · "+artist,artist,poem:title}),audio,text);
+    box.append(el("p","gm-now",title),el("p","","خوانش: "+artist),window.atlasReciters.heart(artist),bar,audio,text);
+    const dkey="dl:"+(r.id??src),keep=el("button","","⬇ ذخیره خوانش",async()=>{keep.disabled=true;keep.textContent="در حال ذخیره…";
+      try{const res=await fetch(src);if(!res.ok)throw 0;await kvPut(dkey,{id:r.id??src,path:r.url?poemPath(r.url):"",title,artist,blob:await res.blob()});keep.textContent="✓ ذخیره شد"}
+      catch{keep.textContent="⚠ دوباره";keep.disabled=false}});
+    bar.insertBefore(keep,bar.querySelector("textarea"));
+    kvGet(dkey).then(x=>{if(x){keep.textContent="✓ ذخیره شد";keep.disabled=true}});
     let sync=await kvGet("sync:"+r.id);
     if(!sync)try{sync=await getJson(AUDIO+"/verses/"+r.id);await kvPut("sync:"+r.id,sync)}catch{sync=[]}
     await fill({path:r.poemFullUrl||r.url,title},text);

@@ -371,8 +371,8 @@ addEventListener("DOMContentLoaded",()=>{
   if(rnd){const b=rnd.cloneNode();b.removeAttribute("id");b.textContent="📖 فال حافظ";b.onclick=fal;rnd.after(b)}
   let ask;
   // دو پلهٔ محافظ؛ فقط هنگام لمس کاربر ساخته می‌شوند (کروم پلهٔ بدون لمس را نادیده می‌گیرد)
-  const arm=()=>{for(let n=history.state?.atlas||0;n<3;n++)history.pushState({atlas:n+1},"")};
-  addEventListener("click",()=>{if(!ask?.isConnected)arm()},true);
+  const arm=()=>{for(let n=history.state?.atlas||0;n<12;n++)history.pushState({atlas:n+1},"")};
+  for(const type of["click","pointerup","touchend","keydown"])addEventListener(type,()=>{if(!ask?.isConnected&&!leaving)arm()},true);
   let leaving=false;addEventListener("popstate",()=>{
     if(leaving)return;
     const playing=document.querySelector(".gm-view:not(.min)");if(playing){playing.querySelector(".gm-minimize").click();return}
@@ -385,7 +385,7 @@ addEventListener("DOMContentLoaded",()=>{
     if(ask?.isConnected)return;
     ask=el("div","ex");const card=el("div"),say=el("p","","برای بستن، یک بار دیگر دکمهٔ بازگشت گوشی را بزنید."),stay=el("button","","می‌مانم");
     stay.style.cssText="display:inline-block;white-space:nowrap;min-width:140px;min-height:46px;line-height:1.8;letter-spacing:normal;font-size:16px;background:#2c4a3e;color:#fff";
-    const done=()=>{clearTimeout(timer);ask.remove();leaving=false;arm()},timer=setTimeout(done,4000);stay.onclick=done;
+    const done=()=>{ask.remove();leaving=false;arm()};stay.onclick=done;
     card.append(say,stay);ask.append(card);document.body.append(ask);
     const n=history.state?.atlas||0;if(n){leaving=true;history.go(-n)}
   });
