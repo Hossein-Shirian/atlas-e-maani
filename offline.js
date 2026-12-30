@@ -377,8 +377,8 @@ addEventListener("DOMContentLoaded",()=>{
   let leaving=false;addEventListener("popstate",()=>{
     if(leaving)return;
     const playing=document.querySelector(".gm-view:not(.min)");if(playing){playing.querySelector(".gm-minimize").click();return}
-    const sheets=[...document.querySelectorAll(".atlas-favs")],v=document.querySelector(".atlas-favs.gm-top")||sheets.at(-1);
-    if(v){const b=v.querySelector("header button");b?b.click():v.remove();return}
+    const sheets=[...document.querySelectorAll(".atlas-favs")],v=sheets.map(n=>[n,+getComputedStyle(n).zIndex||0]).sort((a,b)=>a[1]-b[1]).at(-1)?.[0];
+    if(v){const b=v.querySelector("header button")||v.querySelector(":scope>div>button");b?b.click():v.remove();return}
     const f=document.querySelector(".fal"),o=document.querySelector(".of:not([hidden])");
     if(f){f.remove();return}
     if(o){o.querySelector("header button").click();return}

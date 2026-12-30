@@ -46,6 +46,7 @@ window.atlasShajarian=async(music,openSinger,favs=[],search,goto)=>{
     const a=goto&&data.find(x=>x.name===goto.album&&x.tracks.some(t=>t.title===goto.track));
     if(!a)return home();
     son=a.cat==="همایون";track(a,a.tracks.find(t=>t.title===goto.track));
+    c.querySelector("button").onclick=()=>o.remove(); // بازگشت: مستقیم به نتایج جست‌وجو
     let hit;for(const d of c.querySelectorAll(".bt"))if(goto.match(d.textContent)||goto.match([...d.children].map(x=>x.textContent).join(" "))){d.style.cssText="background:#fbeec4;color:#3d3515;border-radius:6px";hit??=d}
     hit?.scrollIntoView({block:"center",behavior:"smooth"})}catch{view("بارگذاری نشد",()=>o.remove())}
 };

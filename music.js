@@ -256,7 +256,15 @@
   async function goPoem(p){
     try{
       await window.atlasOpenPoet({name:poet(p)},p.path);
-      document.querySelectorAll(".gm:not(.gm-view),.sj,.atlas-favs.gm-top").forEach(n=>n.remove());
+      const kept=[...document.querySelectorAll(".gm:not(.gm-view),.sj,.atlas-favs.gm-top")].map(n=>[n,n.scrollTop]);
+      kept.forEach(([n])=>n.remove());
+      const works=document.querySelector(".of:not([hidden])");
+      const back=e=>{
+        if(e.target.closest("button")!==works.querySelector("header button"))return;
+        e.stopPropagation();works.removeEventListener("click",back,true);works.hidden=true;
+        kept.forEach(([n,top])=>{document.body.append(n);n.scrollTop=top});
+      };
+      if(works&&kept.length){works.atlasUnhook?.();works.addEventListener("click",back,true);works.atlasUnhook=()=>works.removeEventListener("click",back,true)}
       document.querySelector(".gm-view:not(.min) .gm-minimize")?.click();
     }catch{alert("آثار این شاعر دریافت نشد. اتصال اینترنت را بررسی کنید.")}
   }
@@ -826,6 +834,15 @@
     const heart=s=>{const b=el("button","rd-heart","",()=>{const l=favSingers();try{localStorage.setItem("atlas_fav_singers",JSON.stringify(l.includes(s)?l.filter(x=>x!==s):[...l,s]))}catch{}paint()});
       const paint=()=>{const on=favSingers().includes(s);b.textContent=on?"♥":"♡";b.setAttribute("aria-label",(on?"حذف از":"افزودن به")+" خوانندگان محبوب: "+s)};paint();return b};
     let verseQuery="";
+    const showPoem=(p,q)=>{open(new Set([p.path]),q);const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10002};
+    // شعرِ بیت را در فهرست اجراها پیدا می‌کند؛ اگر نبود، همان قطعهٔ آلبوم باز می‌شود
+    const openBeyt=async(l,fallback)=>{
+      for(const term of[...l,verseQuery])try{
+        const res=await getJson(API+"/poems/search?term="+encodeURIComponent(term)+"&pageNumber=1&pageSize=50");
+        for(const r of res){const p=poems.find(x=>poemPath(x.path)===poemPath(r.fullUrl));if(p)return showPoem(p,[verseQuery,...l].join("،"))}
+      }catch{}
+      fallback();
+    };
     const verseSearch=()=>{
       const wrap=el("div"),f=el("input"),out=el("div");f.type="search";f.placeholder="🔎 بیت، مصرع یا واژه‌های شعر";f.value=verseQuery;f.style.width="100%";wrap.append(f,out);
       let timer,token=0;
@@ -840,14 +857,14 @@
         try{
           const data=await(await fetch("shajarian.json?v=3")).json();if(my!==token)return;
           for(const a of data)for(const t of a.tracks){const l=t.lines.find(x=>match(x.join(" ")));if(!l)continue;
-            add(card(a.cat==="همایون"?"همایون شجریان":"محمدرضا شجریان",a.name+" · "+t.kind+": "+t.title,l.join("  /  "),()=>{window.atlasShajarian(box,singerDir,favSingers(),verseSearch,{album:a.name,track:t.title,match})}))}
+            add(card(a.cat==="همایون"?"همایون شجریان":"محمدرضا شجریان",a.name+" · "+t.kind+": "+t.title,l.join("  /  "),()=>openBeyt(l,()=>window.atlasShajarian(box,singerDir,favSingers(),verseSearch,{album:a.name,track:t.title,match}))))}
         }catch{}
         try{
           const res=await getJson(API+"/poems/search?term="+encodeURIComponent(q)+"&pageNumber=1&pageSize=100");if(my!==token)return;
           for(const r of res){const p=poems.find(x=>poemPath(x.path)===poemPath(r.fullUrl));if(!p)continue;
             const lines=String(r.plainText||"").split("\n").filter(Boolean);let beyt="";
             for(let i=0;i<lines.length&&!beyt;i+=2){const s=lines.slice(i,i+2).join("  /  ");if(match(s))beyt=s}
-            add(card([...new Set(p.tracks.flatMap(t=>t.singers))].join("، ")||"خوانندهٔ نامشخص",p.title,beyt||q,()=>{open(new Set([p.path]),q);const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10002}))}
+            add(card([...new Set(p.tracks.flatMap(t=>t.singers))].join("، ")||"خوانندهٔ نامشخص",p.title,beyt||q,()=>showPoem(p,q)))}
           status.textContent=count?fa(count)+" نتیجه":"در آثار اجراشده چیزی پیدا نشد.";
         }catch{if(my===token)status.textContent=fa(count)+" نتیجه از آثار شجریان؛ برای بقیهٔ خوانندگان اینترنت لازم است."}
       };
@@ -863,14 +880,14 @@
       const group=(items,key)=>{const m=new Map();for(const x of items)for(const k of new Set(key(x))){if(!m.has(k))m.set(k,[]);m.get(k).push(x)}return[...m].sort((a,b)=>b[1].length-a[1].length)};
       const fold=(title,fill)=>{const d=el("details","gm-card");d.append(el("summary","",title));d.ontoggle=()=>{if(d.open&&d.childNodes.length===1)fill(d)};return d};
       const track=({p,t})=>{const b=el("button","gm-item",p.title,()=>{open(new Set([p.path]));const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10002});b.append(el("small","",t.info));b.lastChild.style.display="block";return b};
-      let query="",abc=false;
+      let query="",abc=false,listTop=0;
       const home=()=>{
         const f=el("input"),bar=el("div","gm-chips"),list=el("div");f.type="search";f.placeholder="نام خواننده";f.value=query;f.style.width="100%";
         const draw=()=>{query=f.value;bar.textContent="";list.textContent="";
           for(const[v,n]of[[false,"بیشترین آثار"],[true,"الفبا"]])bar.append(el("button",abc===v?"on":"",n,()=>{abc=v;draw()}));
           const hit=[...all].filter(([s])=>plain(s).includes(plain(query))).sort((a,b)=>abc?a[0].localeCompare(b[0],"fa"):b[1].length-a[1].length);
-          list.append(el("p","",fa(hit.length)+" خواننده · با ♡ به محبوب‌ها اضافه کنید"),...hit.map(([s,items])=>{const row=el("div");row.style.cssText="display:flex;align-items:center;gap:6px";const b=el("button","gm-item","🎙 "+s+" ("+fa(items.length)+")",()=>singer(s,items));b.style.flex="1";row.append(b,heart(s));return row}))};
-        f.oninput=draw;view("منبع خوانندگان",()=>o.remove(),...(all.size?[verseSearch(),f,bar,list]:[el("p","","فهرست هنوز دریافت نشده؛ چند لحظه بعد دوباره وارد شوید.")]));if(all.size)draw()};
+          list.append(el("p","",fa(hit.length)+" خواننده · با ♡ به محبوب‌ها اضافه کنید"),...hit.map(([s,items])=>{const row=el("div");row.style.cssText="display:flex;align-items:center;gap:6px";const b=el("button","gm-item","🎙 "+s+" ("+fa(items.length)+")",()=>{listTop=o.scrollTop;singer(s,items)});b.style.flex="1";row.append(b,heart(s));return row}))};
+        f.oninput=draw;view("لیست خوانندگان",()=>o.remove(),...(all.size?[verseSearch(),f,bar,list]:[el("p","","فهرست هنوز دریافت نشده؛ چند لحظه بعد دوباره وارد شوید.")]));if(all.size)draw();o.scrollTop=listTop};
       const singer=(name,items)=>{
         const arch=x=>[ARCHIVES.find(a=>a[0]===x.t.arch)?.[1]||"سایر"];
         const cats=[["📚 آرشیوها",arch],["✒️ شاعران",x=>[poet(x.p)]],["🎼 دستگاه و آواز",x=>[...x.t.modes]],["🎹 آهنگسازان",x=>fields(x.t.info,"آهنگساز(?: آواز| ترانه)?")],["🎻 نوازندگان",x=>fields(x.t.info,"نوازندگان(?: آواز| ترانه)?")]];
