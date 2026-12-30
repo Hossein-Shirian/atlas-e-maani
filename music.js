@@ -652,13 +652,16 @@
     }
   }
 
+  // نشان کوچک منبع پخش زیر هر اجرا
+  const SRC_COLOR={golha:"#b0506a",beeptunes:"#c8862b",khosousi:"#6a5a9c",spotify:"#2f8f5b",youtube:"#b3362f",soundcloud:"#d2691e",apple:"#8a5a7a"};
+  const sourceTag=url=>{const id=archiveOf(url),a=ARCHIVES.find(x=>x[0]===id),s=el("small","gm-src",!a||id==="other"?"شنیدن در سایت بیرونی":"شنیدن در "+(id==="golha"?"سایت گل‌ها":a[1]));s.style.setProperty("--src",SRC_COLOR[id]||"#b08d57");return s};
   function card(p,poems){
     const c=el("div","gm-card"),text=el("div","gm-poem"),show=el("button","","متن شعر");
     show.onclick=()=>poemText(p,text);
     c.append(el("strong","",p.title),poemLink(p));
     for(const t of p.tracks){
       const row=el("div","gm-track");
-      row.append(el("span","",t.info),el("button","gm-play","▶ گوش دادن",()=>view(t.url,t,poems)));c.append(row);
+      row.append(el("span","",t.info),el("button","gm-play","▶ گوش دادن",()=>view(t.url,t,poems)));c.append(row,sourceTag(t.url));
     }
     c.append(show,text);return c;
   }
