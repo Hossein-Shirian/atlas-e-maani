@@ -1,4 +1,4 @@
-// پشتیبان تنظیمات و داده‌های شخصی (بدون صدا و epub)
+// پشتیبان تنظیمات و داده‌های شخصی (صدا فقط در فایل دانلودی؛ بدون epub)
 (()=>{
 const ENT="atlas_e_maani_entries_v2",GAN="atlas_e_maani_ganjoor_v2";
 const KEYS=["atlas_notes","atlas_reciters","atlas_musicfav","atlas_fav_singers","atlas_view2","atlas_view3","atlas_view4","atlas_per","atlas_sort","atlas_music_size","atlas_hidden_traits","atlas_guide_closed"];
@@ -7,12 +7,23 @@ const say=t=>window.showToast?window.showToast(t):alert(t);
 let dbp;
 const store=async(mode,fn)=>{const d=await(dbp||=new Promise((ok,no)=>{const o=indexedDB.open("atlas-backup",1);o.onupgradeneeded=()=>o.result.createObjectStore("v");o.onsuccess=()=>ok(o.result);o.onerror=()=>{dbp=null;no(o.error)}}));
   return new Promise((ok,no)=>{const t=d.transaction("v",mode),r=fn(t.objectStore("v"));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
+let vdbp;
+const voice=async(mode,fn)=>{const d=await(vdbp||=new Promise((ok,no)=>{const o=indexedDB.open("atlas-myvoice",1);o.onupgradeneeded=()=>o.result.createObjectStore("v");o.onsuccess=()=>ok(o.result);o.onerror=()=>{vdbp=null;no(o.error)}}));
+  return new Promise((ok,no)=>{const t=d.transaction("v",mode),r=fn(t.objectStore("v"));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
+const voices=async()=>{const out=[];for(const key of await voice("readonly",s=>s.getAllKeys())){const v=await voice("readonly",s=>s.get(key));out.push({key,v:v instanceof Blob?{blob:v}:v})}return out};
+const toUrl=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+const sig=x=>JSON.stringify(x.key)+":"+(x.v.blob?.size||0)+":"+JSON.stringify(x.v.marks||[]).length;
 const build=async()=>{const settings={};for(const k of KEYS){const v=localStorage.getItem(k);if(v!=null)settings[k]=v}
   return{scope:"backup",at:Date.now(),entries:read(ENT)?.entries||[],ganjoor:read(GAN)?.entries||[],favorites:window.atlasFav?.all()||[],golha:await window.atlasGolha?.dump(),settings}};
+// شمار موردهای شخصی، برای مقایسهٔ نسخه‌ها
+const size=x=>Array.isArray(x)?x.length:x&&typeof x==="object"?Object.keys(x).length:0;
+const count=d=>size(d.entries)+size(d.ganjoor)+size(d.favorites)+["atlas_notes","atlas_reciters","atlas_musicfav","atlas_fav_singers"].reduce((n,k)=>{try{return n+size(JSON.parse(d.settings?.[k]||"[]"))}catch{return n}},0);
 const addEntries=(key,list)=>{if(!Array.isArray(list)||!list.length)return;const s=read(key)||{},have=s.entries||[],ids=new Set(have.map(e=>e.id));
   s.entries=[...have,...list.filter(e=>e&&!ids.has(e.id))];localStorage.setItem(key,JSON.stringify(s))};
 async function apply(d){
   if(d?.scope!=="backup")throw Error("bad file");
+  if(d.voice?.length){const have=new Set((await voice("readonly",s=>s.getAllKeys())).map(k=>JSON.stringify(k)));
+    for(const{key,v,audio}of d.voice){if(have.has(JSON.stringify(key)))continue;const blob=audio?await(await fetch(audio)).blob():undefined;await voice("readwrite",s=>s.put(blob?{...v,blob}:v,key))}}
   window.atlasFav?.merge(d.favorites);await window.atlasGolha?.merge(d.golha);
   for(const k of KEYS){const v=d.settings?.[k];if(typeof v!=="string")continue;const n=read(k),o=localStorage.getItem(k);
     if(o==null){localStorage.setItem(k,v);continue}
@@ -21,17 +32,35 @@ async function apply(d){
   addEntries(ENT,d.entries);addEntries(GAN,d.ganjoor);location.reload();
 }
 const fail=()=>say("انجام نشد؛ فایل یا حافظه را بررسی کنید.");
+const history=async()=>{const h=await store("readonly",s=>s.get("history"));if(h)return h;const old=await store("readonly",s=>s.get("latest"));return old?[old]:[]};
+const mark=(list,d)=>localStorage.setItem("atlas_backed",JSON.stringify({n:count(d),v:list.map(sig)}));
 window.atlasBackup={
-  async download(){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(await build())],{type:"application/json"}));a.download="atlas-backup.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}catch{fail()}},
+  async download(){try{const d=await build(),list=await voices();d.voice=[];
+    for(const{key,v}of list){const{blob,...rest}=v;d.voice.push({key,v:rest,audio:blob?await toUrl(blob):null})}
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"}));a.download="atlas-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    mark(list,d);say("فایل پشتیبان ساخته شد؛ آن را در جای امن (مثلاً گوگل‌درایو) هم نگه دارید.")}catch{fail()}},
   upload(){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=async()=>{try{await apply(JSON.parse(await i.files[0].text()))}catch{fail()}};i.click()},
-  async restore(){try{const d=await store("readonly",s=>s.get("latest"));if(!d)return say("هنوز نسخهٔ خودکاری ذخیره نشده است.");
-    if(confirm("نسخهٔ خودکار "+new Date(d.at).toLocaleDateString("fa-IR")+" بازیابی شود؟"))await apply(d)}catch{fail()}}
+  async restore(){try{const h=await history();if(!h.length)return say("هنوز نسخهٔ خودکاری ذخیره نشده است.");
+    const n=prompt("شمارهٔ نسخه را بنویسید:\n"+h.map((d,i)=>(i+1)+") "+new Date(d.at).toLocaleDateString("fa-IR")+" — "+count(d).toLocaleString("fa-IR")+" مورد").join("\n"),"1");
+    if(n===null)return;const d=h[parseInt(n.replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)),10)-1];if(d)await apply(d)}catch{fail()}}
 };
-// روزی یک نسخه، جایگزین نسخهٔ قبلی
-const daily=async()=>{try{const old=await store("readonly",s=>s.get("latest"));
-  if(old&&new Date(old.at).toDateString()===new Date().toDateString())return;
-  const d=await build();await store("readwrite",s=>s.put(d,"latest"))}catch{}};
+// روزی یک نسخه؛ پنج نسخهٔ آخر می‌ماند و پُرترین نسخه هرگز حذف نمی‌شود
+const daily=async()=>{try{const h=await history(),d=await build(),today=new Date().toDateString();
+  if(!count(d))return;
+  const i=h.findIndex(x=>new Date(x.at).toDateString()===today);
+  if(i>=0){if(count(d)<count(h[i]))return;h.splice(i,1)}
+  h.unshift(d);const best=h.reduce((a,b)=>count(b)>count(a)?b:a),keep=h.slice(0,5);
+  if(!keep.includes(best))keep[4]=best;
+  await store("readwrite",s=>s.put(keep,"history"))}catch{}};
+// یادآوری ملایم: ضبط تازه، یا دست‌کم پنج مورد تازه
+const remind=async()=>{try{if(Date.now()<+localStorage.getItem("atlas_backup_later"))return;
+  const last=read("atlas_backed")||{n:0,v:[]},list=await voices(),fresh=list.filter(x=>!last.v.includes(sig(x))).length,more=count(await build())-last.n;
+  if(!fresh&&more<5)return;
+  const bar=document.createElement("div");bar.dir="rtl";bar.style.cssText="position:fixed;inset-inline:8px;bottom:8px;z-index:20000;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px;border-radius:14px;border:1px solid #b08d57;background:#fffdf9;color:#1f1d1a;font:13px Vazirmatn,sans-serif";
+  const text=document.createElement("span");text.style.flex="1 1 160px";text.textContent=fresh?fresh.toLocaleString("fa-IR")+" خوانش دارید که پشتیبان ندارد.":"داده‌های تازه‌ای دارید که پشتیبان ندارند.";bar.append(text);
+  for(const[label,go]of[["💾 پشتیبان بگیر",()=>window.atlasBackup.download()],["بعداً",()=>localStorage.setItem("atlas_backup_later",Date.now()+3*864e5)]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="padding:6px 10px;border-radius:999px;border:1px solid #b08d57;background:#fff;color:#1f1d1a;font:inherit";b.onclick=()=>{bar.remove();go()};bar.append(b)}
+  document.body.append(bar)}catch{}};
 navigator.storage?.persist?.();
-addEventListener("load",()=>setTimeout(daily,4000));
+addEventListener("load",()=>setTimeout(()=>{daily();remind()},4000));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)daily()});
 })();
