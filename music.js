@@ -353,8 +353,14 @@
   }
   const recitRow=(x,withTitle)=>{const c=el("div","gm-card"),row=el("div","gm-track");row.append(window.atlasReciters.heart(x.artist,()=>window.atlasReciters.has(x.artist)&&c.parentNode?.prepend(c)),el("span","","خوانش: "+x.artist),el("button","gm-play","▶ گوش دادن",()=>recite(x)));if(withTitle)c.append(el("strong","",x.title));c.append(row);return c};
   // یکی‌کردن «نام نام‌خانوادگی» و «نام‌خانوادگی نام»؛ پرتکرارترین شکل نمایش داده می‌شود
-  const nameKey=n=>norm(n).replace(/استاد /g,"").replace(/محمد[ \u200c]رضا/g,"محمدرضا").split(/\s+/).filter(Boolean).sort().join(" ");
-  const unify=names=>{const c=new Map(),best=new Map();for(const n of names)c.set(n,(c.get(n)||0)+1);for(const[n]of[...c].sort((a,b)=>b[1]-a[1])){const k=nameKey(n);if(!best.has(k))best.set(k,n)}return n=>best.get(nameKey(n))||n};
+  // کلید نام: کاما، فاصله، جابه‌جایی نام و نام‌خانوادگی و تفاوت‌های نوشتاری نادیده گرفته می‌شود
+  const nameKey=n=>norm(String(n).normalize("NFKC").replace(/[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff\u0640]/g,""))
+    .replace(/[أإآٱ]/g,"ا").replace(/ؤ/g,"و").replace(/ئ/g,"ی").replace(/[ةۀہەھ]/g,"ه").replace(/ء/g,"")
+    .replace(/[^\p{L}\p{N}]+/gu," ").replace(/(^| )استاد(?= )/g,"$1")
+    .replace(/(^| )(محمد|علی|غلام|امیر|حسین|عبد) (رضا|حسین|اکبر|اصغر|علی|الله|الوهاب)(?= |$)/g,"$1$2$3")
+    .split(" ").filter(Boolean).sort().join(" ");
+  // نام نمایشی: اول شکل بدون کاما، سپس پرتکرارترین
+  const unify=names=>{const c=new Map(),best=new Map(),odd=n=>/[،,_]/.test(n)?1:0;for(const n of names)c.set(n,(c.get(n)||0)+1);for(const[n]of[...c].sort((a,b)=>odd(a[0])-odd(b[0])||b[1]-a[1])){const k=nameKey(n);if(!best.has(k))best.set(k,n)}return n=>best.get(nameKey(n))||n};
   // متن شعرها از epubهای مخزن خود سایت
   async function fromEpubs(all,remember,say){
     const lib=window.atlasLib;if(!lib)return;
@@ -846,7 +852,9 @@
     find.onkeydown=e=>{if(e.key==="Enter"){find.blur();clearTimeout(timer);focus=null;asked=[];tools();draw()}};
     find.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(norm(find.value).length===1)return;focus=null;asked=[];tools();draw()},650)};
     // «منبع خوانندگان»: همهٔ خوانندگان همین فهرست موسیقی، دسته‌بندی‌شده
-    const favSingers=()=>{try{const v=JSON.parse(localStorage.getItem("atlas_fav_singers"));return Array.isArray(v)?v:[]}catch{return[]}};
+    // نام‌های ذخیره‌شدهٔ قدیمی هم به نام یکی‌شده نگاشته می‌شوند
+    let canon=n=>n;
+    const favSingers=()=>{try{const v=JSON.parse(localStorage.getItem("atlas_fav_singers"));return Array.isArray(v)?[...new Set(v.map(canon))]:[]}catch{return[]}};
     const heart=s=>{const b=el("button","rd-heart","",()=>{const l=favSingers();try{localStorage.setItem("atlas_fav_singers",JSON.stringify(l.includes(s)?l.filter(x=>x!==s):[...l,s]))}catch{}paint()});
       const paint=()=>{const on=favSingers().includes(s);b.textContent=on?"♥":"♡";b.setAttribute("aria-label",(on?"حذف از":"افزودن به")+" خوانندگان محبوب: "+s)};paint();return b};
     let verseQuery="";
@@ -907,7 +915,9 @@
       const o=el("div","atlas-favs gm gm-top"),head=el("header"),body=el("div");
       const view=(title,back,...nodes)=>{head.textContent="";head.append(el("button","","→ بازگشت",back),el("h2","",title));body.textContent="";body.append(...nodes);o.scrollTop=0};
       const all=new Map();
-      for(const p of poems)for(const t of p.tracks)for(const s of t.singers){if(!all.has(s))all.set(s,[]);all.get(s).push({p,t})}
+      const seen=new Set();
+      for(const p of poems)for(const t of p.tracks)for(const s of t.singers){const key=[s,p.path,t.url||t.info,when(t.info)].join("|");if(seen.has(key))continue;seen.add(key);if(!all.has(s))all.set(s,[]);all.get(s).push({p,t})}
+      start=start&&canon(start);
       const group=(items,key)=>{const m=new Map();for(const x of items)for(const k of new Set(key(x))){if(!m.has(k))m.set(k,[]);m.get(k).push(x)}return[...m].sort((a,b)=>b[1].length-a[1].length)};
       const fold=(title,fill)=>{const d=el("details","gm-card");d.append(el("summary","",title));d.ontoggle=()=>{if(d.open&&d.childNodes.length===1)fill(d)};return d};
       const track=({p,t})=>{const b=el("button","gm-item",p.title,()=>{open(new Set([p.path]));const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10002});b.append(el("small","",t.info));b.lastChild.style.display="block";return b};
@@ -932,6 +942,7 @@
         poems=all.map(p=>({...p,words:" "+norm(p.title+" "+p.tracks.map(t=>t.info).join(" ")),tracks:p.tracks.map(t=>({...t,plain:plain(p.title+" "+t.info),arch:archiveOf(t.url),modes:archiveOf(t.url)==="golha"?modes(t.info):freeModes(t.info),singers:archiveOf(t.url)==="golha"?singers(t.info):[t.info.split("»")[0].trim()].filter(Boolean)}))}));
         const u=unify(poems.flatMap(p=>p.tracks.flatMap(t=>t.singers)));
         for(const p of poems)for(const t of p.tracks)t.singers=[...new Set(t.singers.map(u))];
+        canon=u;
         find.hidden=false;tools();draw();
         fromEpubs(all,remember,t=>status.textContent=t).then(()=>refresh()).catch(()=>status.textContent="دریافت متن‌ها کامل نشد؛ دوباره وارد شوید.");
       });
