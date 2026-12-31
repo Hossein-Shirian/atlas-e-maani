@@ -307,18 +307,26 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
     const BOOK={golestan:"گلستان",boostan:"بوستان",divan:"دیوان اشعار",mavaez:"مواعظ",masnavi:"مثنوی معنوی",shams:"دیوان شمس",shahname:"شاهنامه"},ORD=Object.values(BOOK);
     for(const m of poems){const b=BOOK[(m.fullUrl||"").split("/")[2]];if(b)m.path=[b,...m.path.filter(s=>s!==b)]}
     const trail=path=>[...(direct?[]:[["شاعران",home]]),[x.name,()=>folder([])],...(direct?[["آثار",()=>folder([])]]:[]),...path.map((s,i)=>[s,()=>folder(path.slice(0,i+1))])];
-    const folder=(path,limit=100)=>{
+    const folder=(path,limit=7,abc=false)=>{
       screen(path.at(-1)||x.name,path.length?()=>folder(path.slice(0,-1)):home);
       box.atlasTrail=trail(path);
+      for(const m of poems)if(/^مجلس /.test(m.path[0]||""))m.path=["مجالس سبعه",...m.path];
       const inside=poems.filter(m=>path.every((s,i)=>m.path[i]===s)),subs=new Map();
       if(!path.length){const id=match(x,poetList())?.id??x.id;
         if(!direct)main.append(searchBox(id));
-        row("🗑 حذف از گوشی","",async()=>{if(confirm("حذف "+x.name+"؟")){await del(x.id);home()}})}
+        if([...new Set(poems.map(m=>m.path[0]).filter(Boolean))].length>1)main.append(el("button",abc?"ترتیب: الفبایی":"ترتیب: بیشترین","al-sort",()=>folder(path,limit,!abc)))}
       for(const m of inside){const s=m.path[path.length];if(s)subs.set(s,(subs.get(s)||0)+1)}
-      for(const[s,n]of[...subs].sort((a,b)=>path.length?0:(ORD.indexOf(a[0])+1||99)-(ORD.indexOf(b[0])+1||99)))row("📖 "+s,fa(n),()=>folder([...path,s]));
+      const list=[...subs];if(!path.length)list.sort((a,b)=>abc?a[0].localeCompare(b[0],"fa"):b[1]-a[1]);
+      list.slice(0,path.length?limit:list.length).forEach(([s,n])=>{row("📖 "+s,fa(n),()=>folder([...path,s]));window.atlasNav?.hint(main.lastChild,s)});
       const here=inside.filter(m=>m.path.length===path.length);
-      here.slice(0,limit).forEach((m,i)=>row(m.title,m.verses[0]?.slice(0,30),()=>poem(here,i,path)));
-      if(here.length>limit)row("موارد بیشتر…","",()=>folder(path,limit+200));
+      here.slice(0,limit).forEach((m,i)=>{row(m.title,m.verses[0]?.slice(0,30),()=>poem(here,i,path));window.atlasNav?.clamp(main.lastChild,m.title)});
+      const rest=Math.max(here.length-limit,path.length?list.length-limit:0);
+      if(rest>0)main.append(el("button","⌄ "+fa(rest)+" مورد دیگر","al-more",()=>{const y=main.scrollTop;folder(path,limit+(limit<50?50:200),abc);main.scrollTop=y}));
+      if(!path.length)main.append(el("button","حذف این شاعر از گوشی","al-del",async()=>{
+        if(!confirm("مطمئنید قصد پاک کردن «"+x.name+"» را از اپ دارید؟"))return;
+        const keep={};for(const k of["p","m"])keep[k]=await run(k,"readonly",st=>st.get(x.id));
+        await del(x.id);home();
+        window.atlasNav?.undo(x.name,async()=>{for(const k of["p","m"])if(keep[k])await run(k,"readwrite",st=>st.put(keep[k]));home()})}));
     };
     const poem=(list,i,path)=>{
       const m=list[i];screen(m.title,()=>folder(path,i+100));box.atlasTrail=[...trail(path),[m.title]];

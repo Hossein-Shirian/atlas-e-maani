@@ -3,9 +3,9 @@ addEventListener("DOMContentLoaded",()=>setTimeout(()=>{
 const css=document.createElement("style");css.textContent=`
 .of.rx{padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
 .of.rx>header{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;padding:0}
-.of.rx>header h2{flex:1;margin:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.of.rx>header h2{flex:1;min-width:0;margin:0;font-size:22px;line-height:2.2;white-space:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(to left,#000 75%,transparent)}.of.rx>header h2.open{white-space:normal;-webkit-mask-image:none}.of.rx>header>button{display:none!important}
 .of.rx>header>button{font-size:14px;padding:6px 14px;margin:0;background:var(--surface,#fffdf9)!important;color:var(--accent,#2c4a3e)!important;border:1px solid var(--border,#ddd3bf)!important}@media(prefers-color-scheme:dark){.of.rx>header>button{color:var(--gold,#b08d57)!important}}
-.of.rx .crumbs{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;margin:2px 0;font-size:14px;scrollbar-width:none}
+.of.rx .crumbs{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;margin:2px 0;font-size:16px;line-height:2.2;scrollbar-width:none}
 .of.rx .crumbs span{flex:none;padding:2px 5px;overflow-wrap:normal}
 .of.rx>main{flex:1;min-height:0;overflow:auto;padding:10px 4px;margin:0;border-top:1px solid var(--border,#8883)}
 .of.rx>.bar{display:none}
@@ -36,7 +36,7 @@ const tidy=()=>{const box=document.querySelector(".of");if(!box)return;const mai
   const size=t=>()=>[...bar.querySelectorAll("button")].find(x=>x.textContent===t)?.click();
   const a=document.createElement("div"),c=document.createElement("div");
   a.append(icon("pick","گزیده‌ها",1),icon("voice","خوانش من",1),icon("rec","خوانش گنجور",1),icon("music","آواز و موسیقی",1));
-  c.append(icon("like","پسند"),icon("copy","کپی"),icon("img","ارسال تصویر"),make("کوچک‌تر","<b dir=ltr>A−</b>",size("A−")),make("بزرگ‌تر","<b dir=ltr>A+</b>",size("A+")),make("ابزارهای دیگر","<b>⋯</b>",()=>setOpen(!open)));
+  c.append(make("بازگشت",'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',()=>box.querySelector(":scope>header>button")?.click()),icon("like","پسند"),icon("copy","کپی"),icon("img","ارسال تصویر"),make("کوچک‌تر","<b dir=ltr>A−</b>",size("A−")),make("بزرگ‌تر","<b dir=ltr>A+</b>",size("A+")),make("ابزارهای دیگر","<b>⋯</b>",()=>setOpen(!open)));
   tools.append(a,c);bar.before(drawer,tools);setOpen(open)}
  const extra=[...main.children].filter(x=>x!==poem);if(extra.length)drawer.append(...extra);sync()};
 const box=document.querySelector(".of");if(box)new MutationObserver(tidy).observe(box,{childList:true,subtree:true});
