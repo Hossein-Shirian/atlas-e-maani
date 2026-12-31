@@ -69,7 +69,7 @@ async function fetchPoems(sel){
  D.poems=out;D.n=10;save();results()}
 function results(){if(!D.poems)return safety();
  const cards=D.poems.slice(0,D.n).map((x,i)=>{const s=el("section"),mark=el("span");if(x.read)s.style.opacity=".6";
-  s.append(el("small","",`${i+1}. ${x.m}${x.read?" ✓ خوانده‌شده":""}`),el("div","th-v",x.v),p(x.t),btn("متن کامل",async()=>{x.read=1;save();hide(true);try{await window.atlasOpenPoet({name:x.t.split(" » ")[0]},x.u)}catch{show();alert("باز کردن شعر ممکن نشد.")}}),mark);
+  s.append(el("small","",`${i+1}. ${x.m}${x.read?" ✓ خوانده‌شده":""}`),el("div","th-v",x.v),p(x.t),btn("متن کامل",async()=>{x.read=1;save();hide(true);try{await window.atlasOpenPoet({name:x.t.split(" » ")[0]},x.u)}catch{show();alert("باز کردن شعر ممکن نشد.")}}),btn("حدس شعر",()=>window.atlasGamePoem?.(x.t,x.v.split("\n"))),mark);
   s.addEventListener("click",e=>{if(e.target.closest(".gm-link"))hide(true)},true);
   setTimeout(()=>window.atlasMusicFor?.(x.u,mark,{text:x.v}));return s});
  screen(3,"شعرهای تو",...cards,...(D.n<D.poems.length?[btn("شعرهای بیشتر",()=>{const y=box.scrollTop;D.n+=10;save();results();box.scrollTop=y},"on")]:[]),btn("حالم عوض شده",safety))}
