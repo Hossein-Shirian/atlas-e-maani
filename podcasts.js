@@ -50,7 +50,7 @@ const hub=()=>{
   form.onsubmit=e=>{e.preventDefault();input.blur();run();if(!cards.some(d=>d.open))cards[0].open=true};
   root.set=q=>{input.value=q;run()};return root};
 
-window.atlasPlay=play;
+window.atlasPlay=play;window.atlasPodHub=hub;
 window.atlasPodcasts=()=>{
   const box=el("div","atlas-favs gm gm-top"),head=el("header");head.append(el("h2","","🎧 پادکست"),el("button","","بستن",()=>box.remove()));
   box.append(head,hub());box.style.zIndex=10002;document.body.append(box)};

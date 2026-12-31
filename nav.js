@@ -20,3 +20,29 @@ addEventListener("touchend",e=>{const box=e.target.closest?.(".of");if(!box||box
  if(dx>0){const h=box.querySelector("header h2")?.textContent;const b=box.querySelector(":scope>header>button");if(b?.textContent==="بازگشت"){ahead.push(h);b.click()}}
  else{const n=ahead.pop();[...box.querySelectorAll("main .row>span")].find(s=>n&&s.firstChild?.textContent.replace("📖 ","")===n)?.click()}},{passive:true});
 });
+// دسته‌بندی آثار از روی گنجور، و صفحهٔ «بیشتر بدانیم»
+addEventListener("DOMContentLoaded",()=>{
+const el=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(f)e.onclick=f;return e};
+const norm=t=>String(t).replace(/[\u064B-\u065F\u200c\s]/g,"").replace(/[أإآ]/g,"ا").replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/ۀ|هٔ/g,"ه");
+const busy={},get=async u=>{const r=await fetch("https://api.ganjoor.net/api/ganjoor/"+u);if(!r.ok)throw 0;return r.json()};
+window.atlasNav.norm=norm;
+window.atlasNav.group=(id,done)=>{const k="atlas_tree_"+id;try{const c=localStorage.getItem(k);if(c)return JSON.parse(c)}catch{}
+ if(id>0&&!busy[id]){busy[id]=1;(async()=>{try{const map={},tops=(await get("poet/"+id)).cat.children||[];
+  for(const t of tops)for(const s of (await get("cat/"+t.id+"?poems=false")).cat.children||[])map[norm(s.title)]=t.title;
+  localStorage.setItem(k,JSON.stringify(map));done()}catch{busy[id]=0}})()}return{}};
+let page;
+window.atlasAbout=name=>{page?.remove();page=el("div","al-about");const info=el("div"),pod=el("details"),vid=el("details"),q=el("input"),form=el("form"),enc=encodeURIComponent;
+ const link=(t,u)=>{const a=el("a","",t+" ↗");a.href=u;a.target="_blank";a.rel="noopener";return a};
+ const run=async()=>{const s=q.value.trim();info.replaceChildren(el("p","","در حال جست‌وجو…"));
+  vid.replaceChildren(el("summary","","🎬 ویدیوها"),link("یوتیوب","https://www.youtube.com/results?search_query="+enc(s)),link("آپارات","https://www.aparat.com/search/"+enc(s)),link("نماشا","https://www.namasha.com/search?q="+enc(s)));
+  if(pod.open)pod.hub?.set(s);
+  try{const j=await(await fetch("https://fa.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=3&prop=extracts&exintro=1&explaintext=1&gsrsearch="+enc(s.replace("کیست","شاعر")))).json();
+   const list=Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index);
+   info.replaceChildren(...list.map((r,i)=>{const d=el("details");d.open=!i;d.append(el("summary","",r.title),el("p","",r.extract),link("ادامه در ویکی‌پدیا","https://fa.wikipedia.org/wiki/"+enc(r.title)));return d}),link("جست‌وجو در گوگل","https://www.google.com/search?q="+enc(s)))}
+  catch{info.replaceChildren(el("p","","جست‌وجو ممکن نشد؛ اینترنت را بررسی کنید."))}};
+ pod.append(el("summary","","🎙 پادکست‌ها"));pod.ontoggle=e=>{if(e.target===pod&&pod.open&&!pod.hub&&window.atlasPodHub){pod.hub=window.atlasPodHub();pod.append(pod.hub);pod.hub.set(name)}};
+ q.value=name+" کیست";form.append(q,el("button","","جست‌وجو"));form.onsubmit=e=>{e.preventDefault();run()};
+ page.append(el("button","","✕ بستن",()=>page.remove()),el("h3","","درباره "+name+" بیشتر بدانیم"),form,info,pod,vid);document.body.append(page);run()};
+document.head.append(el("style","",`.al-about{position:fixed;inset:0;z-index:900;overflow:auto;direction:rtl;padding:14px 16px 90px;line-height:2;background:var(--bg,Canvas);color:var(--accent,CanvasText)}.al-about details{border:1px solid var(--border,#8884);border-radius:14px;padding:8px 12px;margin:8px 0}.al-about a{display:block;color:var(--gold,#b08d57);padding:4px 0}.al-about form{display:flex;gap:6px}.al-about input{flex:1;font:inherit;border-radius:12px;border:1px solid var(--border,#8884);padding:4px 10px}.al-about button{font:inherit;border-radius:12px;border:1px solid var(--gold,#b08d57);background:none;color:inherit;padding:2px 12px}`));
+setTimeout(()=>{const back=window.atlasBack;window.atlasBack=()=>page?.isConnected?(page.remove(),true):!!back?.()},0);
+});

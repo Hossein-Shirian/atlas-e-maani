@@ -310,7 +310,9 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
     const folder=(path,limit=7,abc=false)=>{
       screen(path.at(-1)||x.name,path.length?()=>folder(path.slice(0,-1)):home);
       box.atlasTrail=trail(path);
-      for(const m of poems)if(/^مجلس /.test(m.path[0]||""))m.path=["مجالس سبعه",...m.path];
+      for(const m of poems)if(/^\s*(ال)?مجلس(\s|$)/.test(m.path[0]||""))m.path=["مجالس سبعه",...m.path];
+      const tree=window.atlasNav?.group?.(match(x,poetList())?.id??x.id,()=>{if(!path.length&&title.textContent===x.name)folder(path,limit,abc)})||{};
+      for(const m of poems){const up=m.path[0]&&tree[window.atlasNav.norm(m.path[0])];if(up&&window.atlasNav.norm(up)!==window.atlasNav.norm(m.path[0]))m.path=[up,...m.path]}
       const inside=poems.filter(m=>path.every((s,i)=>m.path[i]===s)),subs=new Map();
       if(!path.length){const id=match(x,poetList())?.id??x.id;
         if(!direct)main.append(searchBox(id));

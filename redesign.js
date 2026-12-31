@@ -76,6 +76,7 @@ function openPoet(c,face_,id){
   card("جست‌وجو","M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13M15.500 15.500L20 20M8 10.500a2.500 2.500 0 0 1 2.500-2.500",poetSearch);
   card("علاقه‌مندی‌ها","M12 20c-5-3.500-8-6.800-8-10.500a4.300 4.300 0 0 1 8-2.200 4.300 4.300 0 0 1 8 2.200c0 3.700-3 7-8 10.500z",()=>saved("علاقه‌مندی‌ها",(window.atlasFav.all()||[]).filter(f=>f.title.includes(c.name)).map(f=>({name:f.title,lines:f.text.split("\n")}))));
   card("یادداشت‌ها","M4 20c1-6 6-14 16-16-1 8-6 13-12 13M4 20l9-10",()=>saved("یادداشت‌ها",mine()));
+  card("بیشتر بدانیم","M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v6M12 7.500h.01",()=>window.atlasAbout?.(c.name));
   page_.append(top,about,el("hr"),grid);showPoet()}
 window.atlasBack=()=>{const s=document.querySelector(".rd-sheet");if(s){s.remove();return true}
   if(B.classList.contains("rd-home"))return false;back.click();return true}
