@@ -19,7 +19,12 @@ const ORD="حافظ|سعدی|مولانا|فردوسی|خیام|عطار|نظا�
 const rank=p=>{const i=ORD.findIndex(n=>(p.nickname||p.name).includes(n));return i<0?99:i};
 const lines=c=>{const d=el("div");c.forEach((t,i)=>{const x=el("div","poem-line",t);if(i%2)x.style.cssText="border-bottom:1px solid var(--border,#8883);padding-bottom:10px";d.append(x)});return d};
 const start=()=>{stack=[start];const q=el("input");q.placeholder="واژه یا مصرعی از شعر…";
-  const find=async()=>{if(!q.value.trim())return;screen("در حال جست‌وجو…");try{list("کدام شعر؟",(await api("poems/search?pageNumber=1&pageSize=12&term="+encodeURIComponent(q.value.trim()))).map(x=>[x.fullTitle,split(x.plainText),x.fullUrl]))}catch{fail()}};
+  const find=async()=>{if(!q.value.trim())return;screen("در حال جست‌وجو…");const norm=s=>String(s).replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F\u200c]/g," ").replace(/\s+/g," "),term=norm(q.value.trim());
+  let local=[...mine,...(window.atlasFav?.all()||[]).map(f=>[f.title,split(f.text)]),...(read(PREV)||[])];
+  try{const g=await window.atlasGolha?.dump();local.push(...(g?.texts||[]).map(t=>[t.title,t.verses]))}catch{}
+  local=local.filter(([t,l])=>norm(t+" "+(l||[]).join(" ")).includes(term));
+  try{local.push(...(await api("poems/search?PageNumber=1&PageSize=30&term="+encodeURIComponent(q.value.trim()))).map(x=>[x.fullTitle,split(x.plainText),x.fullUrl]))}catch{if(!local.length)return fail()}
+  list("کدام شعر؟",[...new Map(local.map(x=>[x[0],x])).values()])};
  const raw=read("atlas_e_maani_entries_v2"),mine=(Array.isArray(raw)?raw:raw?.entries||[]).filter(e=>e?.text).map(e=>[[e.source,e.edition].filter(Boolean).join(" » ")||String(e.text).slice(0,30),split(e.text)]);
  screen("حدس شعر",q,el("button","","جست‌وجو",find),el("br"),el("button","","↺ شعرهای قبلی",()=>list("شعرهای قبلی",read(PREV)||[])),el("button","","♡ علاقه‌مندی‌ها",()=>list("علاقه‌مندی‌ها",(window.atlasFav?.all()||[]).map(f=>[f.title,split(f.text)]))),el("button","","🗂 مخزن شخصی",()=>list("مخزن شخصی",mine)),el("p","","یا شاعر را انتخاب کن:"),poetPicker())};
 const urls={};

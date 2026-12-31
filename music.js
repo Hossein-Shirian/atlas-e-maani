@@ -57,11 +57,14 @@
     return list;
   }
   // برای خروجی و ورودی JSON مخزن شخصی
-  async function dump(){
+  async function dump(full){
     const list=await readList(),texts=await run("t","readonly",s=>s.getAll()).catch(()=>[]);
-    return{list,texts,recits:await run("kv","readonly",s=>s.get("recits")).catch(()=>undefined)};
+    const downloads=[];
+    if(full)for(const k of (await run("kv","readonly",s=>s.getAllKeys())).filter(k=>String(k).startsWith("dl:"))){const{blob,...v}=await kvGet(k);downloads.push({k,v,audio:blob?await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(blob)}):null})}
+    return{downloads,list,texts,recits:await run("kv","readonly",s=>s.get("recits")).catch(()=>undefined)};
   }
   async function merge(data){
+    for(const{k,v,audio}of data?.downloads||[])if(String(k).startsWith("dl:")&&!(await kvGet(k)))await run("kv","readwrite",s0=>s0.put(audio?{...v,blob:null}:v,k)).then(async()=>{if(audio){const blob=await(await fetch(audio)).blob();await run("kv","readwrite",s0=>s0.put({...v,blob},k))}});
     const list=data?.list;
     if(Array.isArray(list?.poems)){
       const poems=list.poems.filter(p=>typeof p?.path==="string"&&typeof p.title==="string"&&Array.isArray(p.tracks))
@@ -484,7 +487,7 @@
     box.append(save3,el("strong","",name),audio,msg,el("small","","هنگام ضبط، در آغاز هر مصرع دکمهٔ «شروع مصرع» یا خود آن مصرع را بزنید."),poem,el("p","","یا انتخاب فایل ضبط‌شده از گوشی (بعد «زمان‌بندی» را بزنید):"),pick,del,bar);
     const show=async()=>{const v=await voice("readonly",s=>s.get(key));data=v instanceof Blob?{blob:v}:v;audio.hidden=del.hidden=time.hidden=!data;if(audio.src)URL.revokeObjectURL(audio.src);if(data)audio.src=URL.createObjectURL(data.blob);else audio.removeAttribute("src");shown=data?.lines||lines;paint();label()};
     const put=async v=>{await voice("readwrite",s=>s.put({...v,name},key));navigator.storage?.persist?.();msg.textContent="ذخیره شد.";await show();window.atlasBackup?.recorded()};
-    const save=async v=>{try{if(data&&!confirm("خوانش قبلی جایگزین شود؟"))return;await put(v)}catch{msg.textContent="ذخیره نشد؛ شاید حافظه پر است."}};
+    const save=async v=>{try{if(data&&!confirm("خوانش قبلی جایگزین شود؟"))return;await put(v);if(String(key).startsWith("desk:")){box.remove();window.atlasDeskBack?.()}}catch{msg.textContent="ذخیره نشد؛ شاید حافظه پر است."}};
     audio.ontimeupdate=()=>{if(marks||!data?.marks)return;let n=-1,best=-1;data.marks.forEach((m,i)=>{if(m!=null&&m<=audio.currentTime*1000&&m>best){best=m;n=i}});light(n)};
     time.onclick=async()=>{
       if(marks){const got=marks;marks=null;audio.pause();time.textContent="⏱ زمان‌بندی مصرع‌ها";await put({...data,marks:got,lines:shown});return}
@@ -496,13 +499,15 @@
       if(media){media.stop();return}
       rec.disabled=true;
       try{
-        const stream=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];
+        const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}}),parts=[];
+        // گرم‌شدن میکروفون و شمارش معکوس پیش از ضبط
+        for(let s=3;s>0&&box.isConnected;s--){rec.textContent="آماده… "+fa(s);msg.textContent="پس از شمارش، مصرع اول را بخوانید.";await new Promise(r=>setTimeout(r,1000))}
         if(!box.isConnected){stream.getTracks().forEach(t=>t.stop());return}
         media=new MediaRecorder(stream);media.ondataavailable=e=>parts.push(e.data);
         const watch=setInterval(()=>{if(!box.isConnected)media?.stop()},500);
         media.onstop=()=>{clearInterval(watch);stream.getTracks().forEach(t=>t.stop());const type=media.mimeType,got=marks;media=marks=null;rec.textContent="⏺ شروع ضبط";msg.textContent="";label();save({blob:new Blob(parts,{type}),marks:got,lines})};
-        audio.pause();shown=lines;paint();media.start();const t0=performance.now();clock=()=>performance.now()-t0;marks=[];at=0;label();time.hidden=true;
-        rec.textContent="⏹ پایان و ذخیره";msg.textContent="در حال ضبط…";
+        audio.pause();shown=lines;paint();media.start();const t0=performance.now();clock=()=>performance.now()-t0;marks=[];at=0;time.hidden=true;if(shown.length)mark(0);else label();navigator.vibrate?.(80);
+        rec.textContent="⏹ پایان و ذخیره";msg.textContent="🔴 بخوانید — مصرع اول ثبت شد؛ از مصرع دوم دکمه را بزنید.";
       }catch{msg.textContent="دسترسی به میکروفون ممکن نشد."}
       rec.disabled=false;
     };

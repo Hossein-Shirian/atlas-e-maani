@@ -2,7 +2,7 @@
 (()=>{
 const ENT="atlas_e_maani_entries_v2",GAN="atlas_e_maani_ganjoor_v2";
 const SKIP=[ENT,GAN,"atlas_e_maani_ai_v1","atlas_favorites","atlas_backed","atlas_backup_later","atlas_e_maani_version"];
-const keys=list=>list.filter(k=>k.startsWith("atlas")&&!SKIP.includes(k));
+const keys=list=>list.filter(k=>(k.startsWith("atlas")||k==="desk_view")&&!SKIP.includes(k));
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const say=t=>window.showToast?window.showToast(t):alert(t);
 let dbp;
@@ -41,7 +41,7 @@ const print=async()=>{const d=await build();return JSON.stringify([d.entries,d.g
 const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=Math.imul(h,31)+s.charCodeAt(i)|0;return String(h)};
 const wait=()=>localStorage.setItem("atlas_backup_later",Date.now()+3*864e5);
 window.atlasBackup={
-  async download(){try{const d=await build(),list=await voices();d.voice=[];
+  async download(){try{const d=await build(),list=await voices();d.voice=[];d.golha=await window.atlasGolha?.dump(true);
     for(const{key,v}of list){const{blob,...rest}=v;d.voice.push({key,v:rest,audio:blob?await toUrl(blob):null})}
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"}));a.download="atlas-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
     localStorage.setItem("atlas_backed",hash(await print()));wait();document.getElementById("atlasBackupBar")?.remove();say("فایل پشتیبان ساخته شد؛ آن را در جای امن (مثلاً گوگل‌درایو) هم نگه دارید.")}catch{fail()}},

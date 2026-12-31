@@ -8,12 +8,17 @@ document.head.append(css);
 const get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
 const row=(out,title,label,fn)=>{const r=el("div","it");r.append(el("span","",title),el("button","",label,fn));out.append(r)};
 const SOURCES=[
+  ["از شعر و موسیقی سایت",async(q,out)=>{const n=s=>String(s).replace(/ي/g,"ی").replace(/ك/g,"ک"),w=n(q).split(" "),g=await window.atlasGolha?.dump();
+    const all=[...(g?.recits?.items||[]).map(x=>({poem:x.title,artist:x.artist,url:x.mp3||x.url})),...(g?.list?.poems||[]).flatMap(p=>p.tracks.map(t=>({poem:p.title,info:t.info,url:t.url})))];
+    for(const x of all.filter(x=>x.url&&w.every(k=>n(x.poem+" "+(x.artist||x.info)).includes(k))).slice(0,15))row(out,x.poem+" — "+(x.artist||x.info),"▶",()=>window.atlasReplay(x))}],
+  ["آلبوم‌ها",async(q,out)=>{const d=await get("https://itunes.apple.com/search?media=music&entity=album&limit=6&term="+encodeURIComponent(q));
+    for(const x of d.results||[])row(out,x.collectionName+" — "+x.artistName,"↗",()=>window.open(x.collectionViewUrl,"_blank","noopener"))}],
   ["آپارات (اجرای کامل)",async(q,out)=>{const d=await get("https://www.aparat.com/etc/api/videoBySearch/text/"+encodeURIComponent(q)+"/perpage/8");
     for(const x of d.videobysearch||[])row(out,x.title,"▶",()=>window.atlasPlay(x.title,"https://www.aparat.com/video/video/embed/videohash/"+x.uid+"/vt/frame",true))}],
   ["اپل موزیک (نمونهٔ ۳۰ ثانیه‌ای)",async(q,out)=>{const d=await get("https://itunes.apple.com/search?media=music&entity=song&limit=8&term="+encodeURIComponent(q));
     for(const x of d.results||[])if(x.previewUrl){const t=x.trackName+" — "+x.artistName+(x.collectionName?" («"+x.collectionName+"»)":"");row(out,t,"▶",()=>window.atlasPlay(t,x.previewUrl))}}]];
 const panel=query=>{
-  const d=el("details","onl"),body=el("div");d.append(el("summary","","🎵 اجرای آنلاین"),body);let shown=null;
+  const d=el("details","onl"),body=el("div");d.append(el("summary","","🎵 آهنگ، خواننده و آلبوم"),body);let shown=null;
   const load=()=>{const q=query().replace(/[،,»·«]+/g," ").replace(/\s+/g," ").trim();if(!d.open||!q||q===shown)return;shown=q;body.textContent="";
     for(const[name,search]of SOURCES){const sec=el("div"),out=el("div","","در حال جست‌وجو…");sec.append(el("h4","",name),out);body.append(sec);
       const got=el("div");search(q,got).then(()=>{out.textContent="";out.append(got.children.length?got:el("small","","چیزی پیدا نشد."))},()=>out.textContent="این منبع در دسترس نبود.")}

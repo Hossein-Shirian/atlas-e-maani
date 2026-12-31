@@ -38,7 +38,7 @@ const askName=(title,value,ok,tools)=>{const i=el("input");let e=0;i.value=value
  const v0=pop(title,i,...(pick?[pick]:[]),div("row",btn("تأیید",done,"on"),btn("انصراف",()=>v0.remove())));i.focus()};
 const sure=(t,yes)=>{const v=pop(t,div("row",btn("بله",()=>{v.remove();yes()},"on"),btn("خیر",()=>v.remove())))};
 const backup=()=>{window.atlasBackup.download();localStorage.removeItem(DIRTY)};
-const leave=()=>{if(!localStorage.getItem(DIRTY))return box.remove();pop("پیش از خروج پشتیبان بگیریم؟",div("col",btn("💾 پشتیبان و خروج",()=>{backup();box.remove()},"on"),btn("خروج بدون پشتیبان",()=>box.remove())))};
+const leave=()=>{player?.a.pause();player=null;if(!localStorage.getItem(DIRTY))return box.remove();pop("پیش از خروج پشتیبان بگیریم؟",div("col",btn("💾 پشتیبان و خروج",()=>{backup();box.remove()},"on"),btn("خروج بدون پشتیبان",()=>box.remove())))};
 const go=p=>{path=p;draw()};
 const up=()=>{const v=box.querySelector(".veil");if(v)return v.remove();path.length?go(path.slice(0,-1)):leave()};
 const card$=(label,open,menu,cls)=>{const w=div("card "+(cls||""),btn(label,open,"face"));if(menu){w.append(btn("⋮",menu,"dots"));w.oncontextmenu=e=>{e.preventDefault();menu()}}return w};
@@ -54,17 +54,26 @@ const trash=()=>{const a=live.length&&items(read(K)).filter(x=>x.x);pop("سطل 
 
 function draw(){const d=read(K),[ty,folder,id]=path;box.replaceChildren();box.scrollTop=0;
  if(id)return editor(d);
- const head=el("header");head.append(btn(ty?"›":"✕",up,"icon"),el("h2",folder||ty||"دفتر کار من"));box.append(head);
+ const head=el("header");head.append(btn(ty?"›":"✕",up,"icon"),el("h2",folder||ty||"دفتر کار من"));box.append(head,crumb(ty,folder));
  if(!ty){box.append(div("row top",btn("➕ پروژه",()=>askName("نام پروژه","",(n,e)=>{const s=read(K);if(types(s).includes(n))return note("این نام هست.");s["y:"+n]={e};save(s);go([n])},true),"on"),btn("💾 پشتیبان",backup)),
   div("cards grid",...types(d).map(t=>card$(ICON[eng(d,t)]+"\n"+t,()=>go([t]),()=>projectMenu(t)))),btn("🗑 سطل بازیافت",trash,"quiet"));return}
  const E=eng(d,ty),view=localStorage.getItem(VIEW)||"list",mine=live(d).filter(x=>x.ty===ty&&x.f===(folder||"")).reverse();
- const add=()=>{const nid="n:"+Date.now(),s=read(K);s[nid]={ty,f:folder||"",title:"",body:"",html:1};save(s);go([ty,folder||"",nid])};
+ const add=()=>{const nid="n:"+Date.now(),s=read(K);s[nid]={ty,f:folder||"",title:eng(s,ty)===1?"خوانش صوتی":"",body:"",html:1};save(s);go([ty,folder||"",nid])};
  head.append(btn(view==="list"?"▦":"☰",()=>{localStorage.setItem(VIEW,view==="list"?"grid":"list");draw()},"icon"));
- box.append(div("row top",btn("➕ برگه",add,"on"),...(folder?[]:[btn("📁 پوشهٔ تازه",()=>askName("نام پوشه","",n=>{const s=read(K);s["s:"+ty+"|"+n]={};save(s);draw()}))])));
+ box.append(div("row top",btn(E===1?"➕ خوانش صوتی":"➕ برگه",add,"on"),...(folder?[]:[btn("📁 پوشهٔ تازه",()=>askName("نام پوشه","",n=>{const s=read(K);s["s:"+ty+"|"+n]={};save(s);draw()}))])));
  const list=div("cards "+view);if(!folder)list.append(...folders(d,ty).map(f=>card$("📁 "+f,()=>go([ty,f]),()=>folderMenu(ty,f))));
  if(E===2&&mine.length){const al=div("album",...mine.map(x=>{const c=paintCard(x);c.onclick=()=>go([ty,folder||"",x.id]);return c}));box.append(al)}
- else list.append(...mine.map(x=>card$(x.title||plain(x.body).slice(0,40)||"بی‌عنوان",()=>go([ty,folder||"",x.id]))));
+ else list.append(...mine.map(x=>{const w=card$(x.title||plain(x.body).slice(0,40)||"بی‌عنوان",()=>go([ty,folder||"",x.id]));if(E===1){w.style.cssText="display:flex;gap:6px";const p=btn("▶",()=>play(x.id,p),"on");w.append(p)}return w}));
  box.append(list);if(!list.children.length&&!mine.length)box.append(el("p","اینجا هنوز خالی است.","quiet"))}
+
+const crumb=(ty,folder,leaf)=>{const parts=[["دفتر کار من",[]],...(ty?[[ty,[ty]]]:[]),...(folder?[[folder,[ty,folder]]]:[]),...(leaf?[[leaf]]:[])],n=div("path");parts.forEach(([t,p],i)=>{if(i)n.append("/");n.append(el("span",t,p&&i<parts.length-1?()=>go(p):null))});return n};
+let player;
+const play=async(id,b)=>{if(player){const same=player.id===id;player.a.pause();player.b.textContent="▶";player=null;if(same)return}
+ try{const db=await new Promise((ok,no)=>{const o=indexedDB.open("atlas-myvoice",1);o.onupgradeneeded=()=>o.result.createObjectStore("v");o.onsuccess=()=>ok(o.result);o.onerror=no});
+  const v=await new Promise((ok,no)=>{const r=db.transaction("v").objectStore("v").get("desk:"+id);r.onsuccess=()=>ok(r.result);r.onerror=no});db.close();
+  const blob=v instanceof Blob?v:v?.blob;if(!blob)return note("هنوز صدایی ضبط نشده.");
+  const a=new Audio(URL.createObjectURL(blob)),me=player={id,a,b};a.onended=()=>{b.textContent="▶";if(player===me)player=null};await a.play();b.textContent="⏸"}catch{note("پخش ممکن نشد.")}};
+window.atlasDeskBack=()=>{if(box?.isConnected)up()};
 
 function paintCard(x){const c=el("canvas"),g=c.getContext("2d");c.width=c.height=1080;const bg=x.bg||COLORS[0],fg=x.fg||COLORS[5];g.fillStyle=bg;g.fillRect(0,0,1080,1080);g.fillStyle=fg;g.direction="rtl";g.textAlign="center";g.textBaseline="middle";g.font="50px Vazirmatn,serif";
  const lines=[];for(const p of plain(x.body||x.title||"متن شعر").split("\n")){let l="";for(const w of p.split(" ")){if(l&&g.measureText(l+" "+w).width>920){lines.push(l);l=w}else l=l?l+" "+w:w}lines.push(l)}
@@ -76,8 +85,8 @@ function editor(d){const[ty,folder,id]=path,E=eng(d,ty),x=items(d).find(i=>i.id=
  const page=el("div",null,null,"paper");const text=()=>(x.title?x.title+"\n\n":"")+(E===2?x.body||"":page.innerText);
  const close=()=>{if(!x.x&&!x.title&&!plain(x.body).trim()&&E!==1){const s=read(K);delete s[id];save(s)}up()};
  const menu=()=>pop("برگه",div("col",btn("📁 انتقال به پوشه",()=>pop("کدام پوشه؟",div("col",...["",...folders(read(K),ty)].map(f=>btn(f||"بدون پوشه",()=>{set({f});go([ty,f,id])}))))),btn("⤴ ارسال",()=>{navigator.share?navigator.share({text:text()}).catch(()=>{}):navigator.clipboard.writeText(text()).then(()=>note("کپی شد."))}),btn("🗑 حذف",()=>sure("به سطل بازیافت برود؟",()=>{set({x:Date.now()});go(folder?[ty,folder]:[ty])}))));
- const head=el("header");head.append(btn("›",close,"icon"),title,btn("⋮",menu,"icon"));box.append(head);
- const bar=div("bar"),done=btn("✓ ذخیره",()=>{if(set({}))note("ذخیره شد.")},"on");
+ const head=el("header");head.append(btn("›",close,"icon"),title,btn("⋮",menu,"icon"));box.append(head,crumb(ty,folder,x.title||(E===1?"خوانش صوتی":"برگه")));
+ const bar=div("bar"),done=btn("✓ ذخیره",()=>{if(set({})){close();note("ذخیره شد.")}},"on");
  if(E===2){const t=el("textarea");t.rows=4;t.placeholder="متن یا شعر را بنویسید";t.value=plain(x.body);const view=el("div"),paint=()=>view.replaceChildren(paintCard(x));t.oninput=()=>{set({body:t.value,html:0});paint()};
   const dots=(k)=>div("row",el("span",k==="bg"?"زمینه":"قلم"),...COLORS.map(c=>{const b=btn("",()=>{set({[k]:c});paint()},"dot");b.style.background=c;return b}));
   bar.append(done,btn("⬇ عکس",()=>{const a=el("a");a.href=view.firstChild.toDataURL();a.download=(x.title||"شعر")+".png";a.click()}));box.append(t,dots("bg"),dots("fg"),view,bar);paint();return}
@@ -102,6 +111,7 @@ document.head.append(el("style",`.desk{position:fixed;inset:0;z-index:9000;overf
 .desk .bar{position:sticky;bottom:0;justify-content:center;padding:8px;border-radius:20px;background:var(--surface,#fffdf9);box-shadow:0 4px 18px #0002}.desk input[type=color]{width:44px;height:40px;padding:4px}
 .desk .dot{width:30px;height:30px;padding:0;border-radius:50%}.desk .mic{padding:16px;font-weight:700}.desk canvas{width:100%;border-radius:16px}.desk .album{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px}.desk .album canvas{flex:0 0 86%;scroll-snap-align:center}
 .desk .veil{position:fixed;inset:0;max-width:none;z-index:5;display:grid;place-items:center;background:#0005;backdrop-filter:blur(4px)}.desk .glass{width:min(84vw,340px);max-height:75vh;overflow:auto;padding:18px;border-radius:24px;background:color-mix(in srgb,var(--surface,#fffdf9) 72%,transparent);backdrop-filter:blur(18px);border:1px solid #fff6;box-shadow:0 20px 50px #0005;display:flex;flex-direction:column;gap:12px}.desk .glass h3{margin:0;text-align:center;font-size:16px}.desk .glass input{width:100%;box-sizing:border-box}.desk .glass .row{justify-content:center}.desk .col{display:flex;flex-direction:column;gap:8px}
+.desk .path{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;opacity:.8}.desk .path span{cursor:pointer;overflow-wrap:anywhere}
 .desk .toast{position:fixed;bottom:90px;left:0;right:0;max-width:none;text-align:center;pointer-events:none}.desk .toast span{background:#222d;color:#fff;border-radius:20px;padding:6px 18px}
 body.rd-personal #rdPersonal{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}#rdPersonal>.rd-row{grid-column:1/-1}#rdPersonal>.rd-row[hidden]{display:none!important}`));
 addEventListener("DOMContentLoaded",()=>setTimeout(()=>{

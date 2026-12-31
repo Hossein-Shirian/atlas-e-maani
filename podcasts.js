@@ -12,11 +12,12 @@ document.head.append(css);
 const stop=()=>{document.querySelector(".pbar")?.remove();document.body.classList.remove("has-pod")};
 // پخش‌کنندهٔ پایین صفحه: تا انتخاب بعدی یا زدن ✕ باز می‌ماند
 const play0=(title,src,frame)=>{
+  src=String(src).replace(/^http:/,"https:");frame=frame||/vt\/frame|\/embed\/|castbox\/player/.test(src);
   stop();document.querySelector(".gm-view .gm-actions button:last-child")?.click();document.querySelectorAll("audio").forEach(a=>a.pause());
   const bar=el("aside","pbar"),top=el("div"),m=el(frame?"iframe":"audio");top.append(el("span","",title),el("button","","✕ بستن",stop));
   if(!frame&&"mediaSession"in navigator)navigator.mediaSession.metadata=new MediaMetadata({title,artist:"اطلس معانی"});
   m.src=src;if(frame)m.allow="autoplay; encrypted-media; fullscreen";else{m.controls=true;m.autoplay=true}
-  bar.append(top,m);document.body.append(bar);document.body.classList.add("has-pod")};
+  bar.append(top,m);if(!frame)m.onerror=()=>{const a=el("a","","پخش مستقیم ممکن نشد؛ باز کردن در مرورگر ↗");a.href=src;a.target="_blank";a.rel="noopener";bar.append(a)};document.body.append(bar);if(!frame)m.play().catch(()=>{});document.body.classList.add("has-pod")};
 
 const getJson=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
 const play=(t,u,...r)=>window.atlasCap?window.atlasCap(t,u):play0(t,u,...r);
