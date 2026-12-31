@@ -1,32 +1,40 @@
 // حدس شعر: حفظ کردن با جای خالی
 addEventListener("DOMContentLoaded",()=>{
 const el=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(f)e.onclick=f;return e};
-document.head.append(el("style","",`#gg{position:fixed;inset:0;z-index:1000;overflow:auto;direction:rtl;background:var(--bg,Canvas);color:var(--accent,CanvasText);padding:14px 16px 80px;line-height:2.2;text-align:center}#gg button{font:inherit;color:inherit;background:none;border:1px solid var(--border,#8884);border-radius:20px;padding:2px 14px;margin:3px}#gg input{font:inherit;text-align:center;color:inherit;background:transparent;border:0;border-bottom:2px dashed var(--gold,#b08d57);width:100%;max-width:340px}#gg input.bad{background:#6a9f6a14}#gg input.ok{background:#3c9d5c33;border-bottom:2px solid #3c9d5c;border-radius:8px;animation:ggpop .5s}@keyframes ggpop{50%{transform:scale(1.07)}}#gg .b{border-bottom:1px solid var(--border,#8883);padding:8px 0}#gg .chips button{opacity:.75;font-size:.9em}`));
-let box;
-const screen=(title,...k)=>{if(!box?.isConnected){box=el("div");box.id="gg";document.body.append(box)}box.replaceChildren(el("button","","✕ بستن",()=>box.remove()),el("h2","",title),...k);box.scrollTop=0};
+document.head.append(el("style","",`#gg{position:fixed;inset:0;z-index:1000;overflow:auto;direction:rtl;text-align:right;background:var(--bg,Canvas);color:var(--accent,CanvasText);padding:10px 16px 80px;line-height:2.2}#gg button{font:inherit;color:inherit;background:none;border:1px solid var(--border,#8884);border-radius:18px;padding:3px 14px;margin:3px;cursor:pointer}#gg .top{display:flex;justify-content:space-between;align-items:center}#gg .score{text-align:center;font-size:13px;color:var(--gold,#b08d57)}#gg .poem-line{font-size:19px;font-weight:700;padding:4px 0}#gg .c{border-bottom:1px solid var(--border,#8883);padding:8px 0}#gg input{font:inherit;text-align:center;color:inherit;background:var(--surface,#8881)!important;border:1px dashed var(--gold,#b08d57)!important;border-radius:10px;margin:0 4px;padding:2px 6px!important;min-height:0!important;height:auto!important;max-width:100%}#gg input.ok{background:#3c9d5c40!important;border:2px solid #3c9d5c!important;animation:ggpop .5s}#gg input.bad,#gg .chips button.bad{background:#c0564b26!important;border-color:#c0564b66!important}@keyframes ggpop{50%{transform:scale(1.08)}}#gg .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}#gg .chips button{font-size:12px;font-weight:400;margin:0;padding:0 10px;background:#ffffff55;backdrop-filter:blur(8px);border-color:#b08d5744;box-shadow:0 2px 8px #0001}@media(prefers-color-scheme:dark){#gg .chips button{background:#ffffff14}}`));
+let box,stack=[];
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const screen=(title,...k)=>{if(!box?.isConnected){box=el("div");box.id="gg";document.body.append(box)}const top=el("div","top");top.append(el("button","","→ برگشت",()=>{stack.pop();const p=stack.pop();p?p():box.remove()}),el("button","","⟲ از نو",()=>{stack=[];start()}));
+ box.replaceChildren(top,el("div","score","🏆 شعرهایی که کامل درست گفته‌ای: "+(read("atlas_game_count")||0).toLocaleString("fa")),el("h3","",title),...k);box.scrollTop=0};
 const api=async u=>{const r=await fetch("https://api.ganjoor.net/api/ganjoor/"+u);if(!r.ok)throw 0;return r.json()};
 const split=t=>String(t).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
 const norm=t=>t.replace(/[\u064B-\u065F\u0670]/g,"").replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[أإ]/g,"ا").replace(/ۀ|هٔ/g,"ه").replace(/[\s\u200c.،؛؟!:«»]/g,"");
 const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const fail=()=>screen("حدس شعر",el("p","","شعر دریافت نشد؛ اینترنت را بررسی کنید."),el("button","","برگشت",start));
-const list=(title,items)=>screen(title,...(items.length?items.map(([t,l])=>{const b=el("button","",t,()=>mode(t,l));b.style.display="block";b.style.width="100%";return b}):[el("p","","موردی پیدا نشد.")]),el("button","","برگشت",start));
-const start=()=>{const q=el("input");q.placeholder="واژه یا مصرعی از شعر…";
+const list=(title,items)=>{stack.push(()=>list(title,items));screen(title,...(items.length?items.map(([t,l])=>{const x=el("button","",t,()=>view(t,l));x.style.cssText="display:block;width:100%;text-align:right";return x}):[el("p","","موردی پیدا نشد.")]))};
+const ORD="حافظ|سعدی|مولانا|فردوسی|خیام|عطار|نظامی|ناصر خسرو|سنایی|پروین|شهریار|بیدل|صائب|سهراب|فروغ|نیما|شاملو|ایرج|باباطاهر|عین‌القضات|خاقانی|انوری|عبید|ابوسعید|رودکی|وحشی".split("|");
+const rank=p=>{const i=ORD.findIndex(n=>(p.nickname||p.name).includes(n));return i<0?99:i};
+const lines=c=>{const d=el("div");c.forEach((t,i)=>{const x=el("div","poem-line",t);if(i%2)x.style.cssText="border-bottom:1px solid var(--border,#8883);padding-bottom:10px";d.append(x)});return d};
+const start=()=>{stack=[start];const q=el("input");q.placeholder="واژه یا مصرعی از شعر…";
  const find=async()=>{if(!q.value.trim())return;screen("در حال جست‌وجو…");try{list("کدام شعر؟",(await api("poems/search?pageNumber=1&pageSize=12&term="+encodeURIComponent(q.value.trim()))).map(x=>[x.fullTitle,split(x.plainText)]))}catch{fail()}};
- let poets=[];try{poets=JSON.parse(localStorage.getItem("atlas_poets"))||[]}catch{}
- if(!poets.length)poets=[{id:2,name:"حافظ"},{id:7,name:"سعدی"},{id:5,name:"مولانا"},{id:4,name:"فردوسی"},{id:3,name:"خیام"}];
- screen("حدس شعر",q,el("button","","جست‌وجو",find),el("p","","یا"),el("button","","♡ از علاقه‌مندی‌ها",()=>list("علاقه‌مندی‌ها",(window.atlasFav?.all()||[]).map(f=>[f.title,split(f.text)]))),el("p","","یا یک شعر تصادفی از:"),...poets.slice(0,20).map(p=>el("button","",p.nickname||p.name,async()=>{screen("…");try{const x=await api("poem/random?poetId="+p.id);mode(x.fullTitle,split(x.plainText))}catch{fail()}})))};
-const mode=(title,l)=>screen(title,el("p","","چه چیزی حذف شود؟"),...[["مصرع‌های اول",0],["مصرع‌های دوم",1],["بخشی از کلمات",2]].map(([t,m])=>el("button","",t,()=>play(title,l,m))),el("br"),el("button","","شعر دیگر",start));
-const play=(title,all,m,from=0)=>{const l=all.slice(from,from+8),words=l.join(" ").split(/\s+/);let left=0;const done=el("h3");
- const rows=l.map((line,i)=>{const d=el("div","b");let ans=line,before="",after="";
-  if(m<2&&i%2!==m){d.textContent=line;return d}
+ const raw=read("atlas_e_maani_entries_v2"),mine=(Array.isArray(raw)?raw:raw?.entries||[]).filter(e=>e?.text).map(e=>[[e.source,e.edition].filter(Boolean).join(" » ")||String(e.text).slice(0,30),split(e.text)]);
+ const who=el("div","chips"),show=p=>[...p].sort((a,b)=>rank(a)-rank(b)).slice(0,20).map(p=>el("button","",p.nickname||p.name,async()=>{screen("…");try{const x=await api("poem/random?poetId="+p.id);view(x.fullTitle,split(x.plainText))}catch{fail()}}));
+ who.append(...show([{id:2,name:"حافظ"},{id:7,name:"سعدی"},{id:5,name:"مولانا"},{id:4,name:"فردوسی"},{id:3,name:"خیام"}]));api("poets").then(p=>{if(p?.length>5)who.replaceChildren(...show(p))}).catch(()=>{});
+ screen("حدس شعر",q,el("button","","جست‌وجو",find),el("br"),el("button","","♡ علاقه‌مندی‌ها",()=>list("علاقه‌مندی‌ها",(window.atlasFav?.all()||[]).map(f=>[f.title,split(f.text)]))),el("button","","🗂 مخزن شخصی",()=>list("مخزن شخصی",mine)),el("p","","یا یک شعر تصادفی از:"),who)};
+const view=(title,l)=>{stack.push(()=>view(title,l));screen(title,el("p","","چه چیزی حذف شود؟"),...["مصرع‌های اول","مصرع‌های دوم","بخشی از کلمات","تصادفی (اول یا دوم)"].map((t,m)=>el("button","",t,()=>play(title,l,m))),lines(l))};
+const play=(title,all,m)=>{stack.push(()=>play(title,all,m));let left=0,pick=0;const done=el("h3");done.style.textAlign="center";
+ const words=all.join(" ").split(/\s+/),body=el("div");let couplet;
+ all.forEach((line,i)=>{if(i%2===0){couplet=el("div","c");body.append(couplet);pick=Math.random()*2|0}
+  const row=el("div","poem-line");let ans=line,before="",after="";const hide=m===2||i%2===(m===3?pick:m);
+  if(!hide){row.textContent=line;couplet.append(row);return}
   if(m===2){const w=line.split(/\s+/),n=w.length>3?2:1,s=Math.random()*(w.length-n+1)|0;ans=w.slice(s,s+n).join(" ");before=w.slice(0,s).join(" ");after=w.slice(s+n).join(" ")}
-  left++;const inp=el("input"),chips=el("div","chips");inp.placeholder="…";
-  const wrong=m<2?mix(all.filter((x,j)=>j%2===m&&x!==ans)):mix([...new Set(words.filter((_,j)=>j+1<words.length).map((w,j)=>ans.includes(" ")?w+" "+words[j+1]:w))].filter(x=>x!==ans));
-  const check=final=>{const ok=norm(inp.value)===norm(ans);inp.classList.toggle("ok",ok);inp.classList.toggle("bad",!ok&&final&&!!inp.value);if(ok&&!inp.readOnly){inp.readOnly=true;chips.remove();if(!--left)done.textContent="🌟 آفرین! همه درست بود."}};
-  inp.oninput=()=>check(false);inp.onchange=()=>check(true);
-  mix([ans,...wrong.slice(0,2)]).forEach(t=>chips.append(el("button","",t,()=>{inp.value=t;check(true)})));
-  d.append(el("div","",before),inp,el("div","",after),chips);return d});
- screen(title,...rows,done,...(from+8<all.length?[el("button","","بیت‌های بعدی",()=>play(title,all,m,from+8))]:[]),el("button","","تغییر حالت",()=>mode(title,all)),el("button","","شعر دیگر",start))};
+  left++;const inp=el("input"),chips=el("div","chips");inp.style.width=m===2?Math.max(6,ans.length)+"ch":"100%";
+  const good=()=>{inp.value=ans;inp.readOnly=true;inp.className="ok";chips.remove();if(!--left){const n=(read("atlas_game_count")||0)+1;try{localStorage.setItem("atlas_game_count",n)}catch{}box.querySelector(".score").textContent="🏆 شعرهایی که کامل درست گفته‌ای: "+n.toLocaleString("fa");done.textContent="🌟 آفرین! همه درست بود."}};
+  inp.oninput=()=>{inp.className="";if(!inp.readOnly&&norm(inp.value)===norm(ans))good()};inp.onchange=()=>{if(!inp.readOnly&&inp.value)inp.className="bad"};
+  const pool=m===2?[...new Set(words.map((w,j)=>ans.includes(" ")?w+" "+(words[j+1]||""):w))]:all;
+  mix([ans,...mix(pool.filter(x=>norm(x)!==norm(ans))).slice(0,2)]).forEach(t=>{const c=el("button","",t,()=>norm(t)===norm(ans)?good():c.classList.add("bad"));chips.append(c)});
+  row.append(before,inp,after);couplet.append(row,chips)});
+ screen(title,body,done)};
 window.atlasGame=start;
 setTimeout(()=>{const back=window.atlasBack;window.atlasBack=()=>box?.isConnected?(box.remove(),true):!!back?.()},0);
 });

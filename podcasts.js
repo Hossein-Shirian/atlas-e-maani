@@ -11,14 +11,18 @@ document.head.append(css);
 
 const stop=()=>{document.querySelector(".pbar")?.remove();document.body.classList.remove("has-pod")};
 // پخش‌کنندهٔ پایین صفحه: تا انتخاب بعدی یا زدن ✕ باز می‌ماند
-const play=(title,src,frame)=>{
+const play0=(title,src,frame)=>{
   stop();document.querySelector(".gm-view .gm-actions button:last-child")?.click();document.querySelectorAll("audio").forEach(a=>a.pause());
   const bar=el("aside","pbar"),top=el("div"),m=el(frame?"iframe":"audio");top.append(el("span","",title),el("button","","✕ بستن",stop));
   m.src=src;if(frame)m.allow="autoplay; encrypted-media; fullscreen";else{m.controls=true;m.autoplay=true}
   bar.append(top,m);document.body.append(bar);document.body.classList.add("has-pod")};
 
 const getJson=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
-const item=(out,title,fn)=>{const r=el("div","it");r.append(el("span","",title),el("button","","▶",fn));out.append(r)};
+const play=(t,u,...r)=>window.atlasCap?window.atlasCap(t,u):play0(t,u,...r);
+const item=(out,title,fn)=>{const r=el("div","it"),K="atlas_media_favs",read=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch{return{}}};
+ let url;window.atlasCap=(t,u)=>url=u;try{fn()}finally{window.atlasCap=null}
+ r.append(el("span","",title),el("button","","▶",fn));
+ if(url){const h=el("button","",read()[url]?"♥":"♡",()=>{const f=read();if(f[url])delete f[url];else f[url]={t:title,u:url,pod:1,p:window.atlasAboutName};try{localStorage.setItem(K,JSON.stringify(f))}catch{}h.textContent=f[url]?"♥":"♡"});r.append(h)}out.append(r)};
 const google=(site,q)=>"https://www.google.com/search?q="+encodeURIComponent("site:"+site+" "+q);
 const SERVICES=[
   {name:"اپل پادکست",site:"podcasts.apple.com",load:async(q,out)=>{
