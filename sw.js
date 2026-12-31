@@ -1,4 +1,4 @@
-const C="atlas-v60";
+const C="atlas-v61";
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","offline.js","crumbs.js","podcasts.js","therapy.js","reader.js","nav.js","music.js","redesign.js","extras.js","backup.js","lame.min.js","shajarian.js","shajarian.js?v=7","shajarian.json?v=3"])));});
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 self.addEventListener("fetch",e=>{
