@@ -316,7 +316,10 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
         if(!direct)main.append(searchBox(id));
         if([...new Set(poems.map(m=>m.path[0]).filter(Boolean))].length>1)main.append(el("button",abc?"ترتیب: الفبایی":"ترتیب: بیشترین","al-sort",()=>folder(path,limit,!abc)))}
       for(const m of inside){const s=m.path[path.length];if(s)subs.set(s,(subs.get(s)||0)+1)}
-      const list=[...subs];if(!path.length)list.sort((a,b)=>abc?a[0].localeCompare(b[0],"fa"):b[1]-a[1]);
+      const list=[...subs];
+      const ords="اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم".split("|"),arab="الاول|الثانی|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر".split("|");
+      const num=t=>{if(/ و /.test(t))return 0;const w=t.replace(/[\u064B-\u065F]/g,"").replace(/[أإ]/g,"ا").replace(/ي/g,"ی").trim().split(/\s+/).pop();return w==="نخست"?1:ords.indexOf(w)+1||arab.indexOf(w)+1};
+      if(path.length&&list.every(a=>num(a[0])))list.sort((a,b)=>num(a[0])-num(b[0]));if(!path.length)list.sort((a,b)=>abc?a[0].localeCompare(b[0],"fa"):b[1]-a[1]);
       list.slice(0,path.length?limit:list.length).forEach(([s,n])=>{row("📖 "+s,fa(n),()=>folder([...path,s]));window.atlasNav?.hint(main.lastChild,s)});
       const here=inside.filter(m=>m.path.length===path.length);
       here.slice(0,limit).forEach((m,i)=>{row(m.title,m.verses[0]?.slice(0,30),()=>poem(here,i,path));window.atlasNav?.clamp(main.lastChild,m.title)});
