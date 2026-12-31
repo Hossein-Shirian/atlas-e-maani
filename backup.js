@@ -18,7 +18,7 @@ const build=async()=>{const settings={};for(const k of keys(Object.keys(localSto
   return{scope:"backup",at:Date.now(),entries:read(ENT)?.entries||[],ganjoor:read(GAN)?.entries||[],favorites:window.atlasFav?.all()||[],golha:await window.atlasGolha?.dump(),settings}};
 // شمار موردهای شخصی، برای مقایسهٔ نسخه‌ها
 const size=x=>Array.isArray(x)?x.length:x&&typeof x==="object"?Object.keys(x).length:0;
-const count=d=>size(d.entries)+size(d.ganjoor)+size(d.favorites)+["atlas_notes","atlas_reciters","atlas_musicfav","atlas_fav_singers"].reduce((n,k)=>{try{return n+size(JSON.parse(d.settings?.[k]||"[]"))}catch{return n}},0);
+const count=d=>size(d.entries)+size(d.ganjoor)+size(d.favorites)+["atlas_notes","atlas_reciters","atlas_musicfav","atlas_fav_singers","atlas_desk","atlas_media_favs"].reduce((n,k)=>{try{return n+size(JSON.parse(d.settings?.[k]||"[]"))}catch{return n}},0);
 const addEntries=(key,list)=>{if(!Array.isArray(list)||!list.length)return;const s=read(key)||{},have=s.entries||[],ids=new Set(have.map(e=>e.id));
   s.entries=[...have,...list.filter(e=>e&&!ids.has(e.id))];localStorage.setItem(key,JSON.stringify(s))};
 async function apply(d){
@@ -37,7 +37,7 @@ async function apply(d){
 const fail=()=>say("انجام نشد؛ فایل یا حافظه را بررسی کنید.");
 const history=async()=>{const h=await store("readonly",s=>s.get("history"));if(h)return h;const old=await store("readonly",s=>s.get("latest"));return old?[old]:[]};
 // اثر انگشت داده‌های شخصی، برای فهمیدن تغییر پس از آخرین پشتیبان
-const print=async()=>{const d=await build();return JSON.stringify([d.entries,d.ganjoor,d.favorites,["atlas_notes","atlas_reciters","atlas_musicfav","atlas_fav_singers"].map(k=>d.settings[k]||""),(await voices()).map(sig)])};
+const print=async()=>{const d=await build();return JSON.stringify([d.entries,d.ganjoor,d.favorites,["atlas_notes","atlas_reciters","atlas_musicfav","atlas_fav_singers","atlas_desk","atlas_media_favs"].map(k=>d.settings[k]||""),(await voices()).map(sig)])};
 const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=Math.imul(h,31)+s.charCodeAt(i)|0;return String(h)};
 const wait=()=>localStorage.setItem("atlas_backup_later",Date.now()+3*864e5);
 window.atlasBackup={

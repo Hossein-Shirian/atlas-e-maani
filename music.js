@@ -286,6 +286,7 @@
       const marked=hitLines(lines);
       lines.forEach((v,i)=>{const line=el("div","gm-line",v,()=>{picked.has(i)?picked.delete(i):picked.add(i);line.classList.toggle("on",picked.has(i))});if(marked.has(i))line.classList.add("al-hitline");box.append(line)});
       if(tools){tools.classList.add("gm-tools");box.append(tools)}
+      box.append(window.atlasPoemTools?.("https://ganjoor.net"+p.path,p.title,lines)||"");
       box.dataset.state="done";
       setTimeout(()=>{if(document.activeElement?.type!=="search")box.querySelector(".al-hitline")?.scrollIntoView({block:"center",behavior:"smooth"})},100);
     }catch{

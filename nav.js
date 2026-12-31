@@ -31,7 +31,7 @@ window.atlasNav.group=(id,done)=>{const k="atlas_tree_"+id;try{const c=localStor
   for(const t of tops)for(const s of (await get("cat/"+t.id+"?poems=false")).cat.children||[])map[norm(s.title)]=t.title;
   localStorage.setItem(k,JSON.stringify(map));done()}catch{busy[id]=0}})()}return{}};
 let page;
-window.atlasAbout=name=>{page?.remove();page=el("div","al-about");const info=el("div"),pod=el("details"),vid=el("details"),q=el("input"),form=el("form"),enc=encodeURIComponent;
+window.atlasPoetMore=name=>{page?.remove();page=el("div","al-about");const info=el("div"),pod=el("details"),vid=el("details"),q=el("input"),form=el("form"),enc=encodeURIComponent;
  const link=(t,u)=>{const a=el("a","",t+" ↗");a.href=u;a.target="_blank";a.rel="noopener";return a};
  const json=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
  const isFa=t=>{t=String(t);return /[\u0600-\u06FF]/.test(t)&&!/[ٹڈڑںھہۃۓےةݨ]/.test(t)&&!/(^|\s)(کی|کا|کو|میں|اور|نے|سے|پر|في|فی|على|علي|إلى|مسرحية|حضرت|صاحب|بیان)(\s|$)/.test(t)};
