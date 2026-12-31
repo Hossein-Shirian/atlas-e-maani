@@ -62,7 +62,7 @@ window.atlasPodcasts=()=>{
   box.append(head,hub());box.style.zIndex=10002;document.body.append(box)};
 
 // سطر بستهٔ زیر جست‌وجوها و شعرها
-const section=query=>{
+const section=window.atlasPodSection=query=>{
   const d=el("details","pod"),h=hub();d.append(el("summary","","🎙 پادکست‌های مرتبط"),h);
   d.ontoggle=e=>{if(e.target===d&&d.open)h.set(query().trim().replace(/[،,»·]+/g," "))};
   d.refresh=()=>{d.open=false};return d};

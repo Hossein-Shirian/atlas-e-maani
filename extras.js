@@ -127,3 +127,37 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-
   const watch=()=>new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});
   document.body?watch():addEventListener("DOMContentLoaded",watch);
 })();
+
+// زیر شعرهای صفحهٔ اصلی و پیشرفته: ابزارهای پرکاربرد بیرون، بقیه داخل بخش بازشوی 🎧 (مثل شعردرمانی)
+addEventListener("DOMContentLoaded",()=>{
+  const F="#entriesGrid article.ganjoor-result-card .atlas-foot",s=document.createElement("style");
+  s.textContent=`
+${F}{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+${F}>.gm-extra{display:flex!important;flex-direction:column;gap:6px;margin:0!important}
+${F}>.gm-extra>*{flex:none!important;width:100%!important;margin:0!important}
+${F}>.ax-more{grid-column:1/-1}
+${F}>.ax-more>summary{cursor:pointer;padding:8px 2px;font-size:13px;white-space:normal}
+${F} .ax-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+${F} .ax-body>*,${F} .ax-body .card-actions>*{grid-column:auto;min-width:0}
+${F} .ax-body>.more[open],${F} .ax-body .more[open]{grid-column:1/-1}`;
+  document.head.append(s);
+  const move=(x,to)=>{if(x&&x.parentElement!==to)to.append(x)};
+  const tidy=()=>{for(const a of document.querySelectorAll("#entriesGrid article.ganjoor-result-card")){
+    const foot=a.querySelector(".atlas-foot");if(!foot)continue;
+    let more=foot.querySelector(":scope>.ax-more");
+    if(!more){more=document.createElement("details");more.className="ax-more";
+      const h=document.createElement("summary"),body=document.createElement("div");h.textContent="🎧 خوانش من، یادداشت و ابزارهای دیگر";body.className="ax-body";more.append(h,body);foot.append(more)}
+    const body=more.lastElementChild,extra=a.querySelector(".gm-extra");
+    for(const q of ["[data-fav]","[data-copy]","[data-share]"]){const b=a.querySelector(q);if(b&&!b.closest(".source-row-btns"))move(b,foot)}
+    if(extra){
+      if(extra.parentElement!==foot)foot.insertBefore(extra,more);
+      // پادکست مرتبط، اگر زیر این شعر نبود
+      if(window.atlasPodSection&&!extra.querySelector(".pod")){const p=(a.querySelector(".source-meta strong")?.textContent||"").split(/\s*[»·.]\s+/);
+        extra.prepend(window.atlasPodSection(()=>p.length>1?p[0]+" "+p.at(-1):p[0]))}
+      for(const b of extra.querySelectorAll(":scope>button:not(.gm-link)"))body.append(b)}
+    for(const b of a.querySelectorAll(".atlas-foot>button,.source-row-btns>button"))if(!b.matches("[data-fav],[data-copy],[data-share],.gm-link"))body.append(b);
+    for(const x of foot.querySelectorAll(":scope>.card-actions,:scope>details.more"))body.append(x);
+  }};
+  let wait;new MutationObserver(()=>{clearTimeout(wait);wait=setTimeout(tidy,200)}).observe(document.body,{childList:true,subtree:true});
+  tidy();
+});
