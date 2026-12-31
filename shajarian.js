@@ -13,7 +13,7 @@ window.atlasShajarian=async(music,openSinger,favs=[],search,goto)=>{
   const icon={آواز:"🎤",تصنیف:"🎶",ساز:"🎻"},fa=n=>n.toLocaleString("fa-IR");
   const label=a=>a.cat==="رادیو"?"برنامهٔ رادیویی":a.cat==="تک"?"قطعه":"آلبوم";
   const home=()=>view("خوانندگان مورد علاقهٔ من",()=>o.remove(),search?.()||"",el("button","","🎙 محمدرضا شجریان · استاد آواز ایران",()=>pick(false)),el("button","","🎙 همایون شجریان",()=>pick(true)),...favs.map(n=>el("button","","♥ "+n,()=>openSinger(n))));
-  let order="year",query="",opened=new Set(),son=false;
+  let order="year",query="",opened=new Set(),son=false,direct=false; // direct: آلبوم از جست‌وجو باز شده
   const pick=v=>{son=v;query="";opened=new Set(v?["همایون"]:[]);singer()};
   const singer=()=>{const f=el("input"),bar=el("div"),list=el("div");f.type="search";f.value=query;f.placeholder="آلبوم، قطعه، شاعر، دستگاه یا بخشی از شعر";f.style.cssText="width:100%;font:inherit;padding:8px";bar.style.cssText="display:flex;gap:6px";
     const draw=()=>{query=f.value.trim();list.textContent="";bar.textContent="";
@@ -27,7 +27,8 @@ window.atlasShajarian=async(music,openSinger,favs=[],search,goto)=>{
         list.append(g)}};
     f.oninput=draw;view(son?"همایون شجریان":"آثار استاد",home,f,bar,list);draw()};
   const album=a=>{const who=a.meta["آهنگساز"],count=["آواز","تصنیف","ساز"].map(k=>[k,a.tracks.filter(t=>t.kind.includes(k)).length]).filter(x=>x[1]).map(([k,n])=>icon[k]+" "+fa(n)+" "+k);
-    view(label(a)+": "+a.name,singer,...[a.meta["دستگاه"]&&"دستگاه و آواز: "+a.meta["دستگاه"],who&&"آهنگساز: "+who,a.meta["سال اجرا"]&&"سال اجرا: "+a.meta["سال اجرا"],a.meta["سال انتشار"]&&"سال انتشار: "+a.meta["سال انتشار"],count.join("  ")].filter(Boolean).map(x=>el("small","",x)),
+    view(label(a)+": "+a.name,direct?()=>o.remove():singer,...[a.meta["دستگاه"]&&"دستگاه و آواز: "+a.meta["دستگاه"],who&&"آهنگساز: "+who,a.meta["سال اجرا"]&&"سال اجرا: "+a.meta["سال اجرا"],a.meta["سال انتشار"]&&"سال انتشار: "+a.meta["سال انتشار"],count.join("  ")].filter(Boolean).map(x=>el("small","",x)),
+      ...[["▶ شنیدن کل آلبوم (یوتیوب)","https://www.youtube.com/results?search_query="],["▶ شنیدن کل آلبوم (آپارات)","https://www.aparat.com/search/"]].map(([t,u])=>{const x=el("a","",t);x.href=u+encodeURIComponent((a.cat==="همایون"?"همایون ":"")+"شجریان "+a.name);x.target="_blank";x.rel="noopener";return x}),
       ...a.tracks.map(t=>{const b=el("button","",(icon[t.kind]||"🎵")+" "+t.kind+": "+t.title+(t.lines.length?" 📜":""),()=>track(a,t));if(t.poet)b.append(el("small","","کلام: "+t.poet));if(t.lines[0])b.append(el("small","",t.lines[0][0]+" …"));return b}))};
   const track=(a,t)=>{const info=[[label(a),a.name],...Object.entries(a.meta),["شاعر",t.poet]].filter(x=>x[1]).map(([k,v])=>el("small","",k+": "+v));
     const lines=t.lines.map(l=>{const d=el("div","bt","",()=>act(a,t,l.join("\n")));d.append(...l.map(x=>el("span","",x)));return d});
@@ -38,14 +39,14 @@ window.atlasShajarian=async(music,openSinger,favs=[],search,goto)=>{
     pop=el("div");pop.style.cssText="position:fixed;bottom:0;left:0;right:0;max-height:55vh;overflow:auto;background:var(--bg);border-top:2px solid var(--gold);padding:8px 12px;z-index:2";
     const yt=el("a","","▶ شنیدن (یوتیوب)");yt.target="_blank";yt.rel="noopener";yt.href="https://www.youtube.com/results?search_query="+encodeURIComponent((a.cat==="همایون"?"همایون ":"")+"شجریان "+a.name+" "+t.title);
     const atlas=el("button","","🔎 گنجینهٔ اطلس",()=>{o.remove();music?.remove();const f=document.querySelector("#rdHome form");f.querySelector("input").value=q.value;f.requestSubmit()});
-    const golha=el("button","","🎵 شعر و موسیقی",()=>{const f=music?.querySelector("input[type=search]");if(!f)return;o.remove();f.hidden=false;f.value=q.value;f.dispatchEvent(new Event("input"));f.scrollIntoView()});
+    const golha=el("button","","🎵 شعر و موسیقی",()=>{if(!music){document.querySelector(".gm-home button")?.click();o.remove();return}const f=music.querySelector("input[type=search]");if(!f)return;o.remove();f.hidden=false;f.value=q.value;f.dispatchEvent(new Event("input"));f.scrollIntoView()});
     const row=el("div");row.style.cssText="display:flex;gap:6px";row.append(atlas,golha,yt);
     pop.append(q,row,window.atlasFav?.tools(d)||"",window.atlasPoemTools?.("",d.title,text.split("\n"))||"");o.append(pop)};
   view("در حال بارگذاری…",()=>o.remove());
   try{data??=await(await fetch("shajarian.json?v=3")).json();
-    const a=goto&&data.find(x=>x.name===goto.album&&x.tracks.some(t=>t.title===goto.track));
+    const a=goto&&data.find(x=>x.name===goto.album&&(!goto.track||x.tracks.some(t=>t.title===goto.track)));
     if(!a)return home();
-    son=a.cat==="همایون";track(a,a.tracks.find(t=>t.title===goto.track));
+    son=a.cat==="همایون";if(!goto.track){direct=true;album(a);return}track(a,a.tracks.find(t=>t.title===goto.track));
     c.querySelector("button").onclick=()=>o.remove(); // بازگشت: مستقیم به نتایج جست‌وجو
     let hit;for(const d of c.querySelectorAll(".bt"))if(goto.match(d.textContent)||goto.match([...d.children].map(x=>x.textContent).join(" "))){d.style.cssText="background:#fbeec4;color:#3d3515;border-radius:6px";hit??=d}
     hit?.scrollIntoView({block:"center",behavior:"smooth"})}catch{view("بارگذاری نشد",()=>o.remove())}

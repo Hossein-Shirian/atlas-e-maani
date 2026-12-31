@@ -57,7 +57,7 @@
     const rec=url&&window.atlasPoemTools?.(url,f.title,f.text.split("\n")).querySelector(".gm-rec");
     if(rec)wrap.append(rec);else wrap.append(Object.assign(document.createElement("small"),{textContent:"خوانش گنجور برای این شعر پیدا نشد (یا اینترنت قطع است)."}));
     wrap.append(end);if(url)await window.atlasMusicFor?.(url,end,data);
-    if(!wrap.querySelector(".gm-link")){const b=document.createElement("button");b.type="button";b.className="gm-link";b.textContent="🎵 رفتن به شعر و موسیقی";b.onclick=()=>{document.querySelector(".gm-home button")?.click();const w=[...document.querySelectorAll(".gm:not(.gm-view)")].pop();if(w)w.style.zIndex=10001};end.before(b)}
+    if(!wrap.querySelector(".gm-link")){const b=document.createElement("button");b.type="button";b.className="gm-link";b.textContent="🎵 رفتن به شعر و موسیقی";b.onclick=()=>{document.querySelector(".gm-home button")?.click();const w=[...document.querySelectorAll(".gm:not(.gm-view)")].pop();if(w)w.style.zIndex=10002};end.before(b)}
   };
   const list=()=>{
     const box=document.createElement("div");box.className="atlas-favs al-fav";box.style.cssText="position:fixed;inset:0;z-index:9998;overflow:auto;direction:rtl;padding:14px;background:var(--bg,#f6f3ec);color:var(--text,#1f1d1a)";
@@ -425,6 +425,7 @@ addEventListener("DOMContentLoaded",()=>{
     const share=document.querySelector("#shareModal.open");if(share){share.classList.remove("open");return}
     const over=[...document.querySelectorAll(".atlas-favs")].filter(n=>+getComputedStyle(n).zIndex>10003).at(-1);if(over){over.querySelector("header button")?.click();return}
     const playing=document.querySelector(".gm-view:not(.min)");if(playing){playing.querySelector(".gm-minimize").click();return}
+    const game=document.getElementById("gg");if(game){game.querySelector(".top button").click();return}
     const sheets=[...document.querySelectorAll(".atlas-favs")],v=sheets.map(n=>[n,+getComputedStyle(n).zIndex||0]).sort((a,b)=>a[1]-b[1]).at(-1)?.[0];
     if(v){const b=v.querySelector("header button")||v.querySelector(":scope>div>button");b?b.click():v.remove();return}
     const f=document.querySelector(".fal"),o=document.querySelector(".of:not([hidden])");

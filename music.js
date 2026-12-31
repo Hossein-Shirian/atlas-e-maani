@@ -978,7 +978,9 @@
       // مصرع‌های انتخاب‌شده، وگرنه بیت اول شعر، در صفحهٔ موسیقی زرد می‌شود
       const lines=(d?.text||"").split("\n").filter(Boolean),all=plain(lines.join("")),main=mainQuery();
       const found=main.split(/[،,]+/).map(plain).some(w=>w.length>1&&all.includes(w));
-      open(new Set(paths),found?main:lines.slice(0,2).join("،"));const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10001}))}catch{}};
+      open(new Set(paths),found?main:lines.slice(0,2).join("،"));const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10002}))}catch{}};
+  window.atlasMusicData=async()=>{const{all}=await buildIndex(),list=all.flatMap(p=>p.tracks.map(t=>({poem:p.title,path:p.path,info:t.info,url:t.url,singers:archiveOf(t.url)==="golha"?singers(t.info):[t.info.split("»")[0].trim()].filter(Boolean)}))),u=unify(list.flatMap(x=>x.singers));for(const x of list)x.singers=[...new Set(x.singers.map(u))];return list};
+  window.atlasPlayTrack=x=>view(x.url,{info:x.info,url:x.url},[{path:x.path,title:x.poem,tracks:[{info:x.info,url:x.url}]}]);
   async function link(grid){
     const cards=[...grid.querySelectorAll("article")].filter(a=>!a.dataset.music);
     if(!cards.length)return;
