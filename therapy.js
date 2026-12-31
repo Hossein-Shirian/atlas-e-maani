@@ -40,7 +40,7 @@ const test=n=>{const a=D.a=D.a||{},items=T.map(t=>t[5].split("|"));const ids=[..
  screen(0,"پرسش‌ها "+(n+1)+" از ۴",p("۱ یعنی اصلاً درست نیست، ۵ یعنی کاملاً درست است."),...rows(ids.map(k=>items[k%5][Math.floor(k/5)]),L,a,i=>ids[i],check),next)};
 const manual=()=>{const a={},go=btn("ثبت",()=>{D.s=T.map((t,i)=>a[i]);D.src="ورود دستی";save();profile()},"on");go.disabled=true;
  screen(0,"نتیجهٔ قبلی تو",p("در آزمون پنج‌عاملی (Big Five) هر ویژگی‌ات چقدر بود؟"),...rows(T.map(t=>t[0]),[["کم",1.5],["متوسط",3],["زیاد",4.5]],a,i=>i,()=>go.disabled=Object.keys(a).length<5),go)};
-const profile=()=>{if(!D.s)return intro();const why=el("details");why.append(el("summary","","چرا این تیپ؟"),...T.map((t,i)=>p(`${t[0]}: ${D.s[i].toFixed(1)} از ۵`)),p("دو ویژگی‌ای که بیشترین فاصله را از میانه دارند نام تیپ را ساخته‌اند. منبع: "+D.src),p("این پرسش‌نامه نسخهٔ خودارزیابیِ اطلس معانی است؛ ابزار تشخیص یا آزمون استانداردِ اعتبارسنجی‌شده محسوب نمی‌شود."));
+const profile=()=>{if(!D.s)return intro();const why=el("details");why.append(el("summary","","چرا این تیپ؟"),...T.map((t,i)=>p(`${t[0]}: ${D.s[i].toFixed(1)} از ۵`)),p("دو ویژگی‌ای که بیشترین فاصله را از میانه دارند نام تیپ را ساخته‌اند. منبع: "+D.src));
  screen(1,"تیپ تو: "+type(),why,el("h3","","توصیه‌ها"),...strong().slice(0,3).map(([t,v])=>p("• "+(v>=3?t[3]:t[4]))),btn("ادامه: حال امروزم",safety,"on"),btn("آزمون دوباره",()=>{delete D.a;intro()}))};
 // رنج: [نام، پرسش، واژه‌ها، وزن شخصیت]
 const R=[
@@ -56,13 +56,9 @@ const safety=quick=>screen(2,"یک پرسش مهم",p("در دو هفتهٔ اخ
 const help=()=>screen(2,"تنها نمان",p("خوشحالم که راستش را گفتی. الان حرف زدن با یک انسان از شعر مهم‌تر است."),p("اورژانس اجتماعی ۱۲۳، مشاورهٔ بهزیستی ۱۴۸۰، خطر فوری ۱۱۵. بیرون از ایران با اورژانس محل زندگی‌ات تماس بگیر."),p("همین حالا به یک نفر نزدیک زنگ بزن و بگو کنارت باشد."));
 const ask=()=>{const s=D.s||[3,3,3,3,3],top=[...R].sort((x,y)=>y[3](s)-x[3](s)).slice(0,6),a={},go=btn("ادامه",()=>pick(top.map((r,i)=>[r,a[i]]).sort((x,y)=>y[1]-x[1])),"on");go.disabled=true;
  screen(2,"این روزها…",...rows(top.map(r=>r[1]),[["هیچ",1],["گاهی",2],["زیاد",3],["همیشه",4]],a,i=>i,()=>go.disabled=Object.keys(a).length<top.length),go)};
-const pick=list=>{const sel=[],go=btn("ادامه",()=>goalScreen(sel),"on");go.disabled=true;
+const pick=list=>{const sel=[],go=btn("شعرها را بیاور",()=>fetchPoems(sel),"on");go.disabled=true;
  screen(2,"کدام به حالت نزدیک‌تر است؟",p("تا سه مورد؛ به ترتیب اهمیت انتخاب کن."),...list.map(([r])=>{const b=btn(r[0],()=>{const i=sel.indexOf(r);i>=0?sel.splice(i,1):sel.length<3&&sel.push(r);b.classList.toggle("on",sel.includes(r));go.disabled=!sel.length});return b}),el("div"),go)};
-const goalScreen=sel=>{let goal=D.goal||"آرامش";const opts=[["آرامش","آرام‌تر و سبک‌تر شوم"],["امید","امید و انگیزه بگیرم"],["پذیرش","احساسم را بهتر بفهمم و بپذیرم"],["تأمل","فقط عمیق‌تر فکر کنم"]];
- const choices=opts.map(([v,t])=>btn(t,()=>{goal=v;choices.forEach((b,i)=>b.classList.toggle("on",opts[i][0]===goal))},goal===v?"on":""));
- screen(2,"از شعر چه می‌خواهی؟",p("حالت فعلی‌ات مهم است؛ اما دوست داری پس از خواندن شعر چه حسی پیدا کنی؟"),...choices,btn("جست‌وجوی شعر",()=>fetchPoems(sel,goal),"on"))};
-async function fetchPoems(sel,goal=D.goal||"آرامش"){
- D.goal=goal;D.selected=sel.map(r=>r[0]);save();
+async function fetchPoems(sel){
  screen(3,"در جست‌وجوی شعرها…");
  const lists=await Promise.all(sel.map(async r=>{const got=await Promise.all(r[2].split("|").flatMap(term=>[2,7,5].map(async id=>{try{const res=await fetch(`https://api.ganjoor.net/api/ganjoor/poems/search?pageNumber=1&pageSize=8&poetId=${id}&term=${encodeURIComponent(term)}`);return(await res.json()).map(x=>{const l=x.plainText.split(/\r?\n/).filter(Boolean);let i=Math.max(0,l.findIndex(v=>v.includes(term)));i-=i%2;return{m:r[0],u:x.fullUrl,t:x.fullTitle,v:l.slice(i,i+2).join("\n")}})}catch{return[]}})));
   return[...Array(8).keys()].flatMap(i=>got.map(g=>g[i]).filter(Boolean))}));
@@ -76,9 +72,6 @@ function results(){if(!D.poems)return safety();
   s.append(el("small","",`${i+1}. ${x.m}${x.read?" ✓ خوانده‌شده":""}`),el("div","th-v",x.v),p(x.t),btn("متن کامل",async()=>{x.read=1;save();hide(true);try{await window.atlasOpenPoet({name:x.t.split(" » ")[0]},x.u)}catch{show();alert("باز کردن شعر ممکن نشد.")}}),btn("حدس شعر",()=>window.atlasGamePoem?.(x.t,x.v.split("\n"))),mark);
   s.addEventListener("click",e=>{if(e.target.closest(".gm-link"))hide(true)},true);
   setTimeout(()=>window.atlasMusicFor?.(x.u,mark,{text:x.v}));return s});
- const fb=el("section");fb.append(el("h3","","این پیشنهاد چقدر به حالت کمک کرد؟"),p("بازخوردت فقط روی همین گوشی ذخیره می‌شود."));
- const feedback=["خیلی مناسب بود","کمی کمک کرد","تفاوتی نداشت","حالم را سنگین‌تر کرد"].map(v=>btn(v,()=>{D.feedback={value:v,goal:D.goal||"آرامش",at:Date.now(),moods:D.selected||[]};D.history=Array.isArray(D.history)?D.history:[];D.history.unshift(D.feedback);D.history=D.history.slice(0,20);save();fb.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.textContent===v));fb.append(p("ممنون؛ بازخوردت ثبت شد."))},D.feedback?.value===v?"on":""));
- fb.append(...feedback);
- screen(3,"شعرهای تو",p("جهت انتخاب: "+(D.goal||"آرامش")+" — این نسخه هنوز برچسب‌گذاری معناییِ مستقل برای تک‌تک شعرها ندارد؛ بنابراین این انتخاب در حال حاضر جهت تجربه را ثبت می‌کند و تضمین نمی‌کند همهٔ شعرها دقیقاً با آن منطبق باشند."),...cards,fb,...(D.n<D.poems.length?[btn("شعرهای بیشتر",()=>{const y=box.scrollTop;D.n+=10;save();results();box.scrollTop=y},"on")]:[]),btn("حالم عوض شده",safety))}
+ screen(3,"شعرهای تو",...cards,...(D.n<D.poems.length?[btn("شعرهای بیشتر",()=>{const y=box.scrollTop;D.n+=10;save();results();box.scrollTop=y},"on")]:[]),btn("حالم عوض شده",safety))}
 const back=window.atlasBack;window.atlasBack=()=>box.hidden?!!back?.():(hide(),true);
 },0));
