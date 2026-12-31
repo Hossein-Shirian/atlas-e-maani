@@ -87,7 +87,7 @@ for(const[t,k]of[["💾 گرفتن پشتیبان","download"],["📂 برگرد
 
 const home=el("div");home.id="rdHome";
 const form=el("form","rd-row"),q=el("input"),go=el("button","on","جست‌وجو");go.type="submit";q.type="search";q.placeholder="شعر، واژه، مضمون";q.setAttribute("aria-label",q.placeholder);
-form.className="rd-row rd-find";form.append(el("button","","پیشرفته ♫",()=>mode("search")),q,go);
+form.append(el("button","","جستجوی پیشرفته",()=>mode("search")),q,go);
 // واژه‌های جست‌وجو به صورت برچسب زرد زیر کادر
 const chips=el("div");chips.style.cssText="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0";
 const words=()=>q.value.split(/[،,]+/).map(w=>w.trim()).filter(Boolean);

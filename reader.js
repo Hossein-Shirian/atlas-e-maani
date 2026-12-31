@@ -10,9 +10,9 @@ const css=document.createElement("style");css.textContent=`
 .of.rx>main{flex:1;min-height:0;overflow:auto;padding:10px 4px;margin:0;border-top:1px solid var(--border,#8883)}
 .of.rx>.bar{display:none}
 .rx-tools{border-top:1px solid var(--border,#8883)}
-.rx-tools>div{display:flex}.rx-tools>div:first-child{display:none}.rx-tools.open>div:first-child{display:flex;border-bottom:1px solid var(--border,#8883)}
+.rx-tools>div{display:flex}
 .rx-tools button{flex:1;min-width:0;min-height:48px;background:none;border:0;border-radius:0;padding:2px;color:var(--accent,#2c4a3e);font:11px/1.5 Vazirmatn,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.rx-tools button:disabled{opacity:.3}.rx-tools svg{flex:none;width:20px!important;height:20px!important;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rx-tools button:disabled{opacity:.3}.rx-tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .rx-tools .liked svg{fill:currentColor}.rx-tools b{font-size:17px}
 @media(prefers-color-scheme:dark){.rx-tools button{color:var(--gold,#b08d57)}}
 .rx-drawer{display:none;max-height:42vh;overflow:auto;border-top:2px solid var(--gold,#b08d57);padding:8px 2px;font-size:13px}
@@ -22,7 +22,7 @@ document.head.append(css);
 let drawer,tools,open=false;
 const find={like:/پسند|♡|♥/,copy:/^\W*کپی$/,img:/ارسال تصویر/,pick:/گزیده/,voice:/خوانش من/,rec:/خوانش‌های گنجور/,music:/آواز و موسیقی/,game:/حدس شعر/};
 const orig=k=>[...(drawer?.querySelectorAll("button,summary")||[])].find(x=>find[k].test(x.textContent.trim()));
-const setOpen=v=>{open=v;tools?.classList.toggle("open",v);drawer.classList.toggle("open",v)};
+const setOpen=v=>{open=v;drawer.classList.toggle("open",v)};
 const use=k=>{const o=orig(k);if(!o)return;if(k==="rec"){setOpen(true);o.parentElement.open=true;o.parentElement.classList.remove("rx-dup");o.scrollIntoView({block:"nearest"})}else o.click();setTimeout(sync,60)};
 const sync=()=>{if(!tools)return;for(const b of tools.querySelectorAll("[data-k]")){const o=orig(b.dataset.k);b.disabled=!o;if(o){if(b.dataset.k!=="rec")o.classList.add("rx-dup");if(b.dataset.k==="like")b.classList.toggle("liked",/♥/.test(o.textContent))}}};
 const P={game:"M9 9a3 3 0 1 1 4.500 2.600c-1 .600-1.500 1.200-1.500 2.400M12 18h.01M4 4h16v16H4z",like:"M12 20S3 15 3 9c0-5 7-6 9-2 2-4 9-3 9 2 0 6-9 11-9 11z",copy:"M9 9h11v11H9zM5 15H4V4h11v1",img:"M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01",pick:"M6 3h12v18l-6-4-6 4zM12 7v5M9.5 9.5h5",voice:"M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M6 11a6 6 0 0 0 12 0M12 17v4",rec:"M4 14v-2a8 8 0 0 1 16 0v2M4 14h4v6H4zM16 14h4v6h-4z",music:"M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0"};
