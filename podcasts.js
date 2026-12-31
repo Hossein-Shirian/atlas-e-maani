@@ -19,18 +19,18 @@ const play0=(title,src,frame)=>{
 
 const getJson=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
 const play=(t,u,...r)=>window.atlasCap?window.atlasCap(t,u):play0(t,u,...r);
-const item=(out,title,fn)=>{const r=el("div","it"),K="atlas_media_favs",read=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch{return{}}};
+const item=(out,title,fn,page)=>{const r=el("div","it"),K="atlas_media_favs",read=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch{return{}}};
  let url;window.atlasCap=(t,u)=>url=u;try{fn()}finally{window.atlasCap=null}
  r.append(el("span","",title),el("button","","▶",fn));
- if(url){const h=el("button","",read()[url]?"♥":"♡",()=>{const f=read();if(f[url])delete f[url];else f[url]={t:title,u:url,pod:1,p:window.atlasAboutName};try{localStorage.setItem(K,JSON.stringify(f))}catch{}h.textContent=f[url]?"♥":"♡"});r.append(h)}out.append(r)};
+ if(url){const h=el("button","",read()[url]?"♥":"♡",()=>{const f=read();if(f[url])delete f[url];else f[url]={t:title,u:url,pod:1,p:window.atlasAboutName};try{localStorage.setItem(K,JSON.stringify(f))}catch{}h.textContent=f[url]?"♥":"♡"});r.append(h)}if(page){const a=el("a","","↗");a.href=page;a.target="_blank";a.rel="noopener";a.title="صفحهٔ این پادکست";a.style.cssText="padding:0 10px;text-decoration:none;font-size:18px";r.append(a)}out.append(r)};
 const google=(site,q)=>"https://www.google.com/search?q="+encodeURIComponent("site:"+site+" "+q);
 const SERVICES=[
   {name:"اپل پادکست",site:"podcasts.apple.com",load:async(q,out)=>{
     const d=await getJson("https://itunes.apple.com/search?media=podcast&entity=podcastEpisode&limit=10&term="+encodeURIComponent(q));
-    for(const x of d.results||[])if(x.episodeUrl){const t=x.trackName+" — "+(x.collectionName||"");item(out,t,()=>play(t,x.episodeUrl))}}},
+    for(const x of d.results||[])if(x.episodeUrl){const t=x.trackName+" — "+(x.collectionName||"");item(out,t,()=>play(t,x.episodeUrl),x.collectionViewUrl||x.trackViewUrl)}}},
   {name:"آپارات",site:"aparat.com",load:async(q,out)=>{
     const d=await getJson("https://www.aparat.com/etc/api/videoBySearch/text/"+encodeURIComponent(q)+"/perpage/10");
-    for(const x of d.videobysearch||[])item(out,x.title,()=>play(x.title,"https://www.aparat.com/video/video/embed/videohash/"+x.uid+"/vt/frame",true))}},
+    for(const x of d.videobysearch||[])item(out,x.title,()=>play(x.title,"https://www.aparat.com/video/video/embed/videohash/"+x.uid+"/vt/frame",true),"https://www.aparat.com/v/"+x.uid)}},
   {name:"کست‌باکس",site:"castbox.fm",extra:acts=>acts.append(el("button","","▶ کانال اجراهای خصوصی",()=>play("کست‌باکس","https://castbox.fm/app/castbox/player/id2090062?autoplay=0",true)))},
   {name:"شنوتو",site:"shenoto.com"},{name:"ناملیک",site:"namlik.me"},{name:"ایران‌صدا",site:"iranseda.ir"},
   {name:"تلوبیون",site:"telewebion.com"},{name:"طاقچه",site:"taaghche.com"},{name:"نوار",site:"navaar.ir"},
