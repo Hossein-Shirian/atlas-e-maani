@@ -14,6 +14,7 @@ const stop=()=>{document.querySelector(".pbar")?.remove();document.body.classLis
 const play0=(title,src,frame)=>{
   stop();document.querySelector(".gm-view .gm-actions button:last-child")?.click();document.querySelectorAll("audio").forEach(a=>a.pause());
   const bar=el("aside","pbar"),top=el("div"),m=el(frame?"iframe":"audio");top.append(el("span","",title),el("button","","✕ بستن",stop));
+  if(!frame&&"mediaSession"in navigator)navigator.mediaSession.metadata=new MediaMetadata({title,artist:"اطلس معانی"});
   m.src=src;if(frame)m.allow="autoplay; encrypted-media; fullscreen";else{m.controls=true;m.autoplay=true}
   bar.append(top,m);document.body.append(bar);document.body.classList.add("has-pod")};
 
@@ -22,7 +23,7 @@ const play=(t,u,...r)=>window.atlasCap?window.atlasCap(t,u):play0(t,u,...r);
 const item=(out,title,fn,page)=>{const r=el("div","it"),K="atlas_media_favs",read=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch{return{}}};
  let url;window.atlasCap=(t,u)=>url=u;try{fn()}finally{window.atlasCap=null}
  r.append(el("span","",title),el("button","","▶",fn));
- if(url){const h=el("button","",read()[url]?"♥":"♡",()=>{const f=read();if(f[url])delete f[url];else f[url]={t:title,u:url,pod:1,p:window.atlasAboutName};try{localStorage.setItem(K,JSON.stringify(f))}catch{}h.textContent=f[url]?"♥":"♡"});r.append(h)}if(page){const a=el("a","","↗");a.href=page;a.target="_blank";a.rel="noopener";a.title="صفحهٔ این پادکست";a.style.cssText="padding:0 10px;text-decoration:none;font-size:18px";r.append(a)}out.append(r)};
+ if(url){const h=el("button","",read()[url]?"♥":"♡",()=>{const f=read();if(f[url])delete f[url];else f[url]={t:title,u:url,pod:1,p:window.atlasAboutName};try{localStorage.setItem(K,JSON.stringify(f))}catch{}h.textContent=f[url]?"♥":"♡"});r.append(h)}if(page){const a=el("a","","↗");a.href=page;a.target="_blank";a.rel="noopener";a.title="صفحهٔ این پادکست";a.style.cssText="padding:0 10px;text-decoration:none;font-size:18px";r.append(a)}r.append(el("button","","⤴",async()=>{const u=page||url;if(!u)return;try{if(navigator.share)await navigator.share({title,url:u});else{await navigator.clipboard.writeText(u);alert("لینک کپی شد")}}catch{}}));out.append(r)};
 const google=(site,q)=>"https://www.google.com/search?q="+encodeURIComponent("site:"+site+" "+q);
 const SERVICES=[
   {name:"اپل پادکست",site:"podcasts.apple.com",load:async(q,out)=>{
