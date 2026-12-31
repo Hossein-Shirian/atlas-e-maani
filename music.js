@@ -520,7 +520,7 @@
     row.append(el("button","","🎙 خوانش من",()=>myVoice(key,name,lines)),el("button","","📝 یادداشت",()=>noteBox(key,name,lines)));
     if(path){const d=el("details","gm-card gm-rec");d.append(el("summary","","🎧 خوانش‌های گنجور"));d.ontoggle=()=>{if(d.open&&!d.dataset.done){d.dataset.done=1;poemRecitations(path,name,d)}};row.append(d)}return row};
   window.atlasReplay=x=>x.info?view(x.url,{info:x.info,url:x.url},[]):recite({mp3:x.url,title:x.poem,artist:x.artist});
-  window.atlasSave=save;window.atlasMyReads=()=>myList();window.atlasPoemTools=(url,name,lines)=>tools(url?poemPath(url):"",name,lines);
+  window.atlasSave=save;window.atlasMyReads=()=>myList();window.atlasMyVoice=(k,n,l)=>myVoice(k,n,l,true);window.atlasPoemTools=(url,name,lines)=>tools(url?poemPath(url):"",name,lines);
 
   // شاعران و نویسندگان؛ پاسخ‌ها برای استفادهٔ بدون اینترنت نگه داشته می‌شوند
   const cached=async u=>{let d=await kvGet("c:"+u);if(d)return d;d=await getJson(API+u);kvPut("c:"+u,d).catch(()=>{});return d};
