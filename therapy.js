@@ -36,16 +36,23 @@ document.head.append(el("style","",`
 const KEY="atlas_therapy";
 let D={};try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}};
-const box=el("div");box.id="th";const fab=el("button","","↩ شعردرمانی",()=>{show();results()});fab.id="thBack";
+const box=el("div");box.id="th";const fab=el("button","","↩ شعردرمانی",()=>show());fab.id="thBack";
 box.hidden=fab.hidden=true;box.style.display="none";document.body.append(box,fab);
-const show=()=>{box.style.display="";box.hidden=false;fab.hidden=true};
-const hide=back=>{box.style.display="none";box.hidden=true;fab.hidden=!back};
+// away: از شعردرمانی به صفحهٔ دیگری رفته‌ایم؛ با بسته‌شدن آن، به همین جا برمی‌گردیم
+let away=false,seen=false,spot=0,wait=0;
+const show=()=>{away=false;box.style.display="";box.hidden=false;fab.hidden=true;box.scrollTop=spot};
+const hide=back=>{if(back&&!box.hidden)spot=box.scrollTop;away=!!back;seen=false;box.style.display="none";box.hidden=true;fab.hidden=!back};
+window.atlasTherapyAway=()=>{if(!box.hidden)hide(true)};
+const busy=()=>["lib-search","rd-search","rd-poet","rd-personal"].some(c=>document.body.classList.contains(c))||[...document.querySelectorAll(".atlas-favs,.gm,.of,#gg")].some(n=>!n.matches(".min")&&!n.hidden&&n.getClientRects().length);
+new MutationObserver(()=>{if(!away)return;clearTimeout(wait);wait=setTimeout(()=>{if(!away)return;if(busy())seen=true;else if(seen)show()},150)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class","hidden","style"]});
+// «خانه» یعنی خروج از شعردرمانی
+document.addEventListener("click",e=>{if(e.target.closest(".atlas-home,#rdNav,.crumbs span:first-child"))away=false},true);
 const p=(t,c)=>el("p",c,t),btn=(t,f,c)=>el("button",c||"",t,f),fa=(n,d=0)=>(+n).toLocaleString("fa-IR",{maximumFractionDigits:d});
 const glass=(cls,...kids)=>{const d=el("div","glass "+cls);d.append(...kids);return d};
 const hint=(title,text)=>glass("hint",el("b","","🔬 "+title),el("span","",text));
 const row=(...k)=>{const d=el("div","row");d.append(...k);return d};
 let up=null; // مقصد دکمهٔ بازگشت
-const screen=(title,back,...kids)=>{show();up=back;const w=el("div"),top=el("div","top");
+const screen=(title,back,...kids)=>{spot=0;show();up=back;const w=el("div"),top=el("div","top");
  top.append(btn(back?"→ بازگشت":"✕ بستن",back||(()=>hide())));if(back)top.append(btn("✕",()=>hide()));
  w.append(top,el("h2","",title),...kids);box.replaceChildren(w);box.scrollTop=0};
 const svgBox=(vb,inner,label)=>{const d=el("div");d.innerHTML=`<svg class="ch" viewBox="${vb}" role="img" aria-label="${label}">${inner}</svg>`;return d};

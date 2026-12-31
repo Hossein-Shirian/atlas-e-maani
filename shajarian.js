@@ -38,8 +38,9 @@ window.atlasShajarian=async(music,openSinger,favs=[],search,goto)=>{
   const act=(a,t,text)=>{shut();const q=el("input"),d={title:"شجریان » "+a.name+" » "+t.title,text};q.value=text.split(/\s+/).slice(0,6).join(" ");q.style.cssText="width:100%;font:inherit;padding:6px";
     pop=el("div");pop.style.cssText="position:fixed;bottom:0;left:0;right:0;max-height:55vh;overflow:auto;background:var(--bg);border-top:2px solid var(--gold);padding:8px 12px;z-index:2";
     const yt=el("a","","▶ شنیدن (یوتیوب)");yt.target="_blank";yt.rel="noopener";yt.href="https://www.youtube.com/results?search_query="+encodeURIComponent((a.cat==="همایون"?"همایون ":"")+"شجریان "+a.name+" "+t.title);
-    const atlas=el("button","","🔎 گنجینهٔ اطلس",()=>{o.remove();music?.remove();const f=document.querySelector("#rdHome form");f.querySelector("input").value=q.value;f.requestSubmit()});
-    const golha=el("button","","🎵 شعر و موسیقی",()=>{if(!music){document.querySelector(".gm-home button")?.click();o.remove();return}const f=music.querySelector("input[type=search]");if(!f)return;o.remove();f.hidden=false;f.value=q.value;f.dispatchEvent(new Event("input"));f.scrollIntoView()});
+    const atlas=el("button","","🔎 گنجینهٔ اطلس",()=>{window.atlasTherapyAway?.();o.remove();music?.remove();const f=document.querySelector("#rdHome form");f.querySelector("input").value=q.value;f.requestSubmit()});
+    const golha=el("button","","🎵 شعر و موسیقی",async()=>{const own=text.split("\n"),verse=t.lines.some(l=>l.join("\n")===text);golha.disabled=true;golha.textContent="⏳ در حال جست‌وجو…";
+      await window.atlasMusicVerse?.(q.value.trim(),verse?own:t.lines.flat());golha.disabled=false;golha.textContent="🎵 شعر و موسیقی"});
     const row=el("div");row.style.cssText="display:flex;gap:6px";row.append(atlas,golha,yt);
     pop.append(q,row,window.atlasFav?.tools(d)||"",window.atlasPoemTools?.("",d.title,text.split("\n"))||"");o.append(pop)};
   view("در حال بارگذاری…",()=>o.remove());

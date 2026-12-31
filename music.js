@@ -979,6 +979,15 @@
       const lines=(d?.text||"").split("\n").filter(Boolean),all=plain(lines.join("")),main=mainQuery();
       const found=main.split(/[،,]+/).map(plain).some(w=>w.length>1&&all.includes(w));
       open(new Set(paths),found?main:lines.slice(0,2).join("،"));const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10002}))}catch{}};
+  // از یک بیت (مثلاً صفحهٔ قطعهٔ شجریان): اجراهای همان شعر، وگرنه جست‌وجوی همان متن
+  window.atlasMusicVerse=async(q,lines)=>{let paths=[];
+    try{const ix=await buildIndex();
+      for(const l of lines.filter(x=>plain(x).length>8).slice(0,4)){
+        const res=await(await fetch(API+"/poems/search?term="+encodeURIComponent(l)+"&pageNumber=1&pageSize=100")).json();
+        const r=res.find(x=>ix.paths.has(poemPath(x.fullUrl))&&plain(x.plainText||"").includes(plain(l)));
+        if(r){paths=matches(ix,{url:r.fullUrl});break}}}catch{}
+    if(paths.length)open(new Set(paths),q);else open(null,"",q);
+    const w=[...document.querySelectorAll(".gm")].pop();if(w)w.style.zIndex=10002};
   window.atlasMusicData=async()=>{const{all}=await buildIndex(),list=all.flatMap(p=>p.tracks.map(t=>({poem:p.title,path:p.path,info:t.info,url:t.url,singers:archiveOf(t.url)==="golha"?singers(t.info):[t.info.split("»")[0].trim()].filter(Boolean)}))),u=unify(list.flatMap(x=>x.singers));for(const x of list)x.singers=[...new Set(x.singers.map(u))];return list};
   window.atlasPlayTrack=x=>view(x.url,{info:x.info,url:x.url},[{path:x.path,title:x.poem,tracks:[{info:x.info,url:x.url}]}]);
   async function link(grid){
