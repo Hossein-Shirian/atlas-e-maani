@@ -236,7 +236,7 @@
 
   // ثبت در مخزن شخصی با همان پنجرهٔ ثبت سایت (باید بالای این صفحه دیده شود)
   function save(p,text,bucket){
-    for(const[id,z]of[["addModal",10004],["aiModal",10005],["toast",10006]]){const m=document.getElementById(id);if(m)m.style.zIndex=z}
+    for(const[id,z]of[["addModal",10007],["aiModal",10008],["toast",10009]]){const m=document.getElementById(id);if(m)m.style.zIndex=z}
     const parts=p.title.split(" » ");
     window.openModal({id:"",bucket,kind:"شعر",source:parts[0],edition:parts.slice(1).join(" » "),text,traits:[]});
   }
@@ -453,7 +453,7 @@
   // «خوانش من»: صدای کاربر فقط روی همین دستگاه
   let vdb;
   const voice=async(mode,fn)=>{const d=await(vdb||=new Promise((ok,no)=>{const o=indexedDB.open("atlas-myvoice",1);o.onupgradeneeded=()=>o.result.createObjectStore("v");o.onsuccess=()=>ok(o.result);o.onerror=()=>{vdb=null;no(o.error)}}));return new Promise((ok,no)=>{const t=d.transaction("v",mode),r=fn(t.objectStore("v"));t.oncomplete=()=>ok(r.result);t.onabort=t.onerror=()=>no(t.error)})};
-  const sheet=title=>{const box=el("div","atlas-favs gm gm-top"),head=el("header");head.append(el("h2","",title),el("button","","بستن",()=>box.remove()));box.append(head);document.body.append(box);return box};
+  const sheet=title=>{const box=el("div","atlas-favs gm gm-top"),head=el("header");box.style.zIndex=10004;head.append(el("h2","",title),el("button","","بستن",()=>box.remove()));box.append(head);document.body.append(box);return box};
   const linesOf=t=>String(t||"").split("\n").map(x=>x.trim()).filter(Boolean);
   function myVoice(key,name,lines,auto){
     const box=sheet("🎙 خوانش من"),audio=el("audio"),msg=el("p"),pick=el("input"),rec=el("button","","⏺ شروع ضبط"),time=el("button","","⏱ زمان‌بندی مصرع‌ها"),next=el("button","gm-next"),del=el("button","","حذف خوانش من"),poem=el("div","gm-poem"),bar=el("div","gm-recbar");

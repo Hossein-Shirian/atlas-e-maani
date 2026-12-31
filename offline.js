@@ -6,13 +6,21 @@
   const toggle=d=>{const l=read(),k=id(d.text),i=l.findIndex(f=>f.id===k);if(i<0)l.unshift({id:k,title:d.title,text:d.text});else l.splice(i,1);try{localStorage.setItem("atlas_favorites",JSON.stringify(l))}catch{alert("حافظه پر است؛ ذخیره نشد.")}return i<0};
   const paint=(b,on)=>{b.textContent=on?"♥ پسندیده":"♡ پسند";b.style.color=on?"#8b2e2e":"#2c4a3e"};
   const bind=(b,data,before)=>{paint(b,has(data()));b.onclick=async()=>{try{await before?.()}catch{}paint(b,toggle(data()))}};
-  const copy=d=>navigator.clipboard.writeText(d.title+"\n\n"+d.text).then(()=>alert("کپی شد"),()=>alert("کپی نشد"));
+  // کپی در کلیپ‌بورد بدون پنجرهٔ تأیید؛ فقط یک پیام کوتاه که خودش محو می‌شود
+  const flash=msg=>{document.querySelector(".al-flash")?.remove();const n=document.createElement("div");n.className="al-flash";n.setAttribute("role","status");n.textContent=msg;n.style.cssText="position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:20001;pointer-events:none;white-space:nowrap;background:#2c4a3e;color:#fff;border:1px solid #b08d57;border-radius:999px;padding:6px 18px;font:14px/1.8 Vazirmatn,Tahoma,sans-serif";document.body.append(n);setTimeout(()=>n.remove(),1400)};
+  const copyText=async text=>{
+    try{await navigator.clipboard.writeText(text)}catch{
+      const a=document.createElement("textarea");a.value=text;a.readOnly=true;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();
+      const ok=document.execCommand("copy");a.remove();if(!ok)return flash("کپی نشد")}
+    flash("✓ کپی شد")};
+  window.atlasCopy=copyText;
+  const copy=d=>copyText(d.title+"\n\n"+d.text);
   const share=d=>navigator.share?navigator.share({text:d.title+"\n\n"+d.text}).catch(()=>{}):copy(d);
   const tools=(d,extra)=>{
     const row=document.createElement("div");row.style.cssText="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0";
     const add=(label,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="font:inherit;border-radius:18px;padding:6px 14px;border:1px solid #b08d57;background:#fffdf9;color:#2c4a3e";b.onclick=fn;row.append(b);return b};
     bind(add(""),()=>d);add("کپی",()=>copy(d));add("ارسال متن",()=>share(d));
-    if(window.atlasShareModal)add("ارسال تصویر",()=>{const m=document.getElementById("shareModal");if(m)m.style.zIndex=10001;window.atlasShareModal({id:"x"+id(d.text),kind:"شعر",source:d.title,edition:"",text:d.text,fullText:d.text,traits:[]})});
+    if(window.atlasShareModal)add("ارسال تصویر",()=>{for(const[i,z]of[["shareModal",10004],["toast",10009]]){const m=document.getElementById(i);if(m)m.style.zIndex=z}window.atlasShareModal({id:"x"+id(d.text),kind:"شعر",source:d.title,edition:"",text:d.text,fullText:d.text,traits:[]})});
     if(extra)extra(add,row);else if(window.atlasSave)add("➕ مخزن",()=>window.atlasSave({title:d.title},d.text,"full"));return row;
   };
   // متن انتخاب‌پذیر: با زدن روی هر مصرع، ابزارها فقط روی انتخاب‌ها کار می‌کنند
@@ -337,7 +345,7 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
       const m=list[i];screen(m.title,()=>folder(path,i+100));box.atlasTrail=[...trail(path),[m.title]];
       const v=window.atlasPick.lines(m.fullTitle,m.verses),t=v.box;t.classList.add("poem");t.style.fontSize=size+"px";
       const text={toString:()=>m.fullTitle+"\n\n"+v.d.text};
-      const copy=()=>navigator.clipboard.writeText(String(text)).then(()=>alert("کپی شد"),()=>alert("کپی نشد"));
+      const copy=()=>window.atlasCopy(String(text));
       const go=d=>{if(list[i+d])poem(list,i+d,path)};
       const bar=el("div","","bar"),btn=(icon,label,fn,off)=>{const b=el("button",icon,"",fn);b.setAttribute("aria-label",label);b.disabled=!!off;bar.append(b)};
       btn("❯","قبلی",()=>go(-1),!i);
@@ -414,6 +422,8 @@ addEventListener("DOMContentLoaded",()=>{
   for(const type of["click","pointerup","touchend","keydown"])addEventListener(type,()=>{if(!ask?.isConnected&&!leaving)arm()},true);
   let leaving=false;addEventListener("popstate",()=>{
     if(leaving)return;
+    const share=document.querySelector("#shareModal.open");if(share){share.classList.remove("open");return}
+    const over=[...document.querySelectorAll(".atlas-favs")].filter(n=>+getComputedStyle(n).zIndex>10003).at(-1);if(over){over.querySelector("header button")?.click();return}
     const playing=document.querySelector(".gm-view:not(.min)");if(playing){playing.querySelector(".gm-minimize").click();return}
     const sheets=[...document.querySelectorAll(".atlas-favs")],v=sheets.map(n=>[n,+getComputedStyle(n).zIndex||0]).sort((a,b)=>a[1]-b[1]).at(-1)?.[0];
     if(v){const b=v.querySelector("header button")||v.querySelector(":scope>div>button");b?b.click():v.remove();return}
