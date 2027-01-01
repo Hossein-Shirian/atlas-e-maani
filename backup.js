@@ -48,7 +48,12 @@ window.atlasBackup={
   async download(kind){if(kind!=="light"&&kind!=="heavy")return drawer();
     try{const d=await build();let out;
     if(kind==="light"){const settings={};for(const[k,v]of Object.entries(d.settings))if(!CACHE.test(k))settings[k]=v;
-      const{golha,...rest}=d;out={...rest,settings}}
+      const{golha,...rest}=d;
+      // متن کامل شعرهای ضبط‌شده و دانلودشده، و مصرع‌های همراه هر ضبط (بدون صدا)
+      const full=await window.atlasGolha?.dump(true),list=await voices();
+      const paths=new Set([...list.map(x=>String(x.key)),...(full?.downloads||[]).map(x=>x.v?.path)]);
+      out={...rest,settings,golha:{texts:(full?.texts||[]).filter(t=>paths.has(t.path))},
+        voiceTexts:list.map(({key,v})=>({key,name:v.name,lines:v.lines}))}}
     else{const list=await voices();out={scope:"backup",at:d.at,golha:await window.atlasGolha?.dump(true),voice:[]};
       for(const{key,v}of list){const{blob,...rest}=v;out.voice.push({key,v:rest,audio:blob?await toUrl(blob):null})}}
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"}));a.download="atlas-backup-"+kind+"-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
@@ -78,7 +83,7 @@ const remind=async()=>{try{if(Date.now()<+localStorage.getItem("atlas_backup_lat
   const textOk=hash(await print())===localStorage.getItem("atlas_backed"),soundOk=!(await voices()).length||hash(await soundPrint())===localStorage.getItem("atlas_backed_heavy");
   if(textOk&&soundOk)return;
   wait();bar("داده‌های تازه‌ای دارید که پشتیبان ندارند.")}catch{}};
-const INFO={light:["پشتیبان سبک","شعرهای مخزن شخصی و گنجور، پسندها، یادداشت‌ها، نوشته‌های دفتر کار من، پسندهای صوتی و تصویری، خوانندگان دلخواه، سابقهٔ حدس شعر و تنظیمات. حجمش کم است؛ زود به زود بگیرید."],
+const INFO={light:["پشتیبان سبک","شعرهای مخزن شخصی و گنجور، متن شعرهای ضبط‌شده و دانلودشده، پسندها، یادداشت‌ها، نوشته‌های دفتر کار من، پسندهای صوتی و تصویری، خوانندگان دلخواه، سابقهٔ حدس شعر و تنظیمات. حجمش کم است؛ زود به زود بگیرید."],
  heavy:["پشتیبان سنگین","ضبط‌های «خوانش من» و دفتر کار، صداهای دانلودشده، فهرست آهنگ‌ها، متن شعرها و خوانش‌های ذخیره‌شده. حجمش زیاد است؛ بعد از هر ضبط یا دانلود تازه بگیرید."]};
 const drawer=()=>{document.getElementById("atlasBk")?.remove();
   const make=(t,x,f)=>{const e=document.createElement(t);if(x)e.textContent=x;if(f)e.onclick=f;if(t==="button")e.type="button";return e};

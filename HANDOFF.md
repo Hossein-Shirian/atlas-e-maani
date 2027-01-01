@@ -21,7 +21,7 @@
 - localStorage: atlas_favorites، atlas_hidden_traits، atlas_poets، atlas_notes، atlas_reciters، atlas_musicfav، atlas_fav_singers، atlas_view4، atlas_per، atlas_music_size، atlas_kh_* و داده‌های مخزن
 
 ## هنگام تغییر
-- عدد ?v= فایل تغییرکرده در index.html و نام کش در sw.js (اکنون atlas-v83) بالا برود.
+- عدد ?v= فایل تغییرکرده در index.html و نام کش در sw.js (اکنون atlas-v84) بالا برود.
 - دو بار بستن و باز کردن اپ برای دیدن نسخهٔ تازه.
 
 ## محدودیت‌ها
@@ -44,3 +44,4 @@
 - نام‌های رابط: «پسندها» و «همرسانی» (کلیدهای ذخیره تغییر نکرده‌اند).
 - تحویل تغییرات: فقط فایل‌های تغییرکرده در zip.
 - پشتیبان (backup.js): دو فایل light و heavy؛ هر دو با همان «برگرداندن» ادغام می‌شوند. کلید تازه: atlas_backed_heavy.
+- فایل light متن شعرهای ضبط/دانلودشده (golha.texts) و voiceTexts (فقط برای نگهداری متن) را هم دارد.
