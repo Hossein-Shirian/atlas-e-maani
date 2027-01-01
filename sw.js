@@ -1,5 +1,5 @@
-const C="atlas-v86";
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","offline.js","crumbs.js","podcasts.js","therapy.js","reader.js","nav.js","game.js","fav.js","desk.js","music.js","redesign.js","extras.js","backup.js","lame.min.js","shajarian.js","shajarian.js?v=9","msearch.js","navaak.js","shajarian.json?v=3"])));});
+const C="atlas-v87";
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","offline.js","crumbs.js","podcasts.js","therapy.js","reader.js","nav.js","game.js","fav.js","desk.js","music.js","redesign.js","extras.js","backup.js","lame.min.js","shajarian.js","shajarian.js?v=9","msearch.js","navaak.js","ai.js","shajarian.json?v=3"])));});
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 self.addEventListener("fetch",e=>{
   const r=e.request;
@@ -8,8 +8,11 @@ self.addEventListener("fetch",e=>{
   // فهرست خوانندهٔ محبوب: اول از حافظه
   if(r.url.includes("shajarian.json?v=")){e.respondWith(caches.open(C).then(async c=>await c.match(r)||fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res})));return;}
   if(r.method!=="GET"||r.url.endsWith(".epub")||new URL(r.url).origin!==location.origin)return;
-  e.respondWith(fetch(r.url,{cache:"no-cache"}).then(res=>{
-    if(res.ok){const copy=res.clone();caches.open(C).then(c=>c.put(r,copy));}
-    return res;
-  }).catch(()=>caches.match(r,{ignoreSearch:true})));
+  const net=()=>fetch(r.url,{cache:"no-cache"}).then(res=>{if(res.ok){const copy=res.clone();caches.open(C).then(c=>c.put(r,copy));}return res;});
+  const old=()=>caches.match(r,{ignoreSearch:true});
+  // فایل‌های نسخه‌دار: اول از حافظه
+  if(/\.js\?v=\d+$/.test(r.url)){e.respondWith(caches.match(r).then(c=>c||net().catch(old)));return;}
+  // بقیه: اگر شبکه تا ۲ ثانیه جواب ندهد، نسخهٔ ذخیره‌شده
+  const n=net();e.waitUntil(n.catch(()=>{}));
+  e.respondWith(new Promise((ok,no)=>{const t=setTimeout(()=>old().then(c=>c&&ok(c)),2000);n.then(x=>{clearTimeout(t);ok(x)},()=>{clearTimeout(t);old().then(c=>c?ok(c):no(Error("offline")))})}));
 });

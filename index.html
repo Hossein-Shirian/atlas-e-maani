@@ -1995,7 +1995,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
     <meta name="theme-color" content="#14213d" />
     <script src="crumbs.js?v=3"></script>
     <script src="offline.js?v=38"></script>
-    <script src="extras.js?v=24"></script>
+    <script src="extras.js?v=25"></script>
     <script src="backup.js?v=4"></script>
     <script src="music.js?v=45"></script>
     <script src="redesign.js?v=19"></script>
@@ -2442,6 +2442,7 @@ body.rd-home .container,body.rd-personal .container{padding-bottom:56px}
           <label>ارائه‌دهنده</label>
           <select id="aiProvider">
             <option value="gemini">Gemini</option>
+            <option value="deepseek">DeepSeek</option>
             <option value="openai">OpenAI</option>
           </select>
         </div>
@@ -2985,6 +2986,7 @@ body.rd-home .container,body.rd-personal .container{padding-bottom:56px}
       async function suggestTraitsWithAi() {
         const text = el("textInput").value.trim();
         const statusEl = el("aiSuggestStatus");
+        aiConfig = loadAiConfig();
         const btn = el("aiSuggestTraitsBtn");
         if (!text) {
           showToast("ابتدا متن شعر را وارد کنید.");
@@ -3003,37 +3005,7 @@ body.rd-home .container,body.rd-personal .container{padding-bottom:56px}
         btn.disabled = true;
         statusEl.textContent = "در حال دریافت پیشنهادات AI...";
         try {
-          let rawReply = "";
-          if ((aiConfig.provider || "gemini") === "openai") {
-            const res = await fetch("https://api.openai.com/v1/chat/completions", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${aiConfig.apiKey}`
-              },
-              body: JSON.stringify({
-                model: aiConfig.model || "gpt-4o-mini",
-                messages: [{ role: "user", content: prompt }],
-                temperature: 0.3
-              })
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            rawReply = data?.choices?.[0]?.message?.content || "";
-          } else {
-            const model = aiConfig.model || "gemini-2.5-flash-lite";
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(aiConfig.apiKey)}`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { temperature: 0.3 }
-              })
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            rawReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          }
+          const rawReply = await window.atlasAI.ask(aiConfig.provider || "gemini", [{ role: "user", content: prompt }]);
 
           const cleaned = rawReply.replace(/[\n\r]+/g, "،").replace(/^\s*[-*•\d.]+\s*/gm, "").trim();
           const hidden = hiddenTraits();
@@ -5878,5 +5850,6 @@ el("ganjoorSearchBtn").onclick = () => searchGanjoor();
   <style>html,body{overflow-x:clip}.settings-menu{min-width:min(265px,calc(100vw - 16px));max-width:calc(100vw - 16px)}</style>
 <script>(()=>{const m=document.getElementById("settingsMenu");if(!m)return;new MutationObserver(()=>{m.style.transform="";if(!m.classList.contains("open"))return;const r=m.getBoundingClientRect(),w=document.documentElement.clientWidth,dx=r.left<8?8-r.left:r.right>w-8?w-8-r.right:0;if(dx)m.style.transform="translateX("+dx+"px)"}).observe(m,{attributes:true,attributeFilter:["class"]})})();</script>
 <script>(()=>{const m=document.getElementById("settingsMenu");if(!m)return;const first=m.querySelector("button"),b=document.createElement("button");b.type="button";b.className=first?first.className:"";b.textContent="مدیریت و حذف مضامین";b.onclick=()=>{m.classList.remove("open");window.atlasTraitManager?.()};m.append(b)})();</script>
+<script src="ai.js?v=1"></script>
 </body>
 </html>

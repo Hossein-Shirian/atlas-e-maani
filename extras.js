@@ -12,7 +12,7 @@ window.atlasMusicBar=item=>{const row=el("div","rd-row"),all=()=>read(M,{}),id=i
   const save=p=>{const a=all(),v={...item,...a[id],...p};v.liked||v.note?a[id]=v:delete a[id];write(M,a);paint()};
   const like=el("button","","",()=>save({liked:!all()[id]?.liked})),note=el("textarea");note.placeholder="یادداشت دربارهٔ این موسیقی…";note.value=all()[id]?.note||"";note.hidden=true;note.onchange=()=>save({note:note.value.trim()});
   const paint=()=>like.textContent=all()[id]?.liked?"♥ پسندیدم":"♡ پسندیدن";paint();
-  row.append(like,el("button","","📝 یادداشت",()=>{note.hidden=!note.hidden}),note);return row};
+  row.append(like,el("button","","📝 یادداشت",()=>{note.hidden=!note.hidden}),el("button","","✨ دستیار هوش مصنوعی",e=>{const c=e.target.closest("article")?.cloneNode(true);c?.querySelectorAll(".verse-num,button").forEach(x=>x.remove());window.atlasAI?.open(c?[c.querySelector("h2,h3,.card-title")?.textContent,...[...c.querySelectorAll(".verse-line")].map(x=>x.textContent)].map(x=>x?.trim()).filter(Boolean).join("\n"):"")}),note);return row};
 function favs(){const o=el("div","rd-sheet"),c=el("div"),list=Object.values(read(M,{}));o.style.zIndex=10001;o.onclick=e=>{if(e.target===o)o.remove()};
   c.append(el("strong","","پسندهای موسیقی"));if(!list.length)c.append(el("p","","هنوز موسیقی‌ای نپسندیده‌اید."));
   for(const x of list){c.append(el("button","","▶ "+x.title,()=>{o.remove();window.atlasReplay(x)}));if(x.note)c.append(el("small","",x.note))}
