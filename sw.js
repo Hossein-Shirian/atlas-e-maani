@@ -1,9 +1,10 @@
-const C="atlas-v85";
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","offline.js","crumbs.js","podcasts.js","therapy.js","reader.js","nav.js","game.js","fav.js","desk.js","music.js","redesign.js","extras.js","backup.js","lame.min.js","shajarian.js","shajarian.js?v=9","msearch.js","shajarian.json?v=3"])));});
+const C="atlas-v86";
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","offline.js","crumbs.js","podcasts.js","therapy.js","reader.js","nav.js","game.js","fav.js","desk.js","music.js","redesign.js","extras.js","backup.js","lame.min.js","shajarian.js","shajarian.js?v=9","msearch.js","navaak.js","shajarian.json?v=3"])));});
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 self.addEventListener("fetch",e=>{
   const r=e.request;
   if(r.url.includes("/api/ganjoor/poet/image/")){e.respondWith(caches.open("atlas-faces").then(async c=>await c.match(r)||fetch(r).then(res=>{c.put(r,res.clone());return res})));return;}
+  if(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(r.url)){e.respondWith(caches.open("atlas-fonts").then(async c=>await c.match(r)||fetch(r).then(res=>{c.put(r,res.clone());return res})));return;}
   // فهرست خوانندهٔ محبوب: اول از حافظه
   if(r.url.includes("shajarian.json?v=")){e.respondWith(caches.open(C).then(async c=>await c.match(r)||fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res})));return;}
   if(r.method!=="GET"||r.url.endsWith(".epub")||new URL(r.url).origin!==location.origin)return;

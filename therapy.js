@@ -243,6 +243,13 @@ const norm=s=>String(s).replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[\u064B
 const HOPE=["امید","بهار","صبح","شادی","مژده","غم مخور","نور","آرام","مهر","لطف"],DARK=["مرگ","گور","کفن","خون","زهر","هلاک","ماتم","بکش","تابوت","خنجر"];
 // امتیاز هم‌حالی: واژه‌های همان حال، به‌اضافهٔ امید؛ منهای تیرگی
 const score=(text,terms)=>{const t=norm(text);return terms.filter(w=>t.includes(w)).length*3+HOPE.filter(w=>t.includes(w)).length-DARK.filter(w=>t.includes(w)).length*4};
+// اول محیط کامل اپ (با کتاب روی گوشی، یا دانلود یک‌بارهٔ آن)؛ پنجرهٔ ساده فقط اگر نشد
+async function openFull(x){const name=x.t.split(" » ")[0];let have=false;
+ try{const L=window.atlasLib;have=(await L.metas()).some(m=>L.key(m.name)===L.key(name))}catch{}
+ if(!have&&!navigator.onLine)return fullPoem(x);
+ const note=have?null:document.createElement("div");
+ if(note){note.textContent="در حال آماده کردن کتاب "+name+" (فقط بار اول)…";note.style.cssText="position:fixed;bottom:90px;inset-inline:16px;z-index:20030;padding:10px;border-radius:12px;background:#1f3a31;color:#fff;text-align:center";document.body.append(note)}
+ try{hide(true);await window.atlasOpenPoet({name},x.u)}catch{show();fullPoem(x)}finally{note?.remove()}}
 // متن کامل را مستقیم از گنجور می‌گیرد؛ نیازی به دانلود کتاب شاعر نیست
 async function fullPoem(x){const o=document.createElement("div"),c=document.createElement("div"),h=document.createElement("b"),body=document.createElement("div"),row=document.createElement("div");
  const b=(t,f)=>{const e=document.createElement("button");e.type="button";e.textContent=t;e.onclick=f;e.style.cssText="flex:1;min-height:44px;border-radius:12px;border:1px solid var(--gold,#b08d57);background:none;color:inherit;font:inherit";return e};
@@ -272,7 +279,7 @@ async function songs(into){const terms=R.filter(r=>D.need?.includes(r[0])).flatM
 function results(){if(!D.poems)return start();const music=el("div");
  const cards=D.poems.slice(0,D.n).map((x,i)=>{const s=glass(""),mark=el("span"),lines=x.v.split("\n");if(x.read)s.style.opacity=".65";
   s.append(el("span","tag",fa(i+1)+" · "+x.m+(x.read?" ✓ خوانده‌شده":"")),el("div","th-v",x.v),el("small","",x.t));
-  s.append(row(btn("متن کامل",async()=>{x.read=1;save();fullPoem(x)}),btn("حدس شعر",()=>window.atlasGamePoem?.(x.t,lines))));
+  s.append(row(btn("متن کامل",async()=>{x.read=1;save();openFull(x)}),btn("حدس شعر",()=>window.atlasGamePoem?.(x.t,lines))));
   const more=el("details");more.append(el("summary","","🎧 پسند، خوانش، موسیقی و همرسانی"));
   more.ontoggle=()=>{if(!more.open||more.dataset.done)return;more.dataset.done=1;
    const f=window.atlasFav?.tools({title:x.t,text:x.v});if(f){[...f.querySelectorAll("button")].find(b=>b.textContent==="حدس شعر")?.remove();more.append(f)}
@@ -285,3 +292,19 @@ function results(){if(!D.poems)return start();const music=el("div");
  songs(music)}
 const back=window.atlasBack;window.atlasBack=()=>box.hidden?!!back?.():(up?up():hide(),true);
 },0));
+
+// آماده‌سازی آفلاین: فقط برای کاربری که هیچ کتابی روی گوشی ندارد
+addEventListener("load",()=>setTimeout(async()=>{try{
+ const L=window.atlasLib;if(!L||!navigator.onLine||localStorage.getItem("atlas_prep_later")||(await L.metas()).length)return;
+ const o=document.createElement("div"),c=document.createElement("div"),t=document.createElement("p");
+ o.dir="rtl";o.style.cssText="position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:16px;background:#0009";
+ c.style.cssText="display:grid;gap:10px;width:min(100%,420px);padding:18px;border-radius:20px;background:var(--bg,#f6f3ec);color:var(--text,#1f1d1a);font:16px/2 Vazirmatn,sans-serif;text-align:center";
+ t.textContent="📥 برای استفاده بدون اینترنت، کتاب‌های حافظ، سعدی و مولانا را یک بار دانلود کنید.";
+ const b=(x,f)=>{const e=document.createElement("button");e.type="button";e.textContent=x;e.onclick=f;e.style.cssText="min-height:46px;border-radius:12px;border:1px solid var(--gold,#b08d57);background:none;color:inherit;font:inherit";return e};
+ const later=()=>{localStorage.setItem("atlas_prep_later","1");o.remove()},close=b("بعداً",later);
+ const go=b("دانلود",async()=>{go.disabled=true;try{const cat=await L.catalog();let n=0;
+   for(const name of["حافظ","سعدی","مولانا"]){t.textContent="در حال دانلود "+name+"…";const item=cat.find(y=>L.key(y.name)===L.key(name));
+     if(!item)continue;if(!(await L.metas()).some(m=>L.key(m.name)===L.key(name)))await L.grab(item);n++}
+   if(n<3)throw 0;t.textContent="✅ آماده شد. حالا شعرها بدون اینترنت هم در دسترس‌اند.";go.remove();close.textContent="بستن";close.onclick=()=>o.remove()}
+  catch{t.textContent="دانلود کامل نشد. اینترنت را بررسی کنید و دوباره بزنید.";go.disabled=false}});
+ c.append(t,go,close);o.append(c);document.body.append(o)}catch{}},2500));
