@@ -75,7 +75,7 @@ async function draw(){
     section(out,"💿 آلبوم‌های استاد شجریان",main.filter(a=>a.cat==="آلبوم").map(a=>albumRow(a)),8);
     section(out,"💿 آلبوم‌های همایون شجریان",main.filter(a=>a.cat==="همایون").map(a=>albumRow(a)),4);
     return}
-  const w=words(text),local=el("div"),rest=el("div");out.append(local,rest);
+  const w=words(text),local=el("div"),rest=el("div"),listen=window.atlasListen?.(text);if(listen)out.append(listen);out.append(local,rest);
   const named=list.filter(a=>has(a.name+" "+singerOf(a),w)).sort((a,b)=>Number(has(b.name,w))-Number(has(a.name,w)));
   section(local,"آلبوم‌ها و برنامه‌ها",named.map(a=>albumRow(a)));
   const tracks=[];

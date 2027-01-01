@@ -169,3 +169,33 @@ ${F} .ax-body [data-send-excerpt],${F} .ax-body [data-send-full]{grid-column:spa
   let wait;new MutationObserver(()=>{clearTimeout(wait);wait=setTimeout(tidy,200)}).observe(document.body,{childList:true,subtree:true});
   tidy();
 });
+
+// پخش آنلاین داخل سایت: بخش باز و بسته‌شوی که در آپارات می‌گردد و همین‌جا پخش می‌کند
+(()=>{
+  const el=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(f)e.onclick=f;if(t==="button")e.type="button";return e};
+  const s=el("style");s.textContent=`.ax-listen{box-sizing:border-box;width:100%;border:1px solid var(--gold,#b08d57);border-radius:14px;padding:4px 10px;margin:8px 0;background:var(--surface,#fffdf9);color:var(--text,#222)}
+.ax-listen>summary{cursor:pointer;min-height:40px;line-height:40px;font-weight:700}.ax-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #8883}.ax-row span{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}
+.ax-listen .ax-row button{flex:none;width:46px!important;min-height:40px;margin:0!important}.ax-listen a{display:block;text-align:center;font-size:13px;padding:6px;color:var(--accent,#2c4a3e)}
+@media(prefers-color-scheme:dark){.ax-listen a{color:var(--gold,#b08d57)}}`;document.head.append(s);
+  const norm=t=>String(t).replace(/[ي]/g,"ی").replace(/ك/g,"ک").replace(/آ/g,"ا").replace(/\u200c/g," ");
+  window.atlasListen=query=>{
+    const d=el("details","ax-listen"),out=el("div");d.append(el("summary","","▶ پخش آنلاین «"+query+"»"),out);
+    let busy=false,done=false;
+    const load=async()=>{if(busy||done)return;busy=true;out.textContent="در حال جست‌وجو…";
+      try{const r=await fetch("https://www.aparat.com/etc/api/videoBySearch/text/"+encodeURIComponent(query)+"/perpage/30");if(!r.ok)throw 0;
+        const all=(await r.json()).videobysearch||[],words=norm(query).split(/\s+/).filter(w=>w.length>1),
+          near=all.filter(v=>words.every(w=>norm(v.title).includes(w))),list=(near.length?near:all).slice(0,10);
+        out.textContent="";done=true;
+        if(!list.length)out.append(el("small","","در آپارات چیزی پیدا نشد."));
+        else if(!near.length)out.append(el("small","","عنوان دقیق پیدا نشد؛ نتایج نزدیک:"));
+        for(const v of list){const row=el("div","ax-row");row.append(el("span","",v.title),el("button","","▶",()=>window.atlasPlay?.(v.title,"https://www.aparat.com/video/video/embed/videohash/"+encodeURIComponent(v.uid)+"/vt/frame",true)));out.append(row)}
+      }catch{out.textContent="جست‌وجو انجام نشد؛ اینترنت را بررسی کنید و دوباره باز کنید."}
+      const g=el("a","","جست‌وجو در گوگل (بیرون از سایت)");g.href="https://www.google.com/search?q="+encodeURIComponent(query+" پخش آنلاین");g.target="_blank";g.rel="noopener noreferrer";out.append(g);busy=false};
+    d.addEventListener("toggle",()=>{if(d.open)load()});return d};
+  // در صفحه‌های آثار شجریان، بالای پیوند یوتیوب
+  const add=()=>{for(const a of document.querySelectorAll('.sj a[href^="https://www.youtube.com/results"]')){
+    const host=a.parentElement.style.display==="flex"?a.parentElement:a;
+    if(host.previousElementSibling?.classList.contains("ax-listen"))continue;
+    host.before(window.atlasListen(new URL(a.href).searchParams.get("search_query")))}};
+  addEventListener("DOMContentLoaded",()=>new MutationObserver(add).observe(document.body,{childList:true,subtree:true}));
+})();
