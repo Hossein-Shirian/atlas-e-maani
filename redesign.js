@@ -30,6 +30,7 @@ body.rd-poet .container>*:not(.site-footer):not(.hero-header):not(#rdBack):not(#
 css.textContent+=`.rd-more-poets{grid-column:1/-1;position:relative;min-height:150px}.rd-more-poets>div{display:grid;gap:8px;opacity:.35;filter:blur(2px);pointer-events:none}
 .rd-veil{position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed var(--gold);border-radius:14px;background:linear-gradient(transparent,var(--bg));color:var(--text);font:14px Vazirmatn,sans-serif;cursor:pointer}
 .rd-veil b{font-size:17px}.rd-veil i{font-size:28px;color:var(--gold);font-style:normal;animation:rdbounce 1.2s infinite}@keyframes rdbounce{50%{transform:translateY(6px)}}`;
+css.textContent+=`.rd-sheet.rd-pop{z-index:10020;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:#0009}.rd-sheet.rd-pop>div{max-width:520px;max-height:82vh;border-radius:20px;border:1px solid var(--gold);align-content:start}.rd-pop details{border:1px solid var(--border);border-radius:12px;padding:8px 12px}`;
 document.head.append(css);
 const face=`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 64c2-18 42-18 44 0z" fill="#2c4a3e"/><circle cx="32" cy="33" r="15" fill="#e8c39e"/><path d="M19 37q13 28 26 0q-13 9-26 0z" fill="#8a7a68"/><path d="M15 29C10 4 54 4 49 29q-17-10-34 0z" fill="#f3ead8" stroke="#b08d57" stroke-width="2"/><g class="rd-eye" fill="#2a2118"><circle cx="26" cy="33" r="2"/><circle cx="38" cy="33" r="2"/></g></svg>`;
 
@@ -43,7 +44,8 @@ const settings=()=>sheet([el("button","","تنظیمات AI",press("openAiSettin
 const music=()=>document.querySelector(".gm-home button")?.click();
 const notes=()=>{let n={};try{n=JSON.parse(localStorage.getItem("atlas_notes"))||{}}catch{}
   const list=Object.values(n).map(x=>{const d=el("details");d.append(el("summary","",x.name),el("p","",x.note));for(const v of x.lines||[])d.append(el("div","",v));return d});
-  sheet([...(list.length?list:[el("p","","هنوز یادداشتی ثبت نشده است.")]),el("button","","بستن")])};
+  sheet([el("strong","","📝 یادداشت‌ها"),...(list.length?list:[el("p","","هنوز یادداشتی ثبت نشده است.")]),el("button","","بستن")]);
+  const o=B.lastElementChild;o.classList.add("rd-pop");o.setAttribute("role","dialog");o.onclick=e=>{if(e.target===o||e.target.closest("button"))o.remove()}};
 const fal=byText("فال حافظ");
 window.atlasNotes=notes;
 const nav=el("nav");nav.id="rdNav";

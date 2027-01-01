@@ -80,14 +80,15 @@ body:not(.rd-personal):not(.rd-search) #rdMore{display:none}#rdPersonal{position
 (()=>{
 const el=(t,x,f)=>{const e=document.createElement(t);if(x)e.textContent=x;if(f){e.type="button";e.onclick=f}return e};
 function sheet(nodes){const o=el("div"),c=el("div");o.className="rd-sheet";o.onclick=e=>{if(e.target===o)o.remove()};c.style.lineHeight="2";c.append(...nodes,el("button","بستن",()=>o.remove()));o.append(c);document.body.append(o)}
-const mail=()=>{const a=el("a","✉️ Gmail: h.shirian@gmail.com");a.href="mailto:h.shirian@gmail.com";a.dir="auto";return a};
+const links=()=>{const w=document.createElement("div");w.className="about-links";
+  for(const[t,v,u]of[["✉️ Gmail","h.shirian@gmail.com","mailto:h.shirian@gmail.com"],["📷 اینستاگرام","hossein_shirian","https://www.instagram.com/hossein_shirian"]]){const a=document.createElement("a"),x=document.createElement("span"),y=document.createElement("span");x.textContent=t;y.textContent=v;a.href=u;a.target="_blank";a.rel="noopener";a.append(x,y);w.append(a)}return w};
 window.atlasAbout=()=>sheet([el("button","📤 ارسال اطلس معانی به دوستان",()=>window.atlasSend()),el("h3","درباره اطلس معانی"),...`اطلس معانی؛ کتابخانه‌ای برای کشف جهان شعر، ادب، موسیقی و اندیشه
 اطلس معانی تلاشی است برای گردآوری، حفظ و فراهم‌آوردن دسترسی آسان به گنجینه‌ای از میراث ادبی، هنری و فکری؛ جایی برای آن‌ها که در واژه‌ها، نغمه‌ها و اندیشه‌ها به دنبال معنایی فراتر از روزمرگی می‌گردند.
 در این مجموعه، شعر فارسی و آثار شاعران بزرگ، در کنار موسیقی و نغمه‌های پیوندخورده با شعر قرار گرفته‌اند. همچنین آثاری از ادبیات عرفانی و فلسفی، کتاب‌ها، حکمت‌ها و سخنان بزرگان، بخشی از جهان گسترده‌ای هستند که اطلس معانی در پی گردآوری و معرفی آن است.
 هدف ما تنها جمع‌آوری آثار نیست؛ بلکه فراهم‌کردن بستری برای جست‌وجو، کشف، مطالعه و شنیدن است؛ بستری که در آن بتوان میان یک بیت شعر، یک قطعه موسیقی، یک کتاب و یک اندیشه پیوند برقرار کرد.
 اطلس معانی، دعوتی است به مکث، تأمل و بازکشف آنچه در میراث فرهنگی و معنوی ما به یادگار مانده است.
 از شعر تا موسیقی، از ادبیات تا عرفان، و از حکمت گذشتگان تا اندیشه‌های ماندگار؛ اینجا تلاشی است برای کنار هم نشاندن جهان‌های گوناگون معنا.
-اطلس معانی؛ گنجینه‌ای برای خواندن، شنیدن و اندیشیدن.`.split("\n").map(t=>el("p",t)),el("strong","سازنده: حسین شیریان"),el("br"),mail(),Object.assign(el("a","📷 اینستاگرام: hossein_shirian"),{href:"https://www.instagram.com/hossein_shirian?dmpr=cXBhZWM0bjAwYm80",target:"_blank",rel:"noopener"})]);
+اطلس معانی؛ گنجینه‌ای برای خواندن، شنیدن و اندیشیدن.`.split("\n").map(t=>el("p",t)),el("strong","سازنده: حسین شیریان"),el("br"),links()]);
 window.atlasDonate=()=>{
   const secret=(label,value,hint)=>{const box=el("div"),out=el("div");out.hidden=true;
     const code=el("p",value);code.dir="ltr";code.style.cssText="word-break:break-all;user-select:all;text-align:center";
@@ -216,3 +217,7 @@ ${F} .ax-body [data-send-excerpt],${F} .ax-body [data-send-full]{grid-column:spa
     host.before(window.atlasListen(new URL(a.href).searchParams.get("search_query")))}};
   addEventListener("DOMContentLoaded",()=>new MutationObserver(add).observe(document.body,{childList:true,subtree:true}));
 })();
+
+// ترتیب ابزارهای زیر شعر: خوانش‌های گنجور، آواز و موسیقی، پادکست‌ها
+document.head.append(Object.assign(document.createElement("style"),{textContent:`.gm-extra{display:flex;flex-direction:column}.gm-extra>.gm-rec{order:1!important}.gm-extra>.gm-link{order:2!important}.gm-extra>.pod{order:3!important}
+.about-links{display:grid;gap:8px;margin-top:10px}.about-links a{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--gold,#b08d57);border-radius:14px;color:inherit;text-decoration:none;font-weight:700}.about-links a span:last-child{direction:ltr;font-weight:400;overflow-wrap:anywhere}`}));
