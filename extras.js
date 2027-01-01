@@ -174,7 +174,7 @@ ${F} .ax-body [data-send-excerpt],${F} .ax-body [data-send-full]{grid-column:spa
     let top=foot.querySelector(":scope>.ax-top");
     if(!top){top=document.createElement("div");top.className="ax-top";foot.insertBefore(top,foot.querySelector(":scope>.gm-extra,:scope>.ax-more"))}
     // دکمهٔ دستیار هوش مصنوعی زیر ابزارهای هر شعر
-    if(!foot.querySelector(":scope>.ai-open")){const ai=document.createElement("button");ai.type="button";ai.className="ai-open";ai.textContent="✨ دستیار هوش مصنوعی";
+    if(!a.querySelector(".ai-open")){const ai=document.createElement("button");ai.type="button";ai.className="ai-open";ai.textContent="✨ دستیار هوش مصنوعی";
       ai.style.cssText="grid-column:1/-1;width:100%;min-height:46px;margin:6px 0;border-radius:12px;border:1px solid var(--gold,#b08d57);background:none;color:inherit;font:inherit;font-weight:700";
       ai.onclick=()=>{const c=ai.closest("article").cloneNode(true);c.querySelectorAll(".verse-num,button").forEach(n=>n.remove());window.atlasAI?.open([...c.querySelectorAll("h2,h3,.card-title,.verse-line")].map(n=>n.textContent.trim()).filter(Boolean).join("\n"))};
       top.after(ai)}
@@ -185,7 +185,7 @@ ${F} .ax-body [data-send-excerpt],${F} .ax-body [data-send-full]{grid-column:spa
       if(window.atlasPodSection&&!extra.querySelector(".pod")){const p=(a.querySelector(".source-meta strong")?.textContent||"").split(/\s*[»·.]\s+/);
         extra.prepend(window.atlasPodSection(()=>p.length>1?p[0]+" "+p.at(-1):p[0]))}
       for(const b of extra.querySelectorAll(":scope>button:not(.gm-link)"))body.append(b)}
-    for(const b of a.querySelectorAll(".atlas-foot>button,.source-row-btns>button"))if(!b.matches("[data-fav],[data-copy],[data-share],.gm-link"))body.append(b);
+    for(const b of a.querySelectorAll(".atlas-foot>button,.source-row-btns>button"))if(!b.matches("[data-fav],[data-copy],[data-share],.gm-link,.ai-open"))body.append(b);
     for(const x of foot.querySelectorAll(":scope>.card-actions,:scope>details.more"))body.append(x);
     for(const b of body.querySelectorAll(":scope>button"))if(/خوانش من|حدس شعر|یادداشت/.test(b.textContent))b.classList.add("ax-3");
   }};

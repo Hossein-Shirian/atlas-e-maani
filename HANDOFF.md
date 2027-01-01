@@ -21,7 +21,7 @@
 - localStorage: atlas_favorites، atlas_hidden_traits، atlas_poets، atlas_notes، atlas_reciters، atlas_musicfav، atlas_fav_singers، atlas_view4، atlas_per، atlas_music_size، atlas_kh_* و داده‌های مخزن
 
 ## هنگام تغییر
-- عدد ?v= فایل تغییرکرده در index.html و نام کش در sw.js (اکنون atlas-v88) بالا برود.
+- عدد ?v= فایل تغییرکرده در index.html و نام کش در sw.js (اکنون atlas-v89) بالا برود.
 - دو بار بستن و باز کردن اپ برای دیدن نسخهٔ تازه.
 
 ## محدودیت‌ها
@@ -48,3 +48,4 @@
 - آفلاین (therapy.js): openFull اول محیط کامل اپ؛ کارت آماده‌سازی فقط وقتی هیچ کتابی دانلود نشده.
 - ai.js: Gemini/DeepSeek/OpenAI (window.atlasAI)، کلیدها در atlas_e_maani_ai_v1.keys و خارج از پشتیبان.
 - AI: رایگان Gemini→Groq→OpenRouter، پولی DeepSeek/OpenAI. دکمهٔ .ai-open زیر ابزارهای شعر.
+- AI: فقط Gemini پیش‌فرض؛ بقیه با تیک (cfg.on)؛ AI+ در cfg.custom.
