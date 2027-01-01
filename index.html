@@ -5849,6 +5849,7 @@ el("ganjoorSearchBtn").onclick = () => searchGanjoor();
   <style>html,body{overflow-x:clip}.settings-menu{min-width:min(265px,calc(100vw - 16px));max-width:calc(100vw - 16px)}</style>
 <script>(()=>{const m=document.getElementById("settingsMenu");if(!m)return;new MutationObserver(()=>{m.style.transform="";if(!m.classList.contains("open"))return;const r=m.getBoundingClientRect(),w=document.documentElement.clientWidth,dx=r.left<8?8-r.left:r.right>w-8?w-8-r.right:0;if(dx)m.style.transform="translateX("+dx+"px)"}).observe(m,{attributes:true,attributeFilter:["class"]})})();</script>
 <script>(()=>{const m=document.getElementById("settingsMenu");if(!m)return;const first=m.querySelector("button"),b=document.createElement("button");b.type="button";b.className=first?first.className:"";b.textContent="مدیریت و حذف مضامین";b.onclick=()=>{m.classList.remove("open");window.atlasTraitManager?.()};m.append(b)})();</script>
-<script src="ai.js?v=6"></script>
+<script src="ai.js?v=8"></script>
+<script src="agnes.js?v=2"></script>
 </body>
 </html>
