@@ -50,3 +50,7 @@
 - AI: رایگان Gemini→Groq→OpenRouter، پولی DeepSeek/OpenAI. دکمهٔ .ai-open زیر ابزارهای شعر.
 - AI: فقط Gemini پیش‌فرض؛ بقیه با تیک (cfg.on)؛ AI+ در cfg.custom.
 - در هر انتشار: شمارهٔ C در sw.js و APP_VERSION در index.html را بالا ببر.
+
+## کتاب‌های epub (مخزن جدا)
+- پوشهٔ epub/ و ساختنش (epub.yml) در مخزن Hossein-Shirian/atlas-epub است.
+- سایت آن‌ها را از ../atlas-epub/epub/ می‌خواند (همان دامنه)؛ GitHub Pages آن مخزن باید روشن بماند.

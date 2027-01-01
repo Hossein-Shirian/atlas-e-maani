@@ -136,17 +136,17 @@ const full=(m,p)=>({...m,poet:{id:realId(p),name:p.name},plainText:m.verses.join
 const give=(m,p)=>{seen.set(m.id,full(m,p));return seen.get(m.id)};
 async function loadPoets(opt){const r=await net(API+"/poets",opt);if(!r.ok)throw Error(r.status);const d=await r.json();localStorage.setItem("atlas_poets",JSON.stringify(d));return d}
 let cat,off=0,more=false,paging=false,only="",facets=new Map(),gen=0,partial=false,progress="",source="",pool=new Map(),drawn=0;
-const catalog=async()=>cat||=await net("epub/list.json").then(r=>r.ok?r.json():undefined).catch(()=>undefined);
+const catalog=async()=>cat||=await net("../atlas-epub/epub/list.json").then(r=>r.ok?r.json():undefined).catch(()=>undefined);
 const hid=n=>-[...key(n)].reduce((h,c)=>(h*31+c.charCodeAt(0))%1e9,7);
 async function grab(c){
-  const r=await net("epub/"+c.file);if(!r.ok)throw Error("دانلود "+c.name+" انجام نشد");
+  const r=await net("../atlas-epub/epub/"+c.file);if(!r.ok)throw Error("دانلود "+c.name+" انجام نشد");
   const p=await parse(await r.blob()),x=meta(p),m=await metas();
   p.id=x.id=m.find(y=>key(y.name)===key(p.name))?.id??match(x,poetList())?.id??-p.poems[0].id;
   await run("p","readwrite",s=>s.put(p));await run("m","readwrite",s=>s.put(x));return x;
 }
 const squash=s=>key(s).replace(/[\s‌]/g,"");let flat;
 const rankOf=n=>{flat||=ORDER.split("|").map(squash);const s=squash(n);let i=flat.indexOf(s);if(i<0){const k=key(n);i=ORDER.split("|").findIndex(r=>k.startsWith(key(r)+" ")||key(r).endsWith(" "+k))}return i<0?1e4:i};
-window.atlasRank=rankOf;window.atlasBio=async file=>{const r=await net("epub/"+file);if(!r.ok)return"";const f=await unzip(await r.blob()),k=Object.keys(f).find(k=>k.endsWith("bio.xhtml"));return k?ent(f[k].replace(/^[\s\S]*?<body[^>]*>/,"").replace(/<h\d[\s\S]*?<\/h\d>/g,"")):""};window.atlasLib={metas,load,grab,catalog,key,refresh:loadPoets};
+window.atlasRank=rankOf;window.atlasBio=async file=>{const r=await net("../atlas-epub/epub/"+file);if(!r.ok)return"";const f=await unzip(await r.blob()),k=Object.keys(f).find(k=>k.endsWith("bio.xhtml"));return k?ent(f[k].replace(/^[\s\S]*?<body[^>]*>/,"").replace(/<h\d[\s\S]*?<\/h\d>/g,"")):""};window.atlasLib={metas,load,grab,catalog,key,refresh:loadPoets};
 window.fetch=async(input,opt)=>{
   const url=String(input?.url||input);
   if(!url.startsWith(API))return net(input,opt);
@@ -255,7 +255,7 @@ addEventListener("DOMContentLoaded",()=>{
   const screen=(t,onBack,list)=>{box.atlasTrail=null;title.textContent=t;back.textContent=onBack?"بازگشت":"بستن";back.onclick=onBack||(()=>document.querySelector(".gm-view")?box.hidden=true:location.reload());find.hidden=all.hidden=msg.hidden=!list;main.textContent="";main.scrollTop=0;box.querySelector(".bar")?.remove()};
   const row=(text,note,click,btn)=>{const r=el("div","","row"),s=el("span",text,"",click);if(note)s.append(el("small",note));r.append(s);if(btn)r.append(btn);main.append(r)};
   const save=async file=>{const p=await parse(file),m=await metas(),x=meta(p);p.id=x.id=m.find(y=>key(y.name)===key(p.name))?.id??match(x,poetList())?.id??-p.poems[0].id;await run("p","readwrite",s=>s.put(p));await run("m","readwrite",s=>s.put(x));};
-  const get=async c=>{const r=await fetch("epub/"+c.file);if(!r.ok)throw Error(r.status);await save(await r.blob())};
+  const get=async c=>{const r=await fetch("../atlas-epub/epub/"+c.file);if(!r.ok)throw Error(r.status);await save(await r.blob())};
   let page=0;
   // کادر جست‌وجوی صفحه‌ی اول، درون بخش کتابخانه
   const sc=document.createElement("style");
@@ -365,7 +365,7 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
   find.oninput=()=>{page=0;home()};window.atlasOpenLib=()=>{direct=false;open.click()};
   window.atlasOpenPoet=async(c,url)=>{const find1=async()=>(await metas()).find(p=>key(p.name)===key(c.name));const p=await find1()||await window.atlasLib.grab(c.file?c:(await catalog()||[]).find(x=>key(x.name)===key(c.name)));direct=true;box.hidden=false;find.hidden=all.hidden=msg.hidden=true;await read(p,url);if(url)box.animate?.([{opacity:0,transform:"translateY(24px)"},{opacity:1,transform:"none"}],{duration:450,easing:"ease-out"})};open.style.display="none";
   open.onclick=async()=>{box.hidden=false;navigator.storage?.persist?.();
-    try{catalog=await(await fetch("epub/list.json")).json();msg.textContent=""}catch{msg.textContent="فهرست دانلود در دسترس نیست."}
+    try{catalog=await(await fetch("../atlas-epub/epub/list.json")).json();msg.textContent=""}catch{msg.textContent="فهرست دانلود در دسترس نیست."}
     loadPoets().catch(()=>{});home()};
   document.head.append(css);document.body.append(box);window.atlasUp(box);(document.querySelector(".hero-toolbar-right")||document.body).append(open);
   const add=[...document.querySelectorAll("button")].find(b=>b!==open&&/ثبت (شعر|متن)/.test(b.textContent));
