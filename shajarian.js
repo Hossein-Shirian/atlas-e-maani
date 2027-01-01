@@ -42,7 +42,8 @@ window.atlasShajarian=async(music,openSinger,favs=[],search,goto)=>{
     const golha=el("button","","🎵 شعر و موسیقی",async()=>{const own=text.split("\n"),verse=t.lines.some(l=>l.join("\n")===text);golha.disabled=true;golha.textContent="⏳ در حال جست‌وجو…";
       await window.atlasMusicVerse?.(q.value.trim(),verse?own:t.lines.flat());golha.disabled=false;golha.textContent="🎵 شعر و موسیقی"});
     const row=el("div");row.style.cssText="display:flex;gap:6px";row.append(atlas,golha,yt);
-    pop.append(q,row,window.atlasFav?.tools(d)||"",window.atlasPoemTools?.("",d.title,text.split("\n"))||"");o.append(pop)};
+    const ai=el("button","","✨ دستیار هوش مصنوعی",()=>window.atlasAI?.open(d.title+"\n"+d.text));ai.className="ai-open";
+    pop.append(q,row,ai,window.atlasFav?.tools(d)||"",window.atlasPoemTools?.("",d.title,text.split("\n"))||"");o.append(pop)};
   view("در حال بارگذاری…",()=>o.remove());
   try{data??=await(await fetch("shajarian.json?v=3")).json();
     const a=goto&&data.find(x=>x.name===goto.album&&(!goto.track||x.tracks.some(t=>t.title===goto.track)));

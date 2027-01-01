@@ -18,7 +18,7 @@ async function call(p,msgs){const a=cfg().keys[p]||{};if(!a.apiKey)throw Error("
 const el=(t,x,f)=>{const e=document.createElement(t);if(x)e.textContent=x;if(f)e.onclick=f;if(t==="button")e.type="button";return e};
 const chips=(onPick)=>{const w=el("div");w.className="ai-chips";const paint=()=>[...w.children].forEach(b=>b.classList.toggle("on",b.dataset.p===cfg().provider));for(const p of cfg().on){const v=P[p],b=el("button",v.n,e=>{e.preventDefault();use(p);document.querySelectorAll(".ai-chips button").forEach(x=>x.classList.toggle("on",x.dataset.p===p));onPick?.(p)});b.dataset.p=p;b.append(Object.assign(document.createElement("small"),{textContent:v.custom?" AI+":v.free?" رایگان":" پولی"}));w.append(b)}paint();return w};
 function open(poem){document.getElementById("aiChat")?.remove();const o=el("div"),c=el("div"),log=el("div"),q=el("textarea"),send=el("button","ارسال"),msgs=[];o.id="aiChat";o.dir="rtl";log.className="ai-log";
- q.rows=6;q.value=(poem?poem+"\n\n":"")+"در مورد مفهوم این شعر توضیح بده.";
+ q.rows=6;q.value=poem?poem+"\n\nدر مورد مفهوم این شعر توضیح بده.":"";q.placeholder="شعر یا پرسش خود را بنویسید…";
  const add=(x,k)=>{const d=el("div",x);d.className=k;log.append(d);log.scrollTop=log.scrollHeight;return d};
  send.onclick=async()=>{const text=q.value.trim();if(!text)return;const p=cfg().provider;send.disabled=true;const wait=add("در حال دریافت پاسخ از "+P[p].n+"…","ai-a");
   try{const t=await ask(p,[...msgs,{role:"user",content:text}]);msgs.push({role:"user",content:text},{role:"assistant",content:t});wait.before(Object.assign(el("div",text),{className:"ai-q"}));wait.textContent=t;wait.append(el("button","📋 کپی",()=>navigator.clipboard.writeText(t)));q.value="";q.rows=2;q.placeholder="پرسش بعدی…"}
@@ -45,4 +45,38 @@ sel.onchange=()=>{show(sel.value);paid(sel.value)};
 $("openAiSettingsBtn").onclick=()=>{redraw();show(cfg().provider);$("aiModal").classList.add("open")};
 $("saveAiBtn").onclick=()=>{const c=cfg();c.provider=sel.value;c.keys[c.provider]={apiKey:$("aiKey").value.trim(),model:$("aiModel").value.trim()};store(c);$("aiModal").classList.remove("open")};
 const s=$("aiSuggestTraitsBtn");s?.before(chips());
+})();
+
+// دکمهٔ دستیار در همهٔ صفحه‌های شعر، و کاشی آن در مخزن شخصی
+(()=>{
+document.head.append(Object.assign(document.createElement("style"),{textContent:`.ai-open{box-sizing:border-box;display:block;width:100%;min-height:46px;margin:8px 0;padding:4px 8px;border-radius:12px;border:1px solid var(--gold,#b08d57);background:none;color:inherit;font:700 14px/1.8 Vazirmatn,sans-serif;text-align:center;cursor:pointer;flex:none}
+#rdPersonal{grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch!important}`}));
+const text=nodes=>[...nodes].map(n=>n.textContent.trim()).filter(Boolean).join("\n");
+const put=(after,get)=>{if(after.nextElementSibling?.classList.contains("ai-open"))return;
+  const b=document.createElement("button");b.type="button";b.className="ai-open";b.textContent="✨ دستیار هوش مصنوعی";
+  b.onclick=e=>{e.preventDefault();e.stopPropagation();window.atlasAI.open(get())};after.after(b)};
+const each=(q,f)=>document.querySelectorAll(q).forEach(f);
+const sync=()=>{
+  // آثار شاعران و پسندها
+  each(".al-poem",p=>{if(p.querySelector(".al-line"))put(p,()=>text(p.querySelectorAll(".al-line")))});
+  // شعر و موسیقی: متن یک‌جا (خط‌های gm-line) یا خط‌به‌خط (gm-poem پشت سر هم)
+  each(".gm-poem",p=>{
+    if(p.querySelector(".gm-line"))return put(p,()=>text(p.querySelectorAll(".gm-line")));
+    if(p.children.length||p.nextElementSibling?.classList.contains("gm-poem")||!p.textContent.trim()||/^(در حال|دریافت|متنی)/.test(p.textContent.trim()))return;
+    put(p,()=>{const l=[p];while(l[0].previousElementSibling?.matches(".gm-poem"))l.unshift(l[0].previousElementSibling);return text(l)})});
+  // فال حافظ
+  each(".fal .sheet",s=>{if(!s.querySelector(":scope>.ai-open")){const end=s.lastElementChild;if(end)put(end,()=>text(s.querySelectorAll(":scope>h3,:scope>div:not([class]):not(:has(*))")))}});
+  // شعردرمانی: بیت‌ها و متن کامل
+  each("#th .th-v",v=>put(v,()=>v.textContent.trim()));
+  each(".ax-fullpoem",v=>{if(!/^در حال/.test(v.textContent))put(v,()=>v.textContent.trim())});
+  // بازی با شعر: فقط نمایش شعر، نه پرسش‌ها
+  each("#gg .paper",p=>put(p,()=>text(p.querySelectorAll(".poem-line"))));
+  // مخزن شخصی
+  const box=document.getElementById("rdTools");
+  if(box&&!document.getElementById("rdAi")){const b=document.createElement("button");b.type="button";b.id="rdAi";b.className="rd-tile";
+    b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4zM12 7.5l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg><span>هوش مصنوعی</span>';
+    b.onclick=()=>window.atlasAI.open("");box.before(b)}
+};
+let wait;new MutationObserver(()=>{if(!wait)wait=setTimeout(()=>{wait=0;sync()},150)}).observe(document.body,{childList:true,subtree:true});
+sync();
 })();

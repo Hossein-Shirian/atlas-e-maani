@@ -255,7 +255,7 @@ async function fullPoem(x){const o=document.createElement("div"),c=document.crea
  const b=(t,f)=>{const e=document.createElement("button");e.type="button";e.textContent=t;e.onclick=f;e.style.cssText="flex:1;min-height:44px;border-radius:12px;border:1px solid var(--gold,#b08d57);background:none;color:inherit;font:inherit";return e};
  o.dir="rtl";o.style.cssText="position:fixed;inset:0;z-index:20020;display:grid;place-items:center;padding:14px;background:#0009";
  c.style.cssText="box-sizing:border-box;width:min(100%,520px);max-height:86vh;overflow:auto;padding:16px;border-radius:20px;background:var(--bg,#f6f3ec);color:var(--text,#1f1d1a);font:17px/2.2 Vazirmatn,serif;text-align:center";
- body.style.whiteSpace="pre-line";row.style.cssText="display:flex;gap:8px;margin-top:12px";h.textContent=x.t;
+ body.className="ax-fullpoem";body.style.whiteSpace="pre-line";row.style.cssText="display:flex;gap:8px;margin-top:12px";h.textContent=x.t;
  const load=async()=>{body.textContent="در حال دریافت شعر…";try{const r=await fetch("https://api.ganjoor.net/api/ganjoor/poem?url="+encodeURIComponent(x.u),{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;const d=await r.json();if(!d.plainText)throw 0;body.textContent=d.plainText}catch{body.textContent="دریافت متن ممکن نشد. اینترنت را بررسی کنید و «دوباره» را بزنید.\n\n"+x.v}};
  row.append(b("بستن",()=>o.remove()),b("دوباره",load));c.append(h,body,row);o.append(c);document.body.append(o);await load()}
 async function fetchPoems(sel){
