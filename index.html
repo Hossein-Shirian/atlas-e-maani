@@ -5662,21 +5662,20 @@ el("ganjoorSearchBtn").onclick = () => searchGanjoor();
       };
 
       /* بررسی نسخه و نمایش نوار به‌روزرسانی در بالای صفحه */
-      const APP_VERSION = "2026.12.30.1";
+      const APP_VERSION = "2027.01.01.1";
       const VERSION_STORAGE_KEY = "atlas_e_maani_version";
       function checkAppUpdate() {
         const banner = el("updateBanner");
         const applyBtn = el("applyUpdateBtn");
         if (!banner || !applyBtn) return;
 
-        const save = () => { try { localStorage.setItem(VERSION_STORAGE_KEY, APP_VERSION); } catch {} };
-        let savedVersion = null;
-        try { savedVersion = localStorage.getItem(VERSION_STORAGE_KEY); } catch {}
-        if (!savedVersion) save();
-        else if (savedVersion !== APP_VERSION) banner.classList.add("show");
-
+        // نوار فقط وقتی می‌آید که روی سرور واقعاً نسخهٔ تازه‌تری باشد
         banner.style.cursor = "pointer";
-        banner.onclick = () => { save(); banner.classList.remove("show"); };
+        banner.onclick = () => location.reload();
+        fetch("index.html?check=" + Date.now(), { cache: "no-store" }).then((r) => r.text()).then((t) => {
+          const v = t.match(/APP_VERSION = "([\d.]+)"/)?.[1];
+          if (v && v > APP_VERSION) banner.classList.add("show");
+        }).catch(() => {});
       }
 
       window.atlasEntry = (id) => [...ganjoorState.entries, ...state.entries].find((x) => x.id === id);
