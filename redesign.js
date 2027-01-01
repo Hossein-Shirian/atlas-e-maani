@@ -9,7 +9,7 @@ const css=el("style");css.textContent=`
 .hero-header .hero-banner{min-height:0!important;padding:8px 10px!important}.hero-header h1{font-size:20px!important;margin:0!important}
 .hero-header .subtitle{font-size:10.5px!important;line-height:1.7!important;margin:0!important}
 .hero-toolbar,#helpBtn,#applyUpdateBtn,.gm-home{display:none!important}
-#rdNav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}#rdNav button{min-width:0;min-height:72px;justify-content:center;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:6px 2px;color:var(--accent);font:700 13px Vazirmatn,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px}
+#rdNav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0}#rdNav button{min-width:0;min-height:72px;text-align:center;line-height:1.5;justify-content:center;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:6px 1px;color:var(--accent);font:700 clamp(9.5px,2.8vw,13px) Vazirmatn,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px}
 @media(prefers-color-scheme:dark){#rdNav button{color:var(--gold)}}
 body.rd-home .container>*:not(.site-footer):not(.hero-header):not(#rdNav):not(#rdHome){display:none!important}
 body:not(.rd-home) #rdHome,body:not(.rd-personal) #rdPersonal,body.rd-home #rdBack,body.lib-search #rdNav,body.lib-search #rdPersonal,body.lib-search #rdBack{display:none!important}

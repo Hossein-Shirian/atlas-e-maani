@@ -63,13 +63,15 @@ body:not(.rd-personal):not(.rd-search) #rdMore{display:none}#rdPersonal{position
     const all=[...p.children],menu=el("div","rd-row");menu.hidden=true;
     all.forEach((b,i)=>{if(i>1)menu.append(b)});
     const tile=(b,t,d)=>{b.className="rd-tile";b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg><span>'+t+'</span>';return b},make=(t,d,f)=>tile(el("button","","",f),t,d);
-    p.append(make("صفحهٔ اصلی","M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6",()=>window.atlasHome()),
-      tile(all[0],"ثبت شعر","M12 5v14M5 12h14"),
-      make("یادداشت‌ها","M5 3h14v18H5zM8 8h8M8 12h8M8 16h5",()=>window.atlasNotes?.()),
+    const box=el("div","rd-row");box.id="rdTools";box.hidden=true;
+    box.append(make("یادداشت‌ها","M5 3h14v18H5zM8 8h8M8 12h8M8 16h5",()=>window.atlasNotes?.()),
       make("خوانش‌های من","M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8",()=>window.atlasMyReads?.()),
       tile(all[1],"ساخت کتاب","M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"),
       make("تنظیمات مخزن","M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4",()=>{menu.hidden=!menu.hidden}),menu);
-    const st=document.createElement("style");st.textContent="body.rd-personal #rdBack{display:none!important}#rdPersonal>.rd-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:84px;margin:0;padding:6px 2px;border-radius:16px;font-size:13px;font-weight:700;text-align:center}.rd-tile svg{width:26px;height:26px;fill:none;stroke:var(--gold,#b08d57);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}";document.head.append(st);
+    p.append(make("صفحهٔ اصلی","M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6",()=>window.atlasHome()),
+      tile(all[0],"ثبت شعر","M12 5v14M5 12h14"),
+      make("ابزار و تنظیمات","M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",()=>{box.hidden=!box.hidden}),box);
+    const st=document.createElement("style");st.textContent="body.rd-personal #rdBack{display:none!important}#rdPersonal .rd-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:84px;margin:0;padding:6px 2px;border-radius:16px;font-size:13px;font-weight:700;text-align:center}.rd-tile svg{width:26px;height:26px;fill:none;stroke:var(--gold,#b08d57);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#rdTools:not([hidden]){display:grid!important;grid-template-columns:1fr 1fr;gap:8px}#rdTools>.rd-row{grid-column:1/-1}#rdTools>.rd-row[hidden]{display:none!important}";document.head.append(st);
     document.body.classList.add("rd-more")},50);
 });
 })();

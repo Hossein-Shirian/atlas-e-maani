@@ -1995,13 +1995,13 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
     <meta name="theme-color" content="#14213d" />
     <script src="crumbs.js?v=3"></script>
     <script src="offline.js?v=38"></script>
-    <script src="extras.js?v=22"></script>
+    <script src="extras.js?v=23"></script>
     <script src="backup.js?v=2"></script>
     <script src="music.js?v=45"></script>
-    <script src="redesign.js?v=17"></script>
+    <script src="redesign.js?v=18"></script>
     <script src="msearch.js?v=2"></script>
     <script src="shajarian.js?v=9"></script>
-    <script src="podcasts.js?v=10"></script>
+    <script src="podcasts.js?v=11"></script>
 <script src="therapy.js?v=9"></script>
 <script src="reader.js?v=59"></script>
 <script src="nav.js?v=10"></script>
@@ -4153,6 +4153,7 @@ body.rd-home .container,body.rd-personal .container{padding-bottom:56px}
             let moreHintHtml = "";
 
             const isGanjoorCard = activeView === "ganjoor";
+            const sepOn = isGanjoorCard || !lines.some((l) => /\/|\s{3}/.test(l));
             const isOpenForActions = isExpanded || !canCollapse;
             const canSelectLines = isOpenForActions;
             const formatVerseLine = (line, i, showSep, forceNum = false) => {
@@ -4170,7 +4171,7 @@ body.rd-home .container,body.rd-personal .container{padding-bottom:56px}
 
             if (isExpanded || !canCollapse) {
               linesHtml = lines
-                .map((line, i) => formatVerseLine(line, i, isGanjoorCard && i % 2 === 1 && i < lines.length - 1, false))
+                .map((line, i) => formatVerseLine(line, i, sepOn && i % 2 === 1 && i < lines.length - 1, false))
                 .join("");
             } else {
               const preview = buildCollapsedPreviewLines(lines, hits);
@@ -4178,7 +4179,7 @@ body.rd-home .container,body.rd-personal .container{padding-bottom:56px}
                 .map((i, idx) => {
                   const prevI = idx > 0 ? preview.indices[idx - 1] : -99;
                   const sameBeytAsPrev = Math.floor(prevI / 2) === Math.floor(i / 2);
-                  return formatVerseLine(lines[i], i, isGanjoorCard && idx < preview.indices.length - 1, !sameBeytAsPrev);
+                  return formatVerseLine(lines[i], i, sepOn && idx < preview.indices.length - 1, !sameBeytAsPrev);
                 })
                 .join("");
               if (preview.hiddenCount > 0) {
@@ -4223,7 +4224,7 @@ body.rd-home .container,body.rd-personal .container{padding-bottom:56px}
             const showCopyShare = true;
 
             return `
-              <article class="card ${isGanjoor ? "ganjoor-result-card" : ""} ${isExpanded ? "is-expanded" : ""}">
+              <article class="card ganjoor-result-card ${isExpanded ? "is-expanded" : ""}">
                 <div class="meta-top">
                   <span class="kind-badge">${escapeHtml(e.kind)}</span>
                   <div style="display:flex;align-items:center;gap:6px">
@@ -4254,7 +4255,7 @@ ${showCopyShare ? `<div class="source-row-btns">
                       </div>` : ""}
                     </div>
                   </div>
-                  ${actionsHtml ? (isGanjoor ? `<div class="card-actions">${actionsHtml}</div>` : `<details class="more"><summary aria-label="گزینه‌های بیشتر">⋯</summary><div class="more-body">${actionsHtml}</div></details>`) : ""}
+                  ${actionsHtml ? (isGanjoor ? `<div class="card-actions">${actionsHtml}</div>` : `<div class="card-actions">${actionsHtml}</div>`) : ""}
                 </div>
               </article>
             `;
