@@ -137,8 +137,15 @@ ${F}>.gm-extra{display:flex!important;flex-direction:column;gap:6px;margin:0!imp
 ${F}>.gm-extra>*{flex:none!important;width:100%!important;margin:0!important}
 ${F}>.ax-more{grid-column:1/-1}
 ${F}>.ax-more>summary{cursor:pointer;padding:8px 2px;font-size:13px;white-space:normal}
-${F}:has(>.gj-link){grid-template-columns:repeat(4,minmax(0,1fr))!important}
-${F}>[data-fav],${F} [data-copy],${F} [data-share],${F}>.gj-link{box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;text-align:center;min-height:46px!important;padding:4px 2px!important;font-size:11px!important;line-height:1.6!important;white-space:normal!important;overflow-wrap:normal!important}
+${F}>.ax-top{grid-column:1/-1;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch;gap:5px;width:100%;min-width:0}
+${F}>.ax-top>*{box-sizing:border-box;flex:1 1 0!important;width:0!important;min-width:0!important;min-height:44px!important;height:auto!important;margin:0!important;display:flex!important;align-items:center;justify-content:center;text-align:center;padding:4px 1px!important;font-size:clamp(10px,3vw,12.5px)!important;line-height:1.5!important;white-space:nowrap!important;overflow:hidden}
+#entriesGrid article.ganjoor-result-card .line-pick-btn{display:none!important}
+#entriesGrid article.ganjoor-result-card .verse-line{max-width:100%;box-sizing:border-box;cursor:pointer}
+#entriesGrid article.ganjoor-result-card .verse-line-text{min-width:0;overflow-wrap:break-word}
+.of .poem{counter-reset:beyt}
+.of .poem p.al-line{position:relative;padding-inline:30px!important}
+.of .poem p.al-line:nth-of-type(odd){counter-increment:beyt}
+.of .poem p.al-line:nth-of-type(odd)::before{content:counter(beyt,persian);position:absolute;inset-inline-start:4px;top:50%;transform:translateY(-50%);font:12px Vazirmatn,sans-serif;opacity:.55}
 ${F} .ax-body{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 ${F} .ax-body>*,${F} .ax-body .card-actions>*{grid-column:1/-1;min-width:0}
 ${F} .ax-body>.ax-3{grid-column:span 2!important;order:-1;min-height:46px!important;font-size:11px!important;padding:4px 2px!important;overflow-wrap:normal!important}
@@ -154,7 +161,9 @@ ${F} .ax-body [data-send-excerpt],${F} .ax-body [data-send-full]{grid-column:spa
     if(!more){more=document.createElement("details");more.className="ax-more";
       const h=document.createElement("summary"),body=document.createElement("div");h.textContent="🎧 خوانش من، یادداشت و ابزارهای دیگر";body.className="ax-body";more.append(h,body);foot.append(more)}
     const body=more.lastElementChild,extra=a.querySelector(".gm-extra");
-    for(const q of ["[data-fav]","[data-copy]","[data-share]"]){const b=a.querySelector(q);if(b&&!b.closest(".source-row-btns"))move(b,foot)}
+    let top=foot.querySelector(":scope>.ax-top");
+    if(!top){top=document.createElement("div");top.className="ax-top";foot.insertBefore(top,foot.querySelector(":scope>.gm-extra,:scope>.ax-more"))}
+    for(const q of [".gj-link","[data-share]","[data-copy]","[data-fav]"]){const b=a.querySelector(q);if(b&&b.parentElement!==top)top.prepend(b)}
     if(extra){
       if(extra.parentElement!==foot)foot.insertBefore(extra,more);
       // پادکست مرتبط، اگر زیر این شعر نبود
@@ -163,7 +172,6 @@ ${F} .ax-body [data-send-excerpt],${F} .ax-body [data-send-full]{grid-column:spa
       for(const b of extra.querySelectorAll(":scope>button:not(.gm-link)"))body.append(b)}
     for(const b of a.querySelectorAll(".atlas-foot>button,.source-row-btns>button"))if(!b.matches("[data-fav],[data-copy],[data-share],.gm-link"))body.append(b);
     for(const x of foot.querySelectorAll(":scope>.card-actions,:scope>details.more"))body.append(x);
-    const gj=a.querySelector(".gj-link");if(gj&&gj.parentElement!==foot)foot.insertBefore(gj,foot.querySelector(":scope>.gm-extra,:scope>.ax-more"));
     for(const b of body.querySelectorAll(":scope>button"))if(/خوانش من|حدس شعر|یادداشت/.test(b.textContent))b.classList.add("ax-3");
   }};
   let wait;new MutationObserver(()=>{clearTimeout(wait);wait=setTimeout(tidy,200)}).observe(document.body,{childList:true,subtree:true});

@@ -1995,7 +1995,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
     <meta name="theme-color" content="#14213d" />
     <script src="crumbs.js?v=3"></script>
     <script src="offline.js?v=37"></script>
-    <script src="extras.js?v=20"></script>
+    <script src="extras.js?v=21"></script>
     <script src="backup.js?v=2"></script>
     <script src="music.js?v=44"></script>
     <script src="redesign.js?v=16"></script>
@@ -4211,7 +4211,7 @@ body.rd-home .container,body.rd-personal .container{padding-bottom:56px}
                 ? `
                   <button type="button" class="small primary" data-send-excerpt="${escapeHtml(e.id)}">ارسال به گزیده‌ها در مخزن شخصی</button>
                   <button type="button" class="small gold" data-send-full="${escapeHtml(e.id)}">ارسال به شعر کامل در مخزن شخصی</button>
-                  ${e.url ? `<a class="small gj-link" href="${escapeHtml(e.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border:1px solid var(--border);border-radius:8px;color:var(--text)">برو به سایت گنجور</a>` : ""}
+                  ${e.url ? `<a class="small gj-link" href="${escapeHtml(e.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border:1px solid var(--border);border-radius:8px;color:var(--text)">گنجور ↗</a>` : ""}
                 `
                 : ""
               : `
@@ -4250,7 +4250,7 @@ body.rd-home .container,body.rd-personal .container{padding-bottom:56px}
                       <button type="button" class="small" data-fav="${escapeHtml(e.id)}">♡ پسند</button>
 ${showCopyShare ? `<div class="source-row-btns">
                         <button type="button" class="small" data-copy="${escapeHtml(e.id)}">کپی</button>
-                        <button type="button" class="small gold" data-share="${escapeHtml(e.id)}">اشتراک‌گذاری</button>
+                        <button type="button" class="small gold" data-share="${escapeHtml(e.id)}">اشتراک</button>
                       </div>` : ""}
                     </div>
                   </div>
@@ -4356,8 +4356,7 @@ ${showCopyShare ? `<div class="source-row-btns">
               const i = Number(pick.dataset.lineIdx);
               const item = entries.find((x) => x.id === id);
               if (!item) return;
-              const { lines } = splitPoemSections(item);
-              const beyt = lines[i].includes("   /   ") ? [i] : [i - (i % 2), i - (i % 2) + 1].filter((n) => n < lines.length);
+              const beyt = [i];
               const set = selectedVersesByEntry.get(id) || new Set();
               const all = beyt.every((n) => set.has(n));
               beyt.forEach((n) => (all ? set.delete(n) : set.add(n)));
@@ -4366,26 +4365,7 @@ ${showCopyShare ? `<div class="source-row-btns">
               paintPicks(id);
               return;
             }
-            // لمس فاصلهٔ بین مصرع‌ها: کل بیت انتخاب (یا برداشته) می‌شود؛ شعر بسته نمی‌شود
-            const area = ev.target.closest(".verse-lines");
-            if (area && box.querySelector("[data-line-select]")) {
-              const rows = [...area.querySelectorAll(".verse-line")];
-              const dist = (r) => { const b = r.getBoundingClientRect(); return Math.max(b.top - ev.clientY, ev.clientY - b.bottom, 0); };
-              const near = rows.indexOf(rows.reduce((x, r) => (dist(r) < dist(x) ? r : x)));
-              // هر دو مصرعِ پشت سر هم یک بیت‌اند؛ اگر هر سطر خودش دو مصرع است («/») فقط همان سطر
-              const whole = /\/|\s{3}/.test(rows[near].querySelector(".verse-line-text").textContent);
-              const from = whole ? near : near - (near % 2), to = whole ? near : from + 1;
-              const picks = rows.slice(from, to + 1).map((r) => r.querySelector("[data-line-select]")).filter(Boolean);
-              if (!picks.length) return;
-              const id = picks[0].dataset.lineSelect;
-              if (!selectedVersesByEntry.has(id)) selectedVersesByEntry.set(id, new Set());
-              const set = selectedVersesByEntry.get(id);
-              const all = picks.every((p) => set.has(Number(p.dataset.lineIdx)));
-              picks.forEach((p) => set[all ? "delete" : "add"](Number(p.dataset.lineIdx)));
-              selectorOpenIds.add(id);
-              paintPicks(id);
-              return;
-            }
+            // لمس فاصلهٔ بین مصرع‌ها کاری نمی‌کند
             if (expandedIds.has(box.dataset.toggleVerse) && ev.target.closest(".verse-lines")) return;
             toggleCardExpand(box.dataset.toggleVerse);
           };
