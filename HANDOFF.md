@@ -12,7 +12,9 @@
 - extras.js: پسند و یادداشت، خوانشگران دلخواه، پشتیبان، دربارهٔ ما، دکمهٔ صفحهٔ اصلی، استایل لمس مصرع
 - shajarian.js و shajarian.json: خوانندهٔ محبوب و آثار شجریان
 - sw.js، manifest.webmanifest، lame.min.js، آیکون‌ها
-- .github/workflows/epub.yml: ساخت epub/ (اجرای دستی؛ منابع دستی را حذف می‌کند)
+- epub.yml و کتاب‌ها: در مخزن atlas-epub (پایین را ببینید)
+- proverbs.js: ضرب‌المثل‌ها (کلید atlas_proverbs)
+- searchhelp.js: پیشنهاد دانلود یا جست‌وجوی آنلاین وقتی نتیجه‌ای نیست (window.atlasOnline)
 - .github/workflows/khosousi.yml: ساخت khosousi.json از کانال یوتیوب khosousii (اجرای دستی)
 - مخزن دوم hossein-shirian.github.io: .nojekyll و .well-known/assetlinks.json
 
@@ -54,3 +56,9 @@
 ## کتاب‌های epub (مخزن جدا)
 - پوشهٔ epub/ و ساختنش (epub.yml) در مخزن Hossein-Shirian/atlas-epub است.
 - سایت آن‌ها را از ../atlas-epub/epub/ می‌خواند (همان دامنه)؛ GitHub Pages آن مخزن باید روشن بماند.
+
+## جابه‌جایی epubها (۱۴۰۵/۱۰/۱۲)
+- علت: ZIP مخزن اصلی حدود ۱۰۰ مگابایت بود.
+- مخزن atlas-epub: پوشهٔ epub/ (با list.json)، epub.yml (get-epubs: دانلود دوباره از epub.ganjoor.net و بازنویسی list.json)، copy-epub.yml (فقط برای انتقال یک‌باره بود؛ دیگر اجرا نشود).
+- مسیر در offline.js: ../atlas-epub/epub/ . در اجرای محلی باید پوشهٔ atlas-epub کنار پوشهٔ سایت باشد.
+- راهنمای کوچ: MIGRATION.md

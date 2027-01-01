@@ -56,14 +56,14 @@ function draw(){const d=read(K),[ty,folder,id]=path;box.replaceChildren();box.sc
  if(id)return editor(d);
  const head=el("header");head.append(btn(ty?"›":"✕",up,"icon"),el("h2",folder||ty||"دفتر کار من"));box.append(head,crumb(ty,folder));
  if(!ty){box.append(div("row top",btn("➕ پروژه",()=>askName("نام پروژه","",(n,e)=>{const s=read(K);if(types(s).includes(n))return note("این نام هست.");s["y:"+n]={e};save(s);go([n])},true),"on"),btn("💾 پشتیبان",backup)),
-  div("cards grid",...types(d).map(t=>card$(ICON[eng(d,t)]+"\n"+t,()=>go([t]),()=>projectMenu(t)))),btn("🗑 سطل بازیافت",trash,"quiet"));return}
+  div("cards grid",...types(d).map(t=>card$(ICON[eng(d,t)]+"\n"+t,()=>go([t]),()=>projectMenu(t)))),btn("📜 ضرب‌المثل‌ها",()=>window.atlasProverbs()),btn("🗑 سطل بازیافت",trash,"quiet"));return}
  const E=eng(d,ty),view=localStorage.getItem(VIEW)||"list",mine=live(d).filter(x=>x.ty===ty&&x.f===(folder||"")).reverse();
  const add=()=>{const nid="n:"+Date.now(),s=read(K);s[nid]={ty,f:folder||"",title:eng(s,ty)===1?"خوانش صوتی":"",body:"",html:1};save(s);go([ty,folder||"",nid])};
  head.append(btn(view==="list"?"▦":"☰",()=>{localStorage.setItem(VIEW,view==="list"?"grid":"list");draw()},"icon"));
  box.append(div("row top",btn(E===1?"➕ خوانش صوتی":"➕ برگه",add,"on"),...(folder?[]:[btn("📁 پوشهٔ تازه",()=>askName("نام پوشه","",n=>{const s=read(K);s["s:"+ty+"|"+n]={};save(s);draw()}))])));
  const list=div("cards "+view);if(!folder)list.append(...folders(d,ty).map(f=>card$("📁 "+f,()=>go([ty,f]),()=>folderMenu(ty,f))));
  if(E===2&&mine.length){const al=div("album",...mine.map(x=>{const c=paintCard(x);c.onclick=()=>go([ty,folder||"",x.id]);return c}));box.append(al)}
- else list.append(...mine.map(x=>{const w=card$(x.title||plain(x.body).slice(0,40)||"بی‌عنوان",()=>go([ty,folder||"",x.id]));if(E===1){w.style.cssText="display:flex;gap:6px";const p=btn("▶",()=>play(x.id,p),"on");w.append(p)}return w}));
+ else list.append(...mine.map(x=>{const w=card$(x.title||plain(x.body).slice(0,40)||"بی‌عنوان",()=>go([ty,folder||"",x.id]));if(E===1){w.style.cssText="display:flex;gap:6px";const p=btn("▶",()=>window.atlasMyVoice?.("desk:"+x.id,x.title||ty,plain(x.body).split("\n").filter(s=>s.trim())),"on");w.append(p)}return w}));
  box.append(list);if(!list.children.length&&!mine.length)box.append(el("p","اینجا هنوز خالی است.","quiet"))}
 
 const crumb=(ty,folder,leaf)=>{const parts=[["دفتر کار من",[]],...(ty?[[ty,[ty]]]:[]),...(folder?[[folder,[ty,folder]]]:[]),...(leaf?[[leaf]]:[])],n=div("path");parts.forEach(([t,p],i)=>{if(i)n.append("/");n.append(el("span",t,p&&i<parts.length-1?()=>go(p):null))});return n};

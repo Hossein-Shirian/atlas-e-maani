@@ -161,8 +161,8 @@ window.fetch=async(input,opt)=>{
   if(id)return seen.has(+id)?json(seen.get(+id)):net(input,opt);
   if(path!=="/poems/search"&&path!=="/poem/random")return net(input,opt);
   const pid=q.get("poetId"),any=!pid||pid==="0";
-  let mine=any?local:local.filter(p=>[realId(p),p.id,hid(p.name)].map(String).includes(pid));
-  if(!mine.length&&!any){
+  let mine=window.atlasOnline?[]:any?local:local.filter(p=>[realId(p),p.id,hid(p.name)].map(String).includes(pid));
+  if(!mine.length&&!any&&!window.atlasOnline){
     const list=poetList(),c=(await catalog()||[]).find(c=>String(hid(c.name))===pid||String(match(c,list)?.id)===pid);
     if(c&&(+pid<0||!navigator.onLine))mine=[await grab(c)];
   }
@@ -293,6 +293,7 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
       const show=async()=>{if(p)return read(p);msg.hidden=false;msg.textContent="ابتدا «دانلود» را بزنید."};face.onclick=show;
       card.append(face,el("span",c.name,"lib-name",show));
       if(!p){const b=el("button","⬇ دانلود","",async()=>{b.disabled=true;b.textContent="…";try{await get(c);home()}catch{b.disabled=false;b.textContent="⬇ دوباره"}});card.append(b)}
+      else card.append(el("button","🗑 حذف","",async()=>{if(!confirm("کتاب «"+c.name+"» از گوشی حذف شود؟ بعداً می‌توانید دوباره دانلودش کنید."))return;await del(p.id);home()}));
       grid.append(card)}
     const nav=el("div","","lib-nav"),go=d=>()=>{page+=d;home();main.scrollTop=0};
     const prev=el("button","قبلی","",go(-1)),next=el("button","بعدی","",go(1));prev.disabled=!page;next.disabled=page>=last;
