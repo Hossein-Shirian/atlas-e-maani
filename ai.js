@@ -52,13 +52,13 @@ const s=$("aiSuggestTraitsBtn");s?.before(chips());
 document.head.append(Object.assign(document.createElement("style"),{textContent:`.ai-open{box-sizing:border-box;display:block;width:100%;min-height:46px;margin:8px 0;padding:4px 8px;border-radius:12px;border:1px solid var(--gold,#b08d57);background:none;color:inherit;font:700 14px/1.8 Vazirmatn,sans-serif;text-align:center;cursor:pointer;flex:none}
 #rdPersonal{grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch!important}`}));
 const text=nodes=>[...nodes].map(n=>n.textContent.trim()).filter(Boolean).join("\n");
-const put=(after,get)=>{if(after.nextElementSibling?.classList.contains("ai-open"))return;
+const put=(after,get,inside)=>{if(after.atlasAiBtn?.isConnected||after.nextElementSibling?.classList.contains("ai-open"))return;
   const b=document.createElement("button");b.type="button";b.className="ai-open";b.textContent="✨ دستیار هوش مصنوعی";
-  b.onclick=e=>{e.preventDefault();e.stopPropagation();window.atlasAI.open(get())};after.after(b)};
+  b.onclick=e=>{e.preventDefault();e.stopPropagation();window.atlasAI.open(get())};after.atlasAiBtn=b;if(inside)after.append(b);else after.after(b)};
 const each=(q,f)=>document.querySelectorAll(q).forEach(f);
 const sync=()=>{
   // آثار شاعران و پسندها
-  each(".al-poem",p=>{if(p.querySelector(".al-line"))put(p,()=>text(p.querySelectorAll(".al-line")))});
+  each(".al-poem",p=>{if(p.querySelector(".al-line"))put(p,()=>text(p.querySelectorAll(".al-line")),true)});
   // شعر و موسیقی: متن یک‌جا (خط‌های gm-line) یا خط‌به‌خط (gm-poem پشت سر هم)
   each(".gm-poem",p=>{
     if(p.querySelector(".gm-line"))return put(p,()=>text(p.querySelectorAll(".gm-line")));
