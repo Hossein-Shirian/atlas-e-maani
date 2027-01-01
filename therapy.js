@@ -243,10 +243,18 @@ const norm=s=>String(s).replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[\u064B
 const HOPE=["امید","بهار","صبح","شادی","مژده","غم مخور","نور","آرام","مهر","لطف"],DARK=["مرگ","گور","کفن","خون","زهر","هلاک","ماتم","بکش","تابوت","خنجر"];
 // امتیاز هم‌حالی: واژه‌های همان حال، به‌اضافهٔ امید؛ منهای تیرگی
 const score=(text,terms)=>{const t=norm(text);return terms.filter(w=>t.includes(w)).length*3+HOPE.filter(w=>t.includes(w)).length-DARK.filter(w=>t.includes(w)).length*4};
+// متن کامل را مستقیم از گنجور می‌گیرد؛ نیازی به دانلود کتاب شاعر نیست
+async function fullPoem(x){const o=document.createElement("div"),c=document.createElement("div"),h=document.createElement("b"),body=document.createElement("div"),row=document.createElement("div");
+ const b=(t,f)=>{const e=document.createElement("button");e.type="button";e.textContent=t;e.onclick=f;e.style.cssText="flex:1;min-height:44px;border-radius:12px;border:1px solid var(--gold,#b08d57);background:none;color:inherit;font:inherit";return e};
+ o.dir="rtl";o.style.cssText="position:fixed;inset:0;z-index:20020;display:grid;place-items:center;padding:14px;background:#0009";
+ c.style.cssText="box-sizing:border-box;width:min(100%,520px);max-height:86vh;overflow:auto;padding:16px;border-radius:20px;background:var(--bg,#f6f3ec);color:var(--text,#1f1d1a);font:17px/2.2 Vazirmatn,serif;text-align:center";
+ body.style.whiteSpace="pre-line";row.style.cssText="display:flex;gap:8px;margin-top:12px";h.textContent=x.t;
+ const load=async()=>{body.textContent="در حال دریافت شعر…";try{const r=await fetch("https://api.ganjoor.net/api/ganjoor/poem?url="+encodeURIComponent(x.u),{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;const d=await r.json();if(!d.plainText)throw 0;body.textContent=d.plainText}catch{body.textContent="دریافت متن ممکن نشد. اینترنت را بررسی کنید و «دوباره» را بزنید.\n\n"+x.v}};
+ row.append(b("بستن",()=>o.remove()),b("دوباره",load));c.append(h,body,row);o.append(c);document.body.append(o);await load()}
 async function fetchPoems(sel){
  screen("در جست‌وجوی شعرهای هم‌حال…",start,glass("hint",el("b","","🔎 چگونه انتخاب می‌شود؟"),el("span","","برای هر حال چند کلیدواژه در حافظ، سعدی و مولانا جست‌وجو می‌شود؛ بیت‌های امیدبخش‌تر بالا می‌آیند و بیت‌های تیره کنار می‌روند.")));
  const me=box.firstChild;
- const lists=await Promise.all(sel.map(async r=>{const terms=r[2].split("|"),got=await Promise.all(terms.flatMap(term=>[2,7,5].map(async id=>{try{const res=await fetch(`https://api.ganjoor.net/api/ganjoor/poems/search?pageNumber=1&pageSize=8&poetId=${id}&term=${encodeURIComponent(term)}`);return(await res.json()).map(x=>{const l=x.plainText.split(/\r?\n/).filter(Boolean);let i=Math.max(0,l.findIndex(v=>v.includes(term)));i-=i%2;const v=l.slice(i,i+2).join("\n");return{m:r[0],u:x.fullUrl,t:x.fullTitle,v,q:score(v,terms)}})}catch{return[]}})));
+ const lists=await Promise.all(sel.map(async r=>{const all=r[2].split("|"),terms=all.slice(0,3),got=await Promise.all(terms.flatMap(term=>[2,7,5].map(async id=>{try{const res=await fetch(`https://api.ganjoor.net/api/ganjoor/poems/search?pageNumber=1&pageSize=8&poetId=${id}&term=${encodeURIComponent(term)}`,{signal:AbortSignal.timeout(7000)});return(await res.json()).map(x=>{const l=x.plainText.split(/\r?\n/).filter(Boolean);let i=Math.max(0,l.findIndex(v=>v.includes(term)));i-=i%2;const v=l.slice(i,i+2).join("\n");return{m:r[0],u:x.fullUrl,t:x.fullTitle,v,q:score(v,terms)}})}catch{return[]}})));
   return[...Array(8).keys()].flatMap(i=>got.map(g=>g[i]).filter(Boolean)).filter(x=>x.q>=0).sort((a,b)=>b.q-a.q)}));
  if(box.firstChild!==me||box.hidden)return;
  // به ترتیب اولویت: حال اول دو سهم، بقیه یک سهم
@@ -264,7 +272,7 @@ async function songs(into){const terms=R.filter(r=>D.need?.includes(r[0])).flatM
 function results(){if(!D.poems)return start();const music=el("div");
  const cards=D.poems.slice(0,D.n).map((x,i)=>{const s=glass(""),mark=el("span"),lines=x.v.split("\n");if(x.read)s.style.opacity=".65";
   s.append(el("span","tag",fa(i+1)+" · "+x.m+(x.read?" ✓ خوانده‌شده":"")),el("div","th-v",x.v),el("small","",x.t));
-  s.append(row(btn("متن کامل",async()=>{x.read=1;save();hide(true);try{await window.atlasOpenPoet({name:x.t.split(" » ")[0]},x.u)}catch{show();alert("باز کردن شعر ممکن نشد.")}}),btn("حدس شعر",()=>window.atlasGamePoem?.(x.t,lines))));
+  s.append(row(btn("متن کامل",async()=>{x.read=1;save();fullPoem(x)}),btn("حدس شعر",()=>window.atlasGamePoem?.(x.t,lines))));
   const more=el("details");more.append(el("summary","","🎧 پسند، خوانش، موسیقی و همرسانی"));
   more.ontoggle=()=>{if(!more.open||more.dataset.done)return;more.dataset.done=1;
    const f=window.atlasFav?.tools({title:x.t,text:x.v});if(f){[...f.querySelectorAll("button")].find(b=>b.textContent==="حدس شعر")?.remove();more.append(f)}
