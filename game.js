@@ -26,8 +26,9 @@ const start=()=>{stack=[start];const q=el("input");q.placeholder="واژه یا 
   try{local.push(...(await api("poems/search?PageNumber=1&PageSize=30&term="+encodeURIComponent(q.value.trim()))).map(x=>[x.fullTitle,split(x.plainText),x.fullUrl]))}catch{if(!local.length)return fail()}
   list("کدام شعر؟",[...new Map(local.map(x=>[x[0],x])).values()])};
  const raw=read("atlas_e_maani_entries_v2"),mine=(Array.isArray(raw)?raw:raw?.entries||[]).filter(e=>e?.text).map(e=>[[e.source,e.edition].filter(Boolean).join(" » ")||String(e.text).slice(0,30),split(e.text)]);
- screen("حدس شعر",q,el("button","","جست‌وجو",find),el("br"),el("button","","↺ شعرهای قبلی",()=>list("شعرهای قبلی",read(PREV)||[])),el("button","","♡ علاقه‌مندی‌ها",()=>list("علاقه‌مندی‌ها",(window.atlasFav?.all()||[]).map(f=>[f.title,split(f.text)]))),el("button","","🗂 مخزن شخصی",()=>list("مخزن شخصی",mine)),el("p","","یا شاعر را انتخاب کن:"),poetPicker())};
+ screen("حدس شعر",row("gs",q,el("button","","جست‌وجو",find)),row("gc",el("button","","↺\nشعرهای قبلی",()=>list("شعرهای قبلی",read(PREV)||[])),el("button","","♡\nپسندها",()=>list("پسندها",(window.atlasFav?.all()||[]).map(f=>[f.title,split(f.text)]))),el("button","","🗂\nمخزن شخصی",()=>list("مخزن شخصی",mine))),el("p","","یا شاعر را انتخاب کن:"),poetPicker())};
 const urls={};
+const row=(c,...k)=>{const d=el("div",c);d.append(...k);return d};
 const tools=(title,l)=>{const w=el("div","tools"),url=urls[title]||"",d={title,text:l.join("\n")};
  const f=window.atlasFav?.tools(d);if(f){[...f.querySelectorAll("button")].find(b=>b.textContent==="حدس شعر")?.remove();w.append(f)}
  const r=window.atlasPoemTools?.(url,title,l);if(r)w.append(r);
@@ -49,7 +50,7 @@ const poet=async name=>{stack.push(()=>poet(name));screen(name,el("p","","در �
   screen(name,el("button","","🎲 شعر تصادفی",async()=>{try{const r=await api("poem/random?poetId="+x.id);urls[r.fullTitle]=r.fullUrl;view(r.fullTitle,split(r.plainText))}catch{fail()}}),el("p",""," یا جست‌وجو:"),q,el("button","","جست‌وجو",async()=>{if(!q.value.trim())return;try{list("کدام شعر؟",(await api("poems/search?pageNumber=1&pageSize=20&poetId="+x.id+"&term="+encodeURIComponent(q.value.trim()))).map(r=>[r.fullTitle,split(r.plainText),r.fullUrl]))}catch{fail()}}))}catch{fail()}};
 const PREV="atlas_game_poems";
 const view=(title,l)=>{try{localStorage.setItem(PREV,JSON.stringify([[title,l,urls[title]],...(read(PREV)||[]).filter(p=>p[0]!==title||p[1].join()!==l.join())].slice(0,100)))}catch{}
- stack.push(()=>view(title,l));screen(title,el("p","","چه چیزی حذف شود؟"),...["مصرع‌های اول","مصرع‌های دوم","بخشی از کلمات","تصادفی (اول یا دوم)"].map((t,m)=>el("button","",t,()=>play(title,l,m))),lines(l),tools(title,l))};
+ stack.push(()=>view(title,l));screen(title,el("p","","چه چیزی حذف شود؟"),row("gm2",...["مصرع‌های اول","مصرع‌های دوم","بخشی از کلمات","تصادفی (اول یا دوم)"].map((t,m)=>el("button","",t,()=>play(title,l,m)))),lines(l),tools(title,l))};
 const play=(title,all,m)=>{stack.push(()=>play(title,all,m));let left=0,pick=0;const done=el("h3");done.style.textAlign="center";
  const words=all.join(" ").split(/\s+/),body=el("div");let couplet;
  all.forEach((line,i)=>{if(i%2===0){couplet=el("div","c");body.append(couplet);pick=Math.random()*2|0}

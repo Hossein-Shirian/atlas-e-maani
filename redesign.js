@@ -44,9 +44,10 @@ const music=()=>document.querySelector(".gm-home button")?.click();
 const notes=()=>{let n={};try{n=JSON.parse(localStorage.getItem("atlas_notes"))||{}}catch{}
   const list=Object.values(n).map(x=>{const d=el("details");d.append(el("summary","",x.name),el("p","",x.note));for(const v of x.lines||[])d.append(el("div","",v));return d});
   sheet([...(list.length?list:[el("p","","هنوز یادداشتی ثبت نشده است.")]),el("button","","بستن")])};
+window.atlasNotes=notes;
 const fal=byText("فال حافظ");
 const nav=el("nav");nav.id="rdNav";
-for(const[t,d,f]of[["تنظیمات","M4 7h16M4 12h16M4 17h16",settings],["مخزن شخصی","M4 8h16v12H4zM3 4h18v4H3zM10 12h4",()=>mode("personal")],["شعر و موسیقی","M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0",music],["علاقه‌مندی","M12 20S3 15 3 9c0-5 7-6 9-2 2-4 9-3 9 2 0 6-9 11-9 11z",()=>window.atlasFav.list()],["یادداشت","M5 3h14v18H5zM8 8h8M8 12h8M8 16h5",notes],["سرگرمی","M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5",()=>window.atlasFun?.(()=>fal?.click())]]){
+for(const[t,d,f]of[["تنظیمات","M4 7h16M4 12h16M4 17h16",settings],["مخزن شخصی","M4 8h16v12H4zM3 4h18v4H3zM10 12h4",()=>mode("personal")],["شعر و موسیقی","M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0",music],["پسندها","M12 20S3 15 3 9c0-5 7-6 9-2 2-4 9-3 9 2 0 6-9 11-9 11z",()=>window.atlasFav.list()],["سرگرمی","M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5",()=>window.atlasFun?.(()=>fal?.click())]]){
   const b=el("button","","",f);b.innerHTML=svg(d)+`<span>${t}</span>`;nav.append(b)}
 
 const back=el("button","","→ صفحهٔ اصلی",()=>cur&&B.classList.contains("rd-search")?showPoet():goHome());back.id="rdBack";window.atlasHome=()=>{cur=null;goHome()};
@@ -74,7 +75,7 @@ function openPoet(c,face_,id){
   const card=(t,d,f)=>{const b=el("button","","",f);b.innerHTML=svg(d)+"<span>"+t+"</span>";grid.append(b)};
   card("آثار","M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM15 3v4h4M9 12h6M9 16h4",async()=>{try{await window.atlasOpenPoet(c)}catch{alert("برای دریافت آثار به اینترنت نیاز است.")}});
   card("جست‌وجو","M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13M15.500 15.500L20 20M8 10.500a2.500 2.500 0 0 1 2.500-2.500",poetSearch);
-  card("علاقه‌مندی‌ها","M12 20c-5-3.500-8-6.800-8-10.500a4.300 4.300 0 0 1 8-2.200 4.300 4.300 0 0 1 8 2.200c0 3.700-3 7-8 10.500z",()=>saved("علاقه‌مندی‌ها",(window.atlasFav.all()||[]).filter(f=>f.title.includes(c.name)).map(f=>({name:f.title,lines:f.text.split("\n")}))));
+  card("پسندها","M12 20c-5-3.500-8-6.800-8-10.500a4.300 4.300 0 0 1 8-2.200 4.300 4.300 0 0 1 8 2.200c0 3.700-3 7-8 10.500z",()=>saved("پسندها",(window.atlasFav.all()||[]).filter(f=>f.title.includes(c.name)).map(f=>({name:f.title,lines:f.text.split("\n")}))));
   card("یادداشت‌ها","M4 20c1-6 6-14 16-16-1 8-6 13-12 13M4 20l9-10",()=>saved("یادداشت‌ها",mine()));
   const more=el("button","al-media","",()=>window.atlasPoetMore?.(c.name));
   more.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg><span>محتوای صوتی و تصویری</span>';top.append(more);

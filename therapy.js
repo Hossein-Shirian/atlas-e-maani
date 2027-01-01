@@ -265,7 +265,7 @@ function results(){if(!D.poems)return start();const music=el("div");
  const cards=D.poems.slice(0,D.n).map((x,i)=>{const s=glass(""),mark=el("span"),lines=x.v.split("\n");if(x.read)s.style.opacity=".65";
   s.append(el("span","tag",fa(i+1)+" · "+x.m+(x.read?" ✓ خوانده‌شده":"")),el("div","th-v",x.v),el("small","",x.t));
   s.append(row(btn("متن کامل",async()=>{x.read=1;save();hide(true);try{await window.atlasOpenPoet({name:x.t.split(" » ")[0]},x.u)}catch{show();alert("باز کردن شعر ممکن نشد.")}}),btn("حدس شعر",()=>window.atlasGamePoem?.(x.t,lines))));
-  const more=el("details");more.append(el("summary","","🎧 پسند، خوانش، موسیقی و اشتراک"));
+  const more=el("details");more.append(el("summary","","🎧 پسند، خوانش، موسیقی و همرسانی"));
   more.ontoggle=()=>{if(!more.open||more.dataset.done)return;more.dataset.done=1;
    const f=window.atlasFav?.tools({title:x.t,text:x.v});if(f){[...f.querySelectorAll("button")].find(b=>b.textContent==="حدس شعر")?.remove();more.append(f)}
    const t=window.atlasPoemTools?.(x.u,x.t,lines);if(t)more.append(t)};

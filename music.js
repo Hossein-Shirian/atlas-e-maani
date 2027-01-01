@@ -168,7 +168,7 @@
     mini.lastChild.setAttribute("aria-label","توقف پخش");
     box.append(mini,head);
     size(false);
-    // ابتدای body تا پنجره‌های ثبت و اشتراک روی آن دیده شوند
+    // ابتدای body تا پنجره‌های ثبت و همرسانی روی آن دیده شوند
     document.body.prepend(box);
     return box;
   }
@@ -1034,7 +1034,7 @@ body.has-mini{padding-bottom:74px}body.has-mini .gm-up,body.has-mini [aria-label
 .gm-poem{text-align:center;font-family:'Noto Naskh Arabic',serif;line-height:2.2}`));
     const b=el("button","","🎵 شعر و موسیقی",()=>open());b.type="button";b.style.fontWeight="700";
     (document.querySelector(".hero-toolbar-right")||document.body).append(b);
-        const fav=[...document.querySelectorAll("button")].find(x=>x.textContent.includes("علاقه‌مندی"));
+        const fav=[...document.querySelectorAll("button")].find(x=>x.textContent.includes("پسندها"));
     const mine=el("button","","🎧 خوانش‌های من",myList);mine.type="button";const top=document.querySelector(".hero-toolbar-right"),ref=top?.querySelector("button");
     if(top){const g=el("div","gm-home");for(const x of[b,mine]){x.className=ref?.className||"";x.style.fontWeight="700";g.append(x)}(top.closest(".hero-toolbar")||top).after(g)}else b.after(mine);
   });

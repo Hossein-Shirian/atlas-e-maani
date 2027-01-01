@@ -62,7 +62,7 @@
   const list=()=>{
     const box=document.createElement("div");box.className="atlas-favs al-fav";box.style.cssText="position:fixed;inset:0;z-index:9998;overflow:auto;direction:rtl;padding:14px;background:var(--bg,#f6f3ec);color:var(--text,#1f1d1a)";
     const opened=new Set();
-    const draw=()=>{const up=box.querySelector(":scope>.al-up");box.textContent="";if(up)box.append(up);const x=document.createElement("button");x.className="small";x.textContent="بستن";x.onclick=()=>box.remove();const h=document.createElement("h2");h.textContent="♥ علاقه‌مندی‌ها";box.append(x,h);
+    const draw=()=>{const up=box.querySelector(":scope>.al-up");box.textContent="";if(up)box.append(up);const x=document.createElement("button");x.className="small";x.textContent="بستن";x.onclick=()=>box.remove();const h=document.createElement("h2");h.textContent="♥ پسندها";box.append(x,h);
       const all=read();if(!all.length)box.append("هنوز چیزی پسند نکرده‌اید.");
       const author=f=>{const p=f.title.split(/ [·»] /);return p[0]==="فال حافظ"?"حافظ":p[0]||"سایر"},groups=new Map();
       for(const f of all){const a=author(f);if(!groups.has(a))groups.set(a,[]);groups.get(a).push(f)}
@@ -369,7 +369,7 @@ body.lib-search .hero-header,body.lib-search footer{display:none!important}body.
     loadPoets().catch(()=>{});home()};
   document.head.append(css);document.body.append(box);window.atlasUp(box);(document.querySelector(".hero-toolbar-right")||document.body).append(open);
   const add=[...document.querySelectorAll("button")].find(b=>b!==open&&/ثبت (شعر|متن)/.test(b.textContent));
-  const favBtn=el("button","♥ علاقه‌مندی‌ها","",()=>window.atlasFav.list());
+  const favBtn=el("button","♥ پسندها","",()=>window.atlasFav.list());
   if(add){open.textContent="+ محتوای آفلاین";const group=el("div");group.style.cssText="display:inline-flex;align-items:stretch;max-width:100%;border:1px solid var(--border,#dfd7c8);border-radius:12px;overflow:hidden;background:var(--surface-2,#efeae0)";
     add.before(group);group.append(add,open,favBtn);
     for(const[i,b]of[add,open,favBtn].entries()){b.className="";b.style.cssText="margin:0;border:0;border-radius:0;box-shadow:none;background:var(--surface-2,#efeae0);color:var(--text,#1f1d1a);font:inherit;font-size:14px;font-weight:700;padding:10px;white-space:nowrap";if(i)b.style.borderInlineStart="1px solid var(--border,#dfd7c8)"}

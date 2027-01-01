@@ -1,4 +1,4 @@
-// علاقه‌مندی‌های موسیقی و خوانشگران، پشتیبان تنظیمات و مرتب‌سازی ظاهر
+// پسندهای موسیقی و خوانشگران، پشتیبان تنظیمات و مرتب‌سازی ظاهر
 (()=>{
 const $=id=>document.getElementById(id),el=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(f)e.onclick=f;if(t==="button")e.type="button";return e};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
@@ -14,12 +14,12 @@ window.atlasMusicBar=item=>{const row=el("div","rd-row"),all=()=>read(M,{}),id=i
   const paint=()=>like.textContent=all()[id]?.liked?"♥ پسندیدم":"♡ پسندیدن";paint();
   row.append(like,el("button","","📝 یادداشت",()=>{note.hidden=!note.hidden}),note);return row};
 function favs(){const o=el("div","rd-sheet"),c=el("div"),list=Object.values(read(M,{}));o.style.zIndex=10001;o.onclick=e=>{if(e.target===o)o.remove()};
-  c.append(el("strong","","علاقه‌مندی‌های موسیقی"));if(!list.length)c.append(el("p","","هنوز موسیقی‌ای نپسندیده‌اید."));
+  c.append(el("strong","","پسندهای موسیقی"));if(!list.length)c.append(el("p","","هنوز موسیقی‌ای نپسندیده‌اید."));
   for(const x of list){c.append(el("button","","▶ "+x.title,()=>{o.remove();window.atlasReplay(x)}));if(x.note)c.append(el("small","",x.note))}
   c.append(el("button","","بستن",()=>o.remove()));o.append(c);document.body.append(o)}
 window.atlasMusicTop=(renew,myList,singer,directory)=>{const wrap=el("div"),about=el("div","rd-about");about.hidden=true;
   about.append(el("p","","آوازها، ترانه‌ها و خوانش‌هایی که در گنجور ثبت شده‌اند. صدا از سایت هر آرشیو پخش می‌شود."),renew);
-  const nav=el("div","rd-tools");for(const[i,t,f]of[["♥","علاقه‌مندی‌ها",favs],["🎧","خوانش‌های من",myList],["🔄","به‌روزرسانی",()=>{about.hidden=!about.hidden}]]){const b=el("button","","",f);b.append(el("b","",i),el("span","",t));nav.append(b)}
+  const nav=el("div","rd-tools");for(const[i,t,f]of[["♥","پسندها",favs],["🎧","خوانش‌های من",myList],["🔄","به‌روزرسانی",()=>{about.hidden=!about.hidden}]]){const b=el("button","","",f);b.append(el("b","",i),el("span","",t));nav.append(b)}
   const sb=el("button","","",singer);sb.innerHTML='<b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9C6 1 18 1 17.5 9M7 9c0 10 10 10 10 0M7.5 10h3.5v2H8zM13 10h3.5L16 12h-3zM11 10.5h2M10.5 15q1.5 1.5 3 0M4 23c1-5 5-5 8-3 3-2 7-2 8 3"/></svg></b><span>خوانندگان مورد علاقهٔ من</span>';nav.insertBefore(sb,nav.children[2]);const dir=el("button","","",directory);dir.append(el("b","","🎙"),el("span","","لیست خوانندگان"));nav.insertBefore(dir,nav.children[3]);const pod=el("button","","",()=>window.atlasPodcasts());pod.append(el("b","","📻"),el("span","","پادکست"));nav.insertBefore(pod,nav.children[4]);nav.style.flexWrap="wrap";wrap.append(el("p","rd-lead","دسترسی به گنجینهٔ شنیداری و آوازی ادبیات فارسی"),nav,about);return wrap};
 
 addEventListener("DOMContentLoaded",()=>{
@@ -62,7 +62,7 @@ body:not(.rd-personal):not(.rd-search) #rdMore{display:none}#rdPersonal{position
   setTimeout(()=>{const p=$("rdPersonal"),back=$("rdBack");if(!p||!back)return;
     const all=[...p.children],menu=el("div","rd-row");menu.hidden=true;
     all.forEach((b,i)=>{if(i)menu.append(b)});
-    const mr=el("button","","",()=>window.atlasMyReads?.());mr.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="vertical-align:middle"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8"/></svg> خوانش‌های من';p.append(mr);p.append(el("button","","⚙ تنظیمات مخزن شخصی",()=>{menu.hidden=!menu.hidden}),menu);
+    const mr=el("button","","",()=>window.atlasMyReads?.());mr.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="vertical-align:middle"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8"/></svg> خوانش‌های من';mr.textContent='🎙 خوانش‌های من';p.append(mr);const nt=document.createElement('button');nt.type='button';nt.textContent='📝 یادداشت‌های من';nt.onclick=()=>window.atlasNotes?.();p.append(nt);p.append(el("button","","⚙ تنظیمات مخزن شخصی",()=>{menu.hidden=!menu.hidden}),menu);
     document.body.classList.add("rd-more")},50);
 });
 })();
@@ -207,3 +207,26 @@ ${F} .ax-body [data-send-excerpt],${F} .ax-body [data-send-full]{grid-column:spa
     host.before(window.atlasListen(new URL(a.href).searchParams.get("search_query")))}};
   addEventListener("DOMContentLoaded",()=>new MutationObserver(add).observe(document.body,{childList:true,subtree:true}));
 })();
+
+// نوار بالا، دکمه‌های مخزن شخصی و ظاهر «حدس شعر»
+addEventListener("DOMContentLoaded",()=>{const s=document.createElement("style"),P="body.rd-personal:not(.lib-search)";
+s.textContent=`
+html body #rdNav button{font-size:12.5px!important;min-height:60px!important;gap:5px!important}html body #rdNav svg{width:28px!important;height:28px!important}
+${P} #rdBack{display:block;width:100%;box-sizing:border-box;min-height:48px;margin:8px 0}
+${P} #rdPersonal,${P} #rdPersonal .rd-row:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+${P} #rdPersonal>.rd-row{grid-column:1/-1;margin:0}
+${P} #rdPersonal button{box-sizing:border-box;width:100%;min-width:0;min-height:60px;margin:0!important;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.7;border-radius:16px}
+#gg{padding:12px 14px 80px!important}#gg>*{max-width:560px;margin-inline:auto}
+#gg .top button{min-height:42px;padding:4px 16px!important;border-radius:999px!important;background:var(--surface,#8881)!important;border-color:#b08d5766!important}
+#gg .score{width:fit-content;margin:12px auto!important;padding:4px 16px;border-radius:999px;background:#b08d5722;border:1px solid #b08d5755}
+#gg h3{text-align:center;font-size:19px;margin:12px auto;color:var(--gold,#b08d57)}
+#gg p{text-align:center;margin:14px auto 6px}
+#gg .gs{display:flex;gap:8px;margin-bottom:12px}#gg .gs input{flex:1;min-width:0;min-height:48px!important;border:1px solid #b08d5788!important;border-radius:16px!important}
+#gg .gs button{flex:none;margin:0!important;border-radius:16px!important;background:var(--accent,#2c4a3e)!important;color:var(--bg,#fff)!important;padding:4px 18px!important}
+#gg .gc,#gg .gm2{display:grid;gap:8px}#gg .gc{grid-template-columns:repeat(3,minmax(0,1fr))}#gg .gm2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#gg .gc button,#gg .gm2 button{margin:0!important;min-height:60px;padding:6px 4px!important;font-size:13px;line-height:1.7;border-radius:16px!important;background:var(--surface,#8881)!important;border-color:#b08d5766!important;box-shadow:0 3px 10px #0001}
+#gg .gc button{white-space:pre-line}
+#gg .poets button{border-radius:16px!important;background:var(--surface,#8881)!important;min-height:58px}
+#gg input[placeholder="نام شاعر…"]{display:block;width:100%;min-height:46px!important;border-radius:16px!important;border-style:solid!important}
+#gg small{display:block;text-align:center;opacity:.7}`;
+document.head.append(s)});
