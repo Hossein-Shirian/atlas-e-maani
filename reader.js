@@ -35,7 +35,7 @@ const tidy=()=>{const box=document.querySelector(".of");if(!box)return;const mai
   drawer=document.createElement("div");drawer.className="rx-drawer";tools=document.createElement("div");tools.className="rx-tools";
   const size=t=>()=>[...bar.querySelectorAll("button")].find(x=>x.textContent===t)?.click();
   const a=document.createElement("div"),c=document.createElement("div");
-  a.append(icon("pick","گزیده‌ها",1),icon("voice","خوانش من",1),icon("rec","خوانش گنجور",1),icon("music","آواز و موسیقی",1),icon("game","حدس شعر",1));
+  a.append(icon("pick","گزیده‌ها",1),icon("voice","خوانش من",1),icon("rec","خوانش گنجور",1),icon("music","آواز و موسیقی",1),icon("game","حدس شعر",1),make("هوش مصنوعی",'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4zM12 7.5l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg><span>هوش مصنوعی</span>',()=>window.atlasAI?.open([...document.querySelectorAll(".of>main>.poem .al-line")].map(n=>n.textContent.trim()).join("\n"))));
   c.append(make("بازگشت",'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',()=>box.querySelector(":scope>header>button")?.click()),icon("like","پسند"),icon("copy","کپی"),icon("img","ارسال تصویر"),make("کوچک‌تر","<b dir=ltr>A−</b>",size("A−")),make("بزرگ‌تر","<b dir=ltr>A+</b>",size("A+")),make("ابزارهای دیگر","<b>⋯</b>",()=>setOpen(!open)));
   tools.append(a,c);bar.before(drawer,tools);setOpen(open)}
  const extra=[...main.children].filter(x=>x!==poem);if(extra.length)drawer.append(...extra);sync()};
