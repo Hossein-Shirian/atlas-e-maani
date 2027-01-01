@@ -1995,7 +1995,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
     <meta name="theme-color" content="#14213d" />
     <script src="crumbs.js?v=3"></script>
     <script src="offline.js?v=37"></script>
-    <script src="extras.js?v=18"></script>
+    <script src="extras.js?v=19"></script>
     <script src="backup.js?v=2"></script>
     <script src="music.js?v=44"></script>
     <script src="redesign.js?v=16"></script>
@@ -2003,7 +2003,7 @@ input,select,textarea,button:not(.primary):not(.active),.stage-switch{background
     <script src="shajarian.js?v=9"></script>
     <script src="podcasts.js?v=10"></script>
 <script src="therapy.js?v=8"></script>
-<script src="reader.js?v=5"></script>
+<script src="reader.js?v=59"></script>
 <script src="nav.js?v=10"></script>
 <script src="game.js?v=7"></script>
 <script src="fav.js?v=1"></script>
@@ -4211,7 +4211,7 @@ body.rd-home .container,body.rd-personal .container{padding-bottom:56px}
                 ? `
                   <button type="button" class="small primary" data-send-excerpt="${escapeHtml(e.id)}">ارسال به گزیده‌ها در مخزن شخصی</button>
                   <button type="button" class="small gold" data-send-full="${escapeHtml(e.id)}">ارسال به شعر کامل در مخزن شخصی</button>
-                  <details class="more"><summary aria-label="گزینه‌های بیشتر">⋯</summary><div class="more-body"><button type="button" class="small" data-open-selector="${escapeHtml(e.id)}">${isSelectorOpen ? "بستن انتخاب بیت" : "انتخاب بیت‌ها"}</button>${e.url ? `<a class="small" href="${escapeHtml(e.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border:1px solid var(--border);padding:5px 10px;border-radius:8px;color:var(--text)">برو به سایت گنجور</a>` : ""}</div></details>
+                  ${e.url ? `<a class="small gj-link" href="${escapeHtml(e.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border:1px solid var(--border);border-radius:8px;color:var(--text)">برو به سایت گنجور</a>` : ""}
                 `
                 : ""
               : `

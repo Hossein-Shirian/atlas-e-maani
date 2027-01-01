@@ -137,9 +137,15 @@ ${F}>.gm-extra{display:flex!important;flex-direction:column;gap:6px;margin:0!imp
 ${F}>.gm-extra>*{flex:none!important;width:100%!important;margin:0!important}
 ${F}>.ax-more{grid-column:1/-1}
 ${F}>.ax-more>summary{cursor:pointer;padding:8px 2px;font-size:13px;white-space:normal}
-${F} .ax-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-${F} .ax-body>*,${F} .ax-body .card-actions>*{grid-column:auto;min-width:0}
-${F} .ax-body>.more[open],${F} .ax-body .more[open]{grid-column:1/-1}`;
+${F}:has(>.gj-link){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+${F}>[data-fav],${F} [data-copy],${F} [data-share],${F}>.gj-link{box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;text-align:center;min-height:46px!important;padding:4px 2px!important;font-size:11px!important;line-height:1.6!important;white-space:normal!important;overflow-wrap:normal!important}
+${F} .ax-body{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+${F} .ax-body>*,${F} .ax-body .card-actions>*{grid-column:1/-1;min-width:0}
+${F} .ax-body>.ax-3{grid-column:span 2!important;order:-1;min-height:46px!important;font-size:11px!important;padding:4px 2px!important;overflow-wrap:normal!important}
+${F} .ax-body [data-send-excerpt],${F} .ax-body [data-send-full]{grid-column:span 3!important}
+#shareModal .modal-actions{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:stretch}
+#shareModal .modal-actions>div{display:contents!important}
+#shareModal .modal-actions button{box-sizing:border-box;width:100%;min-width:0!important;min-height:48px!important;margin:0!important;padding:4px 2px!important;font-size:11px!important;line-height:1.6!important;white-space:normal!important}`;
   document.head.append(s);
   const move=(x,to)=>{if(x&&x.parentElement!==to)to.append(x)};
   const tidy=()=>{for(const a of document.querySelectorAll("#entriesGrid article.ganjoor-result-card")){
@@ -157,6 +163,8 @@ ${F} .ax-body>.more[open],${F} .ax-body .more[open]{grid-column:1/-1}`;
       for(const b of extra.querySelectorAll(":scope>button:not(.gm-link)"))body.append(b)}
     for(const b of a.querySelectorAll(".atlas-foot>button,.source-row-btns>button"))if(!b.matches("[data-fav],[data-copy],[data-share],.gm-link"))body.append(b);
     for(const x of foot.querySelectorAll(":scope>.card-actions,:scope>details.more"))body.append(x);
+    const gj=a.querySelector(".gj-link");if(gj&&gj.parentElement!==foot)foot.insertBefore(gj,foot.querySelector(":scope>.gm-extra,:scope>.ax-more"));
+    for(const b of body.querySelectorAll(":scope>button"))if(/خوانش من|حدس شعر|یادداشت/.test(b.textContent))b.classList.add("ax-3");
   }};
   let wait;new MutationObserver(()=>{clearTimeout(wait);wait=setTimeout(tidy,200)}).observe(document.body,{childList:true,subtree:true});
   tidy();
