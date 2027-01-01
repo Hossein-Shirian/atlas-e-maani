@@ -591,7 +591,7 @@
         bio:["👤 زندگینامه",()=>load(body,async alive=>{const d=await cached("/poet/"+p.id);if(alive())body.append(el("p","gm-bio",d.poet?.description||"زندگینامه‌ای ثبت نشده است."))})],
         search:["🔍 جستجو",()=>{const find=el("input"),out=el("div");find.type="search";find.placeholder="جستجو در آثار "+p.name+" (سپس Enter)";body.append(find,out);
           find.onchange=()=>{out.textContent="";if(find.value.trim())load(out,async alive=>{const r=await cached("/Poems/Search?term="+encodeURIComponent(find.value.trim())+"&poetId="+p.id+"&PageNumber=1&PageSize=50"),set=r.items||r;if(!alive()||!out.isConnected)return;if(!set.length)out.append(el("p","","چیزی پیدا نشد."));for(const m of set)item(out,m.fullTitle||m.title,()=>poem(p,m.id,()=>poetPage(p,"search")))})}}],
-        fav:["♥ مورد علاقه",()=>saved((window.atlasFav?.all()||[]).filter(f=>f.title.includes(p.name)).map(f=>({name:f.title,lines:linesOf(f.text)})))],
+        fav:["♥ پسندها",()=>saved((window.atlasFav?.all()||[]).filter(f=>f.title.includes(p.name)).map(f=>({name:f.title,lines:linesOf(f.text)})))],
         notes:["📝 یادداشت‌ها",()=>saved(Object.values(notes()).filter(n=>n.name.includes(p.name)))]};
       const saved=set=>{if(!set.length)body.append(el("p","","هنوز چیزی ثبت نشده است."));for(const x of set){const d=el("details","gm-card");d.append(el("summary","",x.name));if(x.note)d.append(el("p","gm-bio",x.note));for(const v of x.lines)d.append(el("div","gm-poem",v));d.append(tools("",x.name,x.lines));body.append(d)}};
       const show=id=>{job++;body.textContent="";[...tabs.children].forEach(b=>b.classList.toggle("on",b.dataset.id===id));views[id][1]()};

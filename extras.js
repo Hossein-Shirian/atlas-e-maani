@@ -61,8 +61,15 @@ body:not(.rd-personal):not(.rd-search) #rdMore{display:none}#rdPersonal{position
   let wait;new MutationObserver(()=>{clearTimeout(wait);wait=setTimeout(tidy,120)}).observe(document.body,{childList:true,subtree:true});
   setTimeout(()=>{const p=$("rdPersonal"),back=$("rdBack");if(!p||!back)return;
     const all=[...p.children],menu=el("div","rd-row");menu.hidden=true;
-    all.forEach((b,i)=>{if(i)menu.append(b)});
-    const mr=el("button","","",()=>window.atlasMyReads?.());mr.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="vertical-align:middle"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8"/></svg> خوانش‌های من';mr.textContent='🎙 خوانش‌های من';p.append(mr);const nt=document.createElement('button');nt.type='button';nt.textContent='📝 یادداشت‌های من';nt.onclick=()=>window.atlasNotes?.();p.append(nt);p.append(el("button","","⚙ تنظیمات مخزن شخصی",()=>{menu.hidden=!menu.hidden}),menu);
+    all.forEach((b,i)=>{if(i>1)menu.append(b)});
+    const tile=(b,t,d)=>{b.className="rd-tile";b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg><span>'+t+'</span>';return b},make=(t,d,f)=>tile(el("button","","",f),t,d);
+    p.append(make("صفحهٔ اصلی","M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6",()=>window.atlasHome()),
+      tile(all[0],"ثبت شعر","M12 5v14M5 12h14"),
+      make("یادداشت‌ها","M5 3h14v18H5zM8 8h8M8 12h8M8 16h5",()=>window.atlasNotes?.()),
+      make("خوانش‌های من","M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8",()=>window.atlasMyReads?.()),
+      tile(all[1],"ساخت کتاب","M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"),
+      make("تنظیمات مخزن","M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4",()=>{menu.hidden=!menu.hidden}),menu);
+    const st=document.createElement("style");st.textContent="body.rd-personal #rdBack{display:none!important}#rdPersonal>.rd-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:84px;margin:0;padding:6px 2px;border-radius:16px;font-size:13px;font-weight:700;text-align:center}.rd-tile svg{width:26px;height:26px;fill:none;stroke:var(--gold,#b08d57);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}";document.head.append(st);
     document.body.classList.add("rd-more")},50);
 });
 })();
@@ -207,26 +214,3 @@ ${F} .ax-body [data-send-excerpt],${F} .ax-body [data-send-full]{grid-column:spa
     host.before(window.atlasListen(new URL(a.href).searchParams.get("search_query")))}};
   addEventListener("DOMContentLoaded",()=>new MutationObserver(add).observe(document.body,{childList:true,subtree:true}));
 })();
-
-// نوار بالا، دکمه‌های مخزن شخصی و ظاهر «حدس شعر»
-addEventListener("DOMContentLoaded",()=>{const s=document.createElement("style"),P="body.rd-personal:not(.lib-search)";
-s.textContent=`
-html body #rdNav button{font-size:12.5px!important;min-height:60px!important;gap:5px!important}html body #rdNav svg{width:28px!important;height:28px!important}
-${P} #rdBack{display:block;width:100%;box-sizing:border-box;min-height:48px;margin:8px 0}
-${P} #rdPersonal,${P} #rdPersonal .rd-row:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
-${P} #rdPersonal>.rd-row{grid-column:1/-1;margin:0}
-${P} #rdPersonal button{box-sizing:border-box;width:100%;min-width:0;min-height:60px;margin:0!important;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.7;border-radius:16px}
-#gg{padding:12px 14px 80px!important}#gg>*{max-width:560px;margin-inline:auto}
-#gg .top button{min-height:42px;padding:4px 16px!important;border-radius:999px!important;background:var(--surface,#8881)!important;border-color:#b08d5766!important}
-#gg .score{width:fit-content;margin:12px auto!important;padding:4px 16px;border-radius:999px;background:#b08d5722;border:1px solid #b08d5755}
-#gg h3{text-align:center;font-size:19px;margin:12px auto;color:var(--gold,#b08d57)}
-#gg p{text-align:center;margin:14px auto 6px}
-#gg .gs{display:flex;gap:8px;margin-bottom:12px}#gg .gs input{flex:1;min-width:0;min-height:48px!important;border:1px solid #b08d5788!important;border-radius:16px!important}
-#gg .gs button{flex:none;margin:0!important;border-radius:16px!important;background:var(--accent,#2c4a3e)!important;color:var(--bg,#fff)!important;padding:4px 18px!important}
-#gg .gc,#gg .gm2{display:grid;gap:8px}#gg .gc{grid-template-columns:repeat(3,minmax(0,1fr))}#gg .gm2{grid-template-columns:repeat(2,minmax(0,1fr))}
-#gg .gc button,#gg .gm2 button{margin:0!important;min-height:60px;padding:6px 4px!important;font-size:13px;line-height:1.7;border-radius:16px!important;background:var(--surface,#8881)!important;border-color:#b08d5766!important;box-shadow:0 3px 10px #0001}
-#gg .gc button{white-space:pre-line}
-#gg .poets button{border-radius:16px!important;background:var(--surface,#8881)!important;min-height:58px}
-#gg input[placeholder="نام شاعر…"]{display:block;width:100%;min-height:46px!important;border-radius:16px!important;border-style:solid!important}
-#gg small{display:block;text-align:center;opacity:.7}`;
-document.head.append(s)});

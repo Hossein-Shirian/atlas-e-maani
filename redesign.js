@@ -9,7 +9,7 @@ const css=el("style");css.textContent=`
 .hero-header .hero-banner{min-height:0!important;padding:8px 10px!important}.hero-header h1{font-size:20px!important;margin:0!important}
 .hero-header .subtitle{font-size:10.5px!important;line-height:1.7!important;margin:0!important}
 .hero-toolbar,#helpBtn,#applyUpdateBtn,.gm-home{display:none!important}
-#rdNav{display:flex;justify-content:space-between;margin:4px 0}#rdNav button{flex:1;min-height:52px;background:none;border:0;padding:0;color:var(--accent);font:10px Vazirmatn,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px}
+#rdNav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}#rdNav button{min-width:0;min-height:72px;justify-content:center;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:6px 2px;color:var(--accent);font:700 13px Vazirmatn,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px}
 @media(prefers-color-scheme:dark){#rdNav button{color:var(--gold)}}
 body.rd-home .container>*:not(.site-footer):not(.hero-header):not(#rdNav):not(#rdHome){display:none!important}
 body:not(.rd-home) #rdHome,body:not(.rd-personal) #rdPersonal,body.rd-home #rdBack,body.lib-search #rdNav,body.lib-search #rdPersonal,body.lib-search #rdBack{display:none!important}
@@ -44,10 +44,10 @@ const music=()=>document.querySelector(".gm-home button")?.click();
 const notes=()=>{let n={};try{n=JSON.parse(localStorage.getItem("atlas_notes"))||{}}catch{}
   const list=Object.values(n).map(x=>{const d=el("details");d.append(el("summary","",x.name),el("p","",x.note));for(const v of x.lines||[])d.append(el("div","",v));return d});
   sheet([...(list.length?list:[el("p","","هنوز یادداشتی ثبت نشده است.")]),el("button","","بستن")])};
-window.atlasNotes=notes;
 const fal=byText("فال حافظ");
+window.atlasNotes=notes;
 const nav=el("nav");nav.id="rdNav";
-for(const[t,d,f]of[["تنظیمات","M4 7h16M4 12h16M4 17h16",settings],["مخزن شخصی","M4 8h16v12H4zM3 4h18v4H3zM10 12h4",()=>mode("personal")],["شعر و موسیقی","M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0",music],["پسندها","M12 20S3 15 3 9c0-5 7-6 9-2 2-4 9-3 9 2 0 6-9 11-9 11z",()=>window.atlasFav.list()],["سرگرمی","M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5",()=>window.atlasFun?.(()=>fal?.click())]]){
+for(const[t,d,f]of[["تنظیمات","M4 7h16M4 12h16M4 17h16",settings],["مخزن شخصی","M4 8h16v12H4zM3 4h18v4H3zM10 12h4",()=>mode("personal")],["شعر و موسیقی","M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0",music],["دفتر کار من","M3 8h18v12H3zM9 8V4h6v4M3 13h18",()=>window.atlasDesk?.()],["پسندها","M12 20S3 15 3 9c0-5 7-6 9-2 2-4 9-3 9 2 0 6-9 11-9 11z",()=>window.atlasFav.list()],["سرگرمی","M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5",()=>window.atlasFun?.(()=>fal?.click())]]){
   const b=el("button","","",f);b.innerHTML=svg(d)+`<span>${t}</span>`;nav.append(b)}
 
 const back=el("button","","→ صفحهٔ اصلی",()=>cur&&B.classList.contains("rd-search")?showPoet():goHome());back.id="rdBack";window.atlasHome=()=>{cur=null;goHome()};

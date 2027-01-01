@@ -113,10 +113,9 @@ document.head.append(el("style",`.desk{position:fixed;inset:0;z-index:9000;overf
 .desk .veil{position:fixed;inset:0;max-width:none;z-index:5;display:grid;place-items:center;background:#0005;backdrop-filter:blur(4px)}.desk .glass{width:min(84vw,340px);max-height:75vh;overflow:auto;padding:18px;border-radius:24px;background:color-mix(in srgb,var(--surface,#fffdf9) 72%,transparent);backdrop-filter:blur(18px);border:1px solid #fff6;box-shadow:0 20px 50px #0005;display:flex;flex-direction:column;gap:12px}.desk .glass h3{margin:0;text-align:center;font-size:16px}.desk .glass input{width:100%;box-sizing:border-box}.desk .glass .row{justify-content:center}.desk .col{display:flex;flex-direction:column;gap:8px}
 .desk .path{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;opacity:.8}.desk .path span{cursor:pointer;overflow-wrap:anywhere}
 .desk .toast{position:fixed;bottom:90px;left:0;right:0;max-width:none;text-align:center;pointer-events:none}.desk .toast span{background:#222d;color:#fff;border-radius:20px;padding:6px 18px}
-body.rd-personal #rdPersonal{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}#rdPersonal>.rd-row{grid-column:1/-1}#rdPersonal>.rd-row[hidden]{display:none!important}`));
+body.rd-personal #rdPersonal{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}#rdPersonal>.rd-row{grid-column:1/-1}#rdPersonal>.rd-row[hidden]{display:none!important}`));
+window.atlasDesk=open;
 addEventListener("DOMContentLoaded",()=>setTimeout(()=>{
- const nav=document.getElementById("rdNav"),fav=nav&&[...nav.children].find(b=>b.textContent.includes("علاقه"));
- if(fav){const b=fav.cloneNode(true);b.onclick=open;b.querySelector("span").textContent="دفتر کار من";b.querySelector("path")?.setAttribute("d","M3 8h18v12H3zM9 8V4h6v4M3 13h18");fav.before(b)}
  const back=window.atlasBack;window.atlasBack=()=>box?.isConnected&&!document.querySelector(".gm")?(up(),true):!!back?.();
  new MutationObserver(m=>{for(const r of m)for(const n of r.addedNodes)if(n.classList?.contains("pbar"))bar(n)}).observe(document.body,{childList:true})},400));
 })();
