@@ -12,7 +12,7 @@ window.atlasMusicBar=item=>{const row=el("div","rd-row"),all=()=>read(M,{}),id=i
   const save=p=>{const a=all(),v={...item,...a[id],...p};v.liked||v.note?a[id]=v:delete a[id];write(M,a);paint()};
   const like=el("button","","",()=>save({liked:!all()[id]?.liked})),note=el("textarea");note.placeholder="یادداشت دربارهٔ این موسیقی…";note.value=all()[id]?.note||"";note.hidden=true;note.onchange=()=>save({note:note.value.trim()});
   const paint=()=>like.textContent=all()[id]?.liked?"♥ پسندیدم":"♡ پسندیدن";paint();
-  row.append(like,el("button","","📝 یادداشت",()=>{note.hidden=!note.hidden}),el("button","","✨ دستیار هوش مصنوعی",e=>{const c=e.target.closest("article")?.cloneNode(true);c?.querySelectorAll(".verse-num,button").forEach(x=>x.remove());window.atlasAI?.open(c?[c.querySelector("h2,h3,.card-title")?.textContent,...[...c.querySelectorAll(".verse-line")].map(x=>x.textContent)].map(x=>x?.trim()).filter(Boolean).join("\n"):"")}),note);return row};
+  row.append(like,el("button","","📝 یادداشت",()=>{note.hidden=!note.hidden}),note);return row};
 function favs(){const o=el("div","rd-sheet"),c=el("div"),list=Object.values(read(M,{}));o.style.zIndex=10001;o.onclick=e=>{if(e.target===o)o.remove()};
   c.append(el("strong","","پسندهای موسیقی"));if(!list.length)c.append(el("p","","هنوز موسیقی‌ای نپسندیده‌اید."));
   for(const x of list){c.append(el("button","","▶ "+x.title,()=>{o.remove();window.atlasReplay(x)}));if(x.note)c.append(el("small","",x.note))}
@@ -173,6 +173,11 @@ ${F} .ax-body [data-send-excerpt],${F} .ax-body [data-send-full]{grid-column:spa
     const body=more.lastElementChild,extra=a.querySelector(".gm-extra");
     let top=foot.querySelector(":scope>.ax-top");
     if(!top){top=document.createElement("div");top.className="ax-top";foot.insertBefore(top,foot.querySelector(":scope>.gm-extra,:scope>.ax-more"))}
+    // دکمهٔ دستیار هوش مصنوعی زیر ابزارهای هر شعر
+    if(!foot.querySelector(":scope>.ai-open")){const ai=document.createElement("button");ai.type="button";ai.className="ai-open";ai.textContent="✨ دستیار هوش مصنوعی";
+      ai.style.cssText="grid-column:1/-1;width:100%;min-height:46px;margin:6px 0;border-radius:12px;border:1px solid var(--gold,#b08d57);background:none;color:inherit;font:inherit;font-weight:700";
+      ai.onclick=()=>{const c=ai.closest("article").cloneNode(true);c.querySelectorAll(".verse-num,button").forEach(n=>n.remove());window.atlasAI?.open([...c.querySelectorAll("h2,h3,.card-title,.verse-line")].map(n=>n.textContent.trim()).filter(Boolean).join("\n"))};
+      top.after(ai)}
     for(const q of [".gj-link","[data-share]","[data-copy]","[data-fav]"]){const b=a.querySelector(q);if(b&&b.parentElement!==top)top.prepend(b)}
     if(extra){
       if(extra.parentElement!==foot)foot.insertBefore(extra,more);
